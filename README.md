@@ -1,2 +1,2 @@
 # Stuff
-A tiny package manager that supports all kinds of stuff
+A very minimalistic package manager that supports all kinds of stuff.
