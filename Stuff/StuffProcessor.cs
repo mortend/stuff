@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Net;
+using System.Text;
 using Stuff.Json;
 
 namespace Stuff
@@ -101,7 +103,7 @@ namespace Stuff
 
             try
             {
-                ZipFile.ExtractToDirectory(file, targetDir);
+                ExtractToDirectory(file, targetDir);
             }
             catch
             {
@@ -112,6 +114,38 @@ namespace Stuff
             }
 
             UpdateState(item);
+        }
+
+        void ExtractToDirectory(string file, string targetDir)
+        {
+            if (PlatformDetection.IsWindows)
+            {
+                ZipFile.ExtractToDirectory(file, targetDir);
+            }
+            else
+            {
+                var sb = new StringBuilder();
+                var proc = new Process {
+                    StartInfo = new ProcessStartInfo {
+                        FileName = "unzip",
+                        Arguments = file + " -d " + targetDir,
+                        UseShellExecute = false,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                    }
+                };
+                proc.OutputDataReceived += (sender, args) => { sb.AppendLine(args.Data);};
+                proc.ErrorDataReceived += (sender, args) => { sb.AppendLine(args.Data);};
+                proc.Start();
+                proc.BeginOutputReadLine();
+                proc.BeginErrorReadLine();
+                proc.WaitForExit();
+                if (proc.ExitCode != 0)
+                {
+                    Logger.Error(sb.ToString());
+                    throw new Exception("unzip failed with exit code " + proc.ExitCode);
+                }
+            }
         }
 
         void TryDeleteFile(string name)
