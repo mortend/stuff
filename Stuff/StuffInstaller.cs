@@ -32,10 +32,10 @@ namespace Stuff
             _stuffFile = Path.GetFullPath(filename);
             _parentDirectory = Path.GetDirectoryName(_stuffFile);
             _stateFile = Path.Combine(_parentDirectory, ".stuff", Path.GetFileName(_stuffFile) + "state");
-            _lock = new FileLock(_stuffFile);
 
             try
             {
+                _lock = new FileLock(_stuffFile);
                 _stuff = IfJson.Load(_stuffFile);
                 _state = LoadState(_stateFile);
             }
@@ -45,7 +45,7 @@ namespace Stuff
             }
         }
 
-        public void Dispose()
+        void IDisposable.Dispose()
         {
             _lock.Dispose();
         }
@@ -81,16 +81,16 @@ namespace Stuff
         {
             var targetDir = Path.Combine(_parentDirectory, item.Key.Replace('/', Path.DirectorySeparatorChar));
 
-            // Local override using .stuffignore file, if found then STUFF won't touch your stuff.
-            if (File.Exists(Path.Combine(targetDir, ".stuffignore")))
+            if (IsItemUpToDate(item) && Directory.Exists(targetDir))
             {
-                Logger.Info("Skipping " + targetDir + ": .stuffignore found");
+                Logger.Info("Skipping " + targetDir + ": Up-to-date");
                 return;
             }
 
-            if (Directory.Exists(targetDir) && IsItemUpToDate(item))
+            // Local override using .stuffignore file, if found then STUFF won't touch your stuff
+            if (File.Exists(Path.Combine(targetDir, ".stuffignore")))
             {
-                Logger.Info("Skipping " + targetDir + ": Up-to-date");
+                Logger.Info("Skipping " + targetDir + ": .stuffignore found");
                 return;
             }
 
@@ -113,7 +113,7 @@ namespace Stuff
                 throw;
             }
 
-            UpdateItem(item);
+            UpdateItemState(item);
 
             // Recurse: Follow *.stuff files found in the downloads top directory
             foreach (var f in Directory.EnumerateFiles(targetDir, "*.stuff", SearchOption.TopDirectoryOnly))
@@ -130,6 +130,7 @@ namespace Stuff
             }
             else
             {
+                // Use system unzip command to preserve file permissions and links (That did not work as wanted in mono)
                 var sb = new StringBuilder();
                 var proc = new Process {
                     StartInfo = new ProcessStartInfo {
@@ -186,7 +187,7 @@ namespace Stuff
             return _state.TryGetValue(item.Key, out cachedUrl) && cachedUrl == item.Value;
         }
 
-        void UpdateItem(KeyValuePair<string, string> item)
+        void UpdateItemState(KeyValuePair<string, string> item)
         {
             _state[item.Key] = item.Value;
             _dirty = true;

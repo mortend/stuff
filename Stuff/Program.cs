@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -12,28 +13,42 @@ namespace Stuff
             var exitCode = 0;
             var tasks = new List<Task>();
 
-            foreach (var file in EnumerateStuffFiles(args))
-                tasks.Add(Task.Factory.StartNew(() =>
+            if (args.Length > 0)
+            {
+                switch (args[0])
                 {
-                    try
+                    case "install":
                     {
-                        if (!StuffProcessor.ProcessFile(file))
-                            exitCode++;
-                    }
-                    catch (Exception e)
-                    {
-                        Logger.Fatal(e.Message);
-                        exitCode++;
-                    }
-                }));
+                        foreach (var file in EnumerateStuffFiles(args.Skip(1)))
+                            tasks.Add(Task.Factory.StartNew(() =>
+                            {
+                                try
+                                {
+                                    if (!StuffInstaller.InstallStuff(file))
+                                        exitCode++;
+                                }
+                                catch (Exception e)
+                                {
+                                    Logger.Fatal(e.Message);
+                                    exitCode++;
+                                }
+                            }));
 
+                        goto EXIT;
+                    }
+                }
+            }
+
+            Console.WriteLine("Usage: stuff install [directories] [stuff-files] ...");
+            exitCode++;
+
+        EXIT:
             Task.WaitAll(tasks.ToArray());
             StuffCache.CollectGarbage();
-
             return exitCode;
         }
 
-        static IEnumerable<string> EnumerateStuffFiles(params string[] args)
+        static IEnumerable<string> EnumerateStuffFiles(IEnumerable<string> args)
         {
             foreach (var arg in args)
                 if (Directory.Exists(arg))
