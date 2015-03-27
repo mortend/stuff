@@ -114,6 +114,12 @@ namespace Stuff
             }
 
             UpdateState(item);
+
+            // Recurse: Follow *.stuff files found in the downloads top directory
+            foreach (var f in Directory.EnumerateFiles(targetDir, "*.stuff", SearchOption.TopDirectoryOnly))
+                if (!File.Exists(Path.Combine(_parentDirectory, Path.GetFileName(f))))
+                    foreach (var e in LoadStuff(f))
+                        ProcessItem(e);
         }
 
         void ExtractToDirectory(string file, string targetDir)
