@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace Stuff
 {
-    public static class Slug
+    public static class SlugHelper
     {
         // http://stackoverflow.com/questions/2920744/url-slugify-algorithm-in-c
         public static string GenerateSlug(this string phrase, int max)

@@ -188,7 +188,7 @@ namespace Stuff
 
         static Dictionary<string, string> LoadStuff(string filename)
         {
-            return ConditionalJson.Parse(File.ReadAllText(filename));
+            return IfJson.Parse(File.ReadAllText(filename));
         }
 
         static Dictionary<string, string> LoadState(string filename)

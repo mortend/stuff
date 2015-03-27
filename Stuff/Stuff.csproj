@@ -43,7 +43,7 @@
     <Reference Include="System.Xml.Linq" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="ConditionalJson.cs" />
+    <Compile Include="IfJson.cs" />
     <Compile Include="FileLock.cs" />
     <Compile Include="Logger.cs" />
     <Compile Include="Newtonsoft.Json\Bson\BsonBinaryType.cs" />
