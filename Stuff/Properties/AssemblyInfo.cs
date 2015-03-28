@@ -10,8 +10,8 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
-[assembly: AssemblyProduct("Stuff Manager(tm)")]
-[assembly: AssemblyCopyright("Copyright © 2015 Stuff Technologies")]
+[assembly: AssemblyProduct("")]
+[assembly: AssemblyCopyright("Copyright © 2015 Fusetools")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
