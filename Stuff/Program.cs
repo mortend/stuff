@@ -15,7 +15,7 @@ namespace Stuff
             var exitCode = 0;
             var tasks = new List<Task>();
 
-            if (args.Length > 0)
+            if (args.Length > 1)
             {
                 switch (args[0])
                 {
@@ -57,7 +57,8 @@ namespace Stuff
                     foreach (var file in Directory.EnumerateFiles(arg, "*.stuff", SearchOption.TopDirectoryOnly))
                         yield return file;
                 else
-                    yield return arg;
+                    foreach (var file in Directory.EnumerateFiles(Directory.GetCurrentDirectory(), arg, SearchOption.TopDirectoryOnly))
+                        yield return file;
         }
     }
 }
