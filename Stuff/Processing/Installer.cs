@@ -66,7 +66,7 @@ namespace Stuff.Processing
                         }
                         catch (Exception e)
                         {
-                            Logger.Error(_stuffFile + " (" + item.Key + "): " + e);
+                            Log.Error(_stuffFile + " (" + item.Key + "): " + e);
                             retval = false;
                         }
                     }));
@@ -85,20 +85,20 @@ namespace Stuff.Processing
 
             if (IsItemUpToDate(item) && Directory.Exists(targetDir))
             {
-                Logger.Info("Skipping " + targetDir + ": Up-to-date");
+                Log.Info("Skipping " + targetDir + ": Up-to-date");
                 return;
             }
 
             // Local override using .stuffignore file, if found then STUFF won't touch your stuff
             if (File.Exists(Path.Combine(targetDir, ".stuffignore")))
             {
-                Logger.Info("Skipping " + targetDir + ": .stuffignore found");
+                Log.Info("Skipping " + targetDir + ": .stuffignore found");
                 return;
             }
 
             var file = Cache.GetDownloadedFile(item.Value);
 
-            Logger.Info("Extracting " + targetDir);
+            Log.Info("Extracting " + targetDir);
 
             TryDeleteDir(targetDir);
             Directory.CreateDirectory(targetDir);
@@ -151,7 +151,7 @@ namespace Stuff.Processing
                 proc.WaitForExit();
                 if (proc.ExitCode != 0)
                 {
-                    Logger.Error(sb.ToString());
+                    Log.Error(sb.ToString());
                     throw new Exception("unzip failed with exit code " + proc.ExitCode);
                 }
             }
@@ -166,7 +166,7 @@ namespace Stuff.Processing
             }
             catch (Exception e)
             {
-                Logger.Warning("Failed to delete " + name + ": " + e.Message);
+                Log.Warning("Failed to delete " + name + ": " + e.Message);
             }
         }
 
@@ -179,7 +179,7 @@ namespace Stuff.Processing
             }
             catch (Exception e)
             {
-                Logger.Warning("Failed to delete " + name + ": " + e.Message);
+                Log.Warning("Failed to delete " + name + ": " + e.Message);
             }
         }
 
@@ -204,7 +204,7 @@ namespace Stuff.Processing
             }
             catch (Exception e)
             {
-                Logger.Warning("Failed to load " + filename + ": " + e.Message);
+                Log.Warning("Failed to load " + filename + ": " + e.Message);
             }
 
             return new Dictionary<string, string>();
@@ -219,7 +219,7 @@ namespace Stuff.Processing
             }
             catch (Exception e)
             {
-                Logger.Error("Failed to save " + filename + ": " + e.Message);
+                Log.Error("Failed to save " + filename + ": " + e.Message);
             }
         }
     }

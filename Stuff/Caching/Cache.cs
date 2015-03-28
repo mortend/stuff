@@ -33,7 +33,7 @@ namespace Stuff.Caching
                             continue;
                     }
 
-                    Logger.Info("Deleting garbage " + cacheName);
+                    Log.Info("Deleting garbage " + cacheName);
                     TryDeleteFile(timestampFile);
                     TryDeleteFile(downloadFile);
                 }
@@ -49,7 +49,7 @@ namespace Stuff.Caching
             }
             catch (Exception e)
             {
-                Logger.Warning("Failed to delete " + oldDir + ": " + e.Message);
+                Log.Warning("Failed to delete " + oldDir + ": " + e.Message);
             }
         }
 
@@ -71,7 +71,7 @@ namespace Stuff.Caching
                 if (File.Exists(downloadFile))
                     return downloadFile;
 
-                Logger.Info("Downloading " + url);
+                Log.Info("Downloading " + url);
 
                 try
                 {
@@ -116,7 +116,7 @@ namespace Stuff.Caching
             }
             catch (Exception e)
             {
-                Logger.Warning("Failed to delete " + name + ": " + e.Message);
+                Log.Warning("Failed to delete " + name + ": " + e.Message);
             }
         }
     }

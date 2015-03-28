@@ -31,7 +31,7 @@ namespace Stuff
                                 }
                                 catch (Exception e)
                                 {
-                                    Logger.Fatal(e.Message);
+                                    Log.Fatal(e.Message);
                                     exitCode++;
                                 }
                             }));
