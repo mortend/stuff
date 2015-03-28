@@ -7,7 +7,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Net;
 using System.Text;
-using Stuff.Json;
+using Stuff.IfJson;
+using Stuff.IfJson.Json;
 
 namespace Stuff
 {
@@ -36,7 +37,7 @@ namespace Stuff
             try
             {
                 _lock = new FileLock(_stuffFile);
-                _stuff = IfJson.Load(_stuffFile);
+                _stuff = IfObject.Load(_stuffFile);
                 _state = LoadState(_stateFile);
             }
             catch (Exception e)
@@ -118,7 +119,7 @@ namespace Stuff
             // Recurse: Follow *.stuff files found in the downloads top directory
             foreach (var f in Directory.EnumerateFiles(targetDir, "*.stuff", SearchOption.TopDirectoryOnly))
                 if (!File.Exists(Path.Combine(_parentDirectory, Path.GetFileName(f))))
-                    foreach (var e in IfJson.Load(f))
+                    foreach (var e in IfObject.Load(f))
                         InstallItem(e);
         }
 
@@ -198,7 +199,7 @@ namespace Stuff
             try
             {
                 if (File.Exists(filename))
-                    return IfJson.Load(filename);
+                    return IfObject.Load(filename);
             }
             catch (Exception e)
             {
