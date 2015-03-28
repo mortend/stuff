@@ -3,6 +3,8 @@ using System.IO;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Stuff.Caching;
+using Stuff.Processing;
 
 namespace Stuff
 {
@@ -24,7 +26,7 @@ namespace Stuff
                             {
                                 try
                                 {
-                                    if (!StuffInstaller.InstallStuff(file))
+                                    if (!Installer.InstallStuff(file))
                                         exitCode++;
                                 }
                                 catch (Exception e)
@@ -44,7 +46,7 @@ namespace Stuff
 
         EXIT:
             Task.WaitAll(tasks.ToArray());
-            StuffCache.CollectGarbage();
+            Cache.CollectGarbage();
             return exitCode;
         }
 

@@ -7,16 +7,17 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Net;
 using System.Text;
+using Stuff.Caching;
 using Stuff.IfJson;
 using Stuff.IfJson.Json;
 
-namespace Stuff
+namespace Stuff.Processing
 {
-    public class StuffInstaller : IDisposable
+    public class Installer : IDisposable
     {
         public static bool InstallStuff(string filename)
         {
-            using (var stuff = new StuffInstaller( filename))
+            using (var stuff = new Installer(filename))
                 return stuff.Install();
         }
 
@@ -28,7 +29,7 @@ namespace Stuff
         readonly Dictionary<string, string> _state;
         bool _dirty;
 
-        StuffInstaller(string filename)
+        Installer(string filename)
         {
             _stuffFile = Path.GetFullPath(filename);
             _parentDirectory = Path.GetDirectoryName(_stuffFile);
@@ -95,7 +96,7 @@ namespace Stuff
                 return;
             }
 
-            var file = StuffCache.GetDownloadedFile(item.Value);
+            var file = Cache.GetDownloadedFile(item.Value);
 
             Logger.Info("Extracting " + targetDir);
 
