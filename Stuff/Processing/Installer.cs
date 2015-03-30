@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
@@ -27,6 +28,8 @@ namespace Stuff.Processing
         readonly string _parentDirectory;
         readonly Dictionary<string, string> _stuff;
         readonly Dictionary<string, string> _state;
+        readonly List<Task> _tasks = new List<Task>();
+        bool _retval = true;
         bool _dirty;
 
         Installer(string filename)
@@ -54,32 +57,34 @@ namespace Stuff.Processing
 
         bool Install()
         {
-            var retval = true;
-            var tasks = new List<Task>();
-
             foreach (var item in _stuff)
-                tasks.Add(Task.Factory.StartNew(() =>
-                    {
-                        try
-                        {
-                            InstallItem(item);
-                        }
-                        catch (Exception e)
-                        {
-                            Log.Error(_stuffFile + " (" + item.Key + "): " + e);
-                            retval = false;
-                        }
-                    }));
+                InstallItemAsync(item);
 
-            Task.WaitAll(tasks.ToArray());
+            Task.WaitAll(_tasks.ToArray());
 
             if (_dirty)
                 SaveState(_state, _stateFile);
 
-            return retval;
+            return _retval;
         }
 
-        void InstallItem(KeyValuePair<string, string> item)
+        void InstallItemAsync(KeyValuePair<string, string> item)
+        {
+            _tasks.Add(Task.Factory.StartNew(() =>
+            {
+                try
+                {
+                    InstallItemInternal(item);
+                }
+                catch (Exception e)
+                {
+                    Log.Error(_stuffFile + " (" + item.Key + "): " + e.Message);
+                    _retval = false;
+                }
+            }));
+        }
+
+        void InstallItemInternal(KeyValuePair<string, string> item)
         {
             var targetDir = Path.Combine(_parentDirectory, item.Key.Replace('/', Path.DirectorySeparatorChar));
 
@@ -121,7 +126,7 @@ namespace Stuff.Processing
             foreach (var f in Directory.EnumerateFiles(targetDir, "*.stuff", SearchOption.TopDirectoryOnly))
                 if (!File.Exists(Path.Combine(_parentDirectory, Path.GetFileName(f))))
                     foreach (var e in IfObject.Load(f))
-                        InstallItem(e);
+                        InstallItemAsync(e);
         }
 
         void ExtractToDirectory(string file, string targetDir)
