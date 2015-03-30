@@ -26,8 +26,15 @@ namespace Stuff
 
         public void Dispose()
         {
-            if (_ipcMutex != null)
-                _ipcMutex.ReleaseMutex();
+            try
+            {
+                if (_ipcMutex != null)
+                    _ipcMutex.ReleaseMutex();
+            }
+            catch
+            {
+                // Silent ignore for now, most likely current thread didn't own the Mutex
+            }
         }
     }
 }
