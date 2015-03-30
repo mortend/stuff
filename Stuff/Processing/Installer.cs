@@ -87,7 +87,9 @@ namespace Stuff.Processing
                 return;
             }
 
-            var file = Cache.GetDownloadedFile(item.Value);
+            // Support local files too (e.g.: from .stuff-upload files)
+            var localFile = Path.Combine(_parentDirectory, item.Value);
+            var file = File.Exists(localFile) ? localFile : Cache.GetDownloadedFile(item.Value);
 
             Log.Info("Extracting " + targetDir);
 
