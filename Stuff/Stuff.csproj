@@ -46,6 +46,7 @@
     <Compile Include="Commands\Collect.cs" />
     <Compile Include="Commands\Install.cs" />
     <Compile Include="Commands\Pack.cs" />
+    <Compile Include="Commands\Upload.cs" />
     <Compile Include="FileLock.cs" />
     <Compile Include="IfJson\JsonSerializer.cs" />
     <Compile Include="IfJson\IfObject.cs" />

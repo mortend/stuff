@@ -12,6 +12,7 @@ namespace Stuff
         {
             new Install(),
             new Pack(),
+            new Upload(),
             new Collect()
         };
 

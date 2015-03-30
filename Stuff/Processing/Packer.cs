@@ -64,7 +64,7 @@ namespace Stuff.Processing
         void Pack(string key, string package, string directory)
         {
             var name = package + OptionalSuffix + ".zip";
-            _result.Add(key, name);
+            _result.Add(key.Replace('\\', '/'), name);
 
             var zipFile = Path.Combine(OutputDirectory, name);
 
