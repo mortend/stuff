@@ -6,11 +6,11 @@ using System.Runtime.InteropServices;
 // General Information about an assembly is controlled through the following 
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("STUFF")]
+[assembly: AssemblyTitle("Universal package system")]
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
-[assembly: AssemblyProduct("")]
+[assembly: AssemblyProduct("Nazareth Stuff System")]
 [assembly: AssemblyCopyright("Copyright © 2015 Fusetools")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
