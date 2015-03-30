@@ -1,12 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
-using System.Threading;
 using System.Threading.Tasks;
-using System.Net;
 using System.Text;
 using Stuff.Caching;
 using Stuff.IfJson;
@@ -16,50 +13,40 @@ namespace Stuff.Processing
 {
     public class Installer : IDisposable
     {
-        public static bool InstallStuff(string filename)
-        {
-            using (var stuff = new Installer(filename))
-                return stuff.Install();
-        }
-
         readonly FileLock _lock;
         readonly string _stuffFile;
         readonly string _stateFile;
         readonly string _parentDirectory;
-        readonly Dictionary<string, string> _stuff;
         readonly Dictionary<string, string> _state;
         readonly List<Task> _tasks = new List<Task>();
         bool _retval = true;
         bool _dirty;
 
-        Installer(string filename)
+        public Installer(string filename)
         {
             _stuffFile = Path.GetFullPath(filename);
             _parentDirectory = Path.GetDirectoryName(_stuffFile);
-            _stateFile = Path.Combine(_parentDirectory, ".stuff", Path.GetFileName(_stuffFile) + "state");
+            _stateFile = Path.Combine(_parentDirectory, ".stuff", Path.GetFileName(_stuffFile) + "-state");
 
             try
             {
                 _lock = new FileLock(_stuffFile);
-                _stuff = IfObject.Load(_stuffFile);
                 _state = LoadState(_stateFile);
             }
             catch (Exception e)
             {
-                throw new Exception(_stuffFile + ": " + e, e);
+                throw new Exception(_stuffFile + ": " + e.Message, e);
             }
         }
 
-        void IDisposable.Dispose()
+        public void Dispose()
         {
             _lock.Dispose();
         }
 
-        bool Install()
+        public bool Install()
         {
-            foreach (var item in _stuff)
-                InstallItemAsync(item);
-
+            InstallAsync(_stuffFile);
             Task.WaitAll(_tasks.ToArray());
 
             if (_dirty)
@@ -68,23 +55,31 @@ namespace Stuff.Processing
             return _retval;
         }
 
-        void InstallItemAsync(KeyValuePair<string, string> item)
+        void InstallAsync(string filename)
         {
-            _tasks.Add(Task.Factory.StartNew(() =>
+            try
             {
-                try
-                {
-                    InstallItemInternal(item);
-                }
-                catch (Exception e)
-                {
-                    Log.Error(_stuffFile + " (" + item.Key + "): " + e.Message);
-                    _retval = false;
-                }
-            }));
+                foreach (var item in IfObject.Load(filename))
+                    _tasks.Add(Task.Factory.StartNew(() =>
+                    {
+                        try
+                        {
+                            InstallItem(item);
+                        }
+                        catch (Exception e)
+                        {
+                            Log.Error(filename + " (" + item.Key + "): " + e.Message);
+                            _retval = false;
+                        }
+                    }));
+            }
+            catch (Exception e)
+            {
+                throw new Exception(filename + ": " + e.Message, e);
+            }
         }
 
-        void InstallItemInternal(KeyValuePair<string, string> item)
+        void InstallItem(KeyValuePair<string, string> item)
         {
             var targetDir = Path.Combine(_parentDirectory, item.Key.Replace('/', Path.DirectorySeparatorChar));
 
@@ -125,8 +120,7 @@ namespace Stuff.Processing
             // Recurse: Follow *.stuff files found in the downloads top directory
             foreach (var f in Directory.EnumerateFiles(targetDir, "*.stuff", SearchOption.TopDirectoryOnly))
                 if (!File.Exists(Path.Combine(_parentDirectory, Path.GetFileName(f))))
-                    foreach (var e in IfObject.Load(f))
-                        InstallItemAsync(e);
+                    InstallAsync(f);
         }
 
         void ExtractToDirectory(string file, string targetDir)
