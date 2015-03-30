@@ -6,12 +6,13 @@ using Stuff.Commands;
 
 namespace Stuff
 {
-    public class Program : StuffCommand
+    public class Program : Command
     {
-        readonly StuffCommand[] Commands =
+        readonly Command[] Commands =
         {
             new Install(),
-            new CacheGC()
+            new Pack(),
+            new Collect()
         };
 
         public override void Help(IEnumerable<string> args)
@@ -20,9 +21,9 @@ namespace Stuff
 
             WriteLine("\nAvailable commands:");
 
-            HelpItemWidth = 10;
+            ItemWidth = 10;
             foreach (var cmd in Commands)
-                WriteHelpItem(cmd.Name, cmd.Description);
+                WriteItem(cmd.Name, cmd.Description);
 
             WriteLine("\nType `stuff <command> --help` to get instructions for a command");
         }

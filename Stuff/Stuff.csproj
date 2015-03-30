@@ -43,10 +43,11 @@
     <Reference Include="System.Xml.Linq" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Commands\CacheGC.cs" />
+    <Compile Include="Commands\Collect.cs" />
     <Compile Include="Commands\Install.cs" />
     <Compile Include="Commands\Pack.cs" />
     <Compile Include="FileLock.cs" />
+    <Compile Include="IfJson\JsonSerializer.cs" />
     <Compile Include="IfJson\IfObject.cs" />
     <Compile Include="IfJson\PlatformDetection.cs" />
     <Compile Include="Log.cs" />
@@ -249,7 +250,7 @@
     <Compile Include="Caching\Slug.cs" />
     <Compile Include="Caching\Cache.cs" />
     <Compile Include="Processing\Installer.cs" />
-    <Compile Include="StuffCommand.cs" />
+    <Compile Include="Command.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />

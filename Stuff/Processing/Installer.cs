@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using System.Text;
 using Stuff.Caching;
 using Stuff.IfJson;
-using Stuff.IfJson.Json;
 
 namespace Stuff.Processing
 {
@@ -27,16 +26,8 @@ namespace Stuff.Processing
             _stuffFile = Path.GetFullPath(filename);
             _parentDirectory = Path.GetDirectoryName(_stuffFile);
             _stateFile = Path.Combine(_parentDirectory, ".stuff", Path.GetFileName(_stuffFile) + "-state");
-
-            try
-            {
-                _lock = new FileLock(_stuffFile);
-                _state = LoadState(_stateFile);
-            }
-            catch (Exception e)
-            {
-                throw new Exception(_stuffFile + ": " + e.Message, e);
-            }
+            _lock = new FileLock(_stuffFile);
+            _state = LoadState(_stateFile);
         }
 
         public void Dispose()
@@ -213,8 +204,7 @@ namespace Stuff.Processing
         {
             try
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(filename));
-                File.WriteAllText(filename, JsonConvert.SerializeObject(cache, Formatting.Indented));
+                cache.SaveAsJson(filename);
             }
             catch (Exception e)
             {

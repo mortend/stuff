@@ -6,10 +6,10 @@ using Stuff.Processing;
 
 namespace Stuff.Commands
 {
-    class Install : StuffCommand
+    class Install : Command
     {
         public Install()
-            : base("install", "Installs stuff from stuff files")
+            : base("install", "Downloads and installs stuff defined by stuff files")
         {
         }
 
@@ -23,7 +23,7 @@ namespace Stuff.Commands
             var failed = false;
             var tasks = new List<Task>();
 
-            foreach (var file in ResolveFiles(args))
+            foreach (var file in ResolveFilenames(args))
                 tasks.Add(Task.Factory.StartNew(() =>
                 {
                     try
