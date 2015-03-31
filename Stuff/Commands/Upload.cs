@@ -24,7 +24,7 @@ namespace Stuff.Commands
             ItemWidth = 15;
             WriteLine("\nAvailable options:");
             WriteItem("--url=", "Remote server for *.zip files");
-            WriteItem("--output-dir=", "Output directory for *.stuff file");
+            WriteItem("--output-dir=", "Output directory for *.stuff file (optional)");
         }
 
         public override void Execute(IEnumerable<string> args)
@@ -43,15 +43,14 @@ namespace Stuff.Commands
             if (string.IsNullOrEmpty(url))
                 throw new Exception("--url= not specified");
 
-            if (string.IsNullOrEmpty(outputDir))
-                throw new Exception("--output-dir= not specified");
-
-            Directory.CreateDirectory(outputDir);
+            if (outputDir != null)
+                Directory.CreateDirectory(outputDir);
 
             foreach (var f in ResolveFilenames(extra, "*.stuff-upload"))
             {
                 var stuff = IfObject.Load(f);
                 var result = new Dictionary<string, string>();
+                var dir = outputDir ?? Path.GetDirectoryName(f);
 
                 foreach (var item in stuff)
                 {
@@ -62,12 +61,14 @@ namespace Stuff.Commands
 
                         var bytes = web.UploadFile(url, uploadFile);
                         var response = Encoding.UTF8.GetString(bytes);
-                        File.WriteAllText(item.Value + ".log", response);
+                        File.WriteAllText(Path.Combine(dir, item.Value + ".log"), response);
                         result.Add(item.Key, GetLinks(response).First());
                     }
                 }
 
-                result.SaveAsJson(Path.Combine(outputDir, Path.GetFileNameWithoutExtension(f) + ".stuff"));
+                var stuffFile = Path.Combine(dir, Path.GetFileNameWithoutExtension(f) + ".stuff");
+                Log.Info("Writing " + stuffFile);
+                result.SaveAsJson(stuffFile);
             }
         }
 
