@@ -71,13 +71,13 @@ namespace Stuff
 
             foreach (var arg in args)
                 if (File.Exists(arg))
-                    result.Add(arg);
+                    result.Add(Path.GetFullPath(arg));
                 else if (Directory.Exists(arg))
                     foreach (var file in Directory.EnumerateFiles(arg, pattern, SearchOption.TopDirectoryOnly))
-                        result.Add(file);
+                        result.Add(Path.GetFullPath(file));
                 else
                     foreach (var file in Directory.EnumerateFiles(Directory.GetCurrentDirectory(), arg, SearchOption.TopDirectoryOnly))
-                        result.Add(file);
+                        result.Add(Path.GetFullPath(file));
 
             if (result.Count == 0)
                 throw new Exception("No input files");
