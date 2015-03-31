@@ -119,34 +119,9 @@ namespace Stuff.Processing
         void ExtractToDirectory(string file, string targetDir)
         {
             if (PlatformDetection.IsWindows)
-            {
                 ZipFile.ExtractToDirectory(file, targetDir);
-            }
-            else
-            {
-                // Use system unzip command to preserve file permissions and links (That did not work as wanted in mono)
-                var sb = new StringBuilder();
-                var proc = new Process {
-                    StartInfo = new ProcessStartInfo {
-                        FileName = "unzip",
-                        Arguments = file + " -d " + targetDir,
-                        UseShellExecute = false,
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true,
-                    }
-                };
-                proc.OutputDataReceived += (sender, args) => { sb.AppendLine(args.Data);};
-                proc.ErrorDataReceived += (sender, args) => { sb.AppendLine(args.Data);};
-                proc.Start();
-                proc.BeginOutputReadLine();
-                proc.BeginErrorReadLine();
-                proc.WaitForExit();
-                if (proc.ExitCode != 0)
-                {
-                    Log.Error(sb.ToString());
-                    throw new Exception("unzip failed with exit code " + proc.ExitCode);
-                }
-            }
+			else // Use system unzip command to preserve file permissions and links (That did not work as wanted in mono)
+				SystemCommands.Run("unzip", file, "-d", targetDir);
         }
 
         void TryDeleteFile(string name)

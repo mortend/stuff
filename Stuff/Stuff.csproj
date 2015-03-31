@@ -39,8 +39,8 @@
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Numerics" />
     <Reference Include="System.Runtime.Serialization" />
-    <Reference Include="System.XML" />
     <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Commands\Collect.cs" />
@@ -252,6 +252,7 @@
     <Compile Include="Caching\Cache.cs" />
     <Compile Include="Processing\Installer.cs" />
     <Compile Include="Command.cs" />
+    <Compile Include="SystemCommands.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />

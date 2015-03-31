@@ -2,9 +2,8 @@
 using System.IO;
 using System.IO.Compression;
 using System.Collections.Generic;
-using System.Linq;
+using System.Diagnostics;
 using System.Text;
-using System.Threading.Tasks;
 using Stuff.IfJson;
 
 namespace Stuff.Processing
@@ -72,7 +71,74 @@ namespace Stuff.Processing
                 File.Delete(zipFile);
             
             Log.Info("Packing " + zipFile);
-            ZipFile.CreateFromDirectory(directory, zipFile);
+			CreateFromDirectory(directory, zipFile);
         }
+
+		void CreateFromDirectory(string directory, string zipFile)
+		{
+			if (PlatformDetection.IsWindows) 
+			{
+				ZipFile.CreateFromDirectory(directory, zipFile);
+			}
+			else 
+			{
+				// Find duplicate files and replace with symlinks to save space
+				ReplaceDuplicateFilesWithSymlinks(directory);
+
+				var oldPwd = Directory.GetCurrentDirectory();
+				Directory.SetCurrentDirectory(directory);
+
+				try
+				{
+					// Use system zip command to preserve file permissions and links
+					SystemCommands.Run("zip", "-r", "--symlinks", zipFile, ".");
+				}
+				finally
+				{
+					Directory.SetCurrentDirectory(oldPwd);
+				}
+			}
+		}
+
+		void ReplaceDuplicateFilesWithSymlinks(string dir, int depth = 0)
+		{
+			var oldPwd = Directory.GetCurrentDirectory();
+			Directory.SetCurrentDirectory(dir);
+
+			try
+			{
+				foreach (var e in Directory.EnumerateFileSystemEntries(".")) 
+				{
+					var f = Path.GetFileName(e);
+
+					if (Directory.Exists (f)) 
+					{
+						ReplaceDuplicateFilesWithSymlinks(f, depth + 1);
+					} 
+					else if (depth > 0) 
+					{
+						var p = f;
+						var fi = new FileInfo(f);
+
+						for (int i = 0; i < depth; i++) 
+						{
+							p = Path.Combine ("..", p);
+							var pi = new FileInfo(p);
+
+							if (pi.Exists && pi.Length == fi.Length) 
+							{
+								Log.Info("Symlink " + Path.GetFullPath(f) + " -> " + p);
+								SystemCommands.Run ("ln", "-sf", p, f);
+								break;
+							}
+						}
+					}
+				}
+			}
+			finally 
+			{
+				Directory.SetCurrentDirectory(oldPwd);
+			}
+		}
     }
 }

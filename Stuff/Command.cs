@@ -69,11 +69,13 @@ namespace Stuff
         {
             var result = new List<string>();
 
-            foreach (var arg in args)
-                if (Directory.Exists(arg))
-                    foreach (var file in Directory.EnumerateFiles(arg, pattern, SearchOption.TopDirectoryOnly))
-                        result.Add(file);
-                else
+			foreach (var arg in args)
+				if (File.Exists(arg))
+					result.Add(arg);
+				else if (Directory.Exists(arg))
+					foreach (var file in Directory.EnumerateFiles(arg, pattern, SearchOption.TopDirectoryOnly))
+						result.Add(file);
+				else
                     foreach (var file in Directory.EnumerateFiles(Directory.GetCurrentDirectory(), arg, SearchOption.TopDirectoryOnly))
                         result.Add(file);
 
