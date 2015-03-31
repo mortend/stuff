@@ -31,20 +31,30 @@ namespace Stuff
 
         public override void Execute(IEnumerable<string> args)
         {
-            var optHelp = false;
-            var optVersion = false;
+            var showHelp = false;
+            var showVersion = false;
+            var showCmdRef = false;
 
             var p = new OptionSet
             {
-                { "h|?|help", x => optHelp = x != null },
-                { "version", x => optVersion = x != null },
+                { "h|?|help", x => showHelp = x != null },
+                { "version", x => showVersion = x != null },
+                { "cmd-ref", x => showCmdRef = x != null },
             };
 
             var extra = p.Parse(args);
 
-            if (optVersion)
+            if (showVersion)
             {
                 WriteLine("Nazareth Stuff System");
+            }
+            else if (showCmdRef)
+            {
+                WriteReference("--version");
+                WriteReference("--help");
+
+                foreach (var cmd in Commands)
+                    WriteReference(cmd.Name, "--help");
             }
             else if (extra.Count == 0) // Implicit help on root command
             {
@@ -58,11 +68,20 @@ namespace Stuff
                 if (cmd == null)
                     throw new Exception("'" + cmdName + "' is not a valid command\n\nType `stuff --help` to list available commands");
 
-                if (optHelp)
+                if (showHelp)
                     cmd.Help(extra.Skip(1));
                 else
                     cmd.Execute(extra.Skip(1));
             }
+        }
+
+        void WriteReference(params string[] args)
+        {
+            WriteLine("### $ stuff " + string.Join(" ", args));
+            WriteLine("```");
+            Main(args);
+            WriteLine("```");
+            WriteLine("");
         }
 
         Program()

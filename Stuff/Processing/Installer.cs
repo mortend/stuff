@@ -87,7 +87,7 @@ namespace Stuff.Processing
                 return;
             }
 
-            // Support local files too (e.g.: from .stuff-upload files)
+            // Support local files too (e.g.: from *.stuff-upload files)
             var localFile = Path.Combine(_parentDirectory, item.Value);
             var file = File.Exists(localFile) ? localFile : Cache.GetDownloadedFile(item.Value);
 

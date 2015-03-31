@@ -11,7 +11,7 @@ namespace Stuff.Caching
         static readonly string _downloadDir = Path.Combine(_rootDir, "Downloads");
         static readonly string _timestampDir = Path.Combine(_rootDir, "Timestamps");
 
-        public static void CollectGarbage()
+        public static void CollectGarbage(double days)
         {
             if (!Directory.Exists(_downloadDir))
                 return;
@@ -29,7 +29,7 @@ namespace Stuff.Caching
                         var timeWrite = File.GetLastWriteTimeUtc(timestampFile);
                         var timeNow = DateTime.UtcNow;
 
-                        if ((timeNow - timeWrite).TotalDays < 5.0)
+                        if ((timeNow - timeWrite).TotalDays < days)
                             continue;
                     }
 
@@ -37,19 +37,6 @@ namespace Stuff.Caching
                     TryDeleteFile(timestampFile);
                     TryDeleteFile(downloadFile);
                 }
-            }
-
-            // Delete old cache directory
-            var oldDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "StuffCache");
-
-            try
-            {
-                if (Directory.Exists(oldDir))
-                    Directory.Delete(oldDir, true);
-            }
-            catch (Exception e)
-            {
-                Log.Warning("Failed to delete " + oldDir + ": " + e.Message);
             }
         }
 

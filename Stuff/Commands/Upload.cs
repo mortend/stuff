@@ -23,8 +23,8 @@ namespace Stuff.Commands
 
             ItemWidth = 15;
             WriteLine("\nAvailable options:");
-            WriteItem("--url=", "Remote server address");
-            WriteItem("--output-dir=", "Output directory");
+            WriteItem("--url=", "Remote server for *.zip files");
+            WriteItem("--output-dir=", "Output directory for *.stuff file");
         }
 
         public override void Execute(IEnumerable<string> args)
@@ -41,10 +41,10 @@ namespace Stuff.Commands
             var extra = p.Parse(args);
 
             if (string.IsNullOrEmpty(url))
-                throw new Exception("Expected --url");
+                throw new Exception("--url= not specified");
 
             if (string.IsNullOrEmpty(outputDir))
-                throw new Exception("Expected --output-dir");
+                throw new Exception("--output-dir= not specified");
 
             Directory.CreateDirectory(outputDir);
 
@@ -62,6 +62,7 @@ namespace Stuff.Commands
 
                         var bytes = web.UploadFile(url, uploadFile);
                         var response = Encoding.UTF8.GetString(bytes);
+                        File.WriteAllText(item.Value + ".log", response);
                         result.Add(item.Key, GetLinks(response).First());
                     }
                 }

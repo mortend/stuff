@@ -65,7 +65,7 @@ namespace Stuff
                 WriteLine("\n" + Description);
         }
 
-        public static IEnumerable<string> ResolveFilenames(IEnumerable<string> args, string pattern = "*.stuff")
+        public static List<string> ResolveFilenames(IEnumerable<string> args, string pattern = "*.stuff")
         {
             var result = new List<string>();
 

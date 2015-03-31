@@ -9,7 +9,7 @@ namespace Stuff.Commands
     class Install : Command
     {
         public Install()
-            : base("install", "Downloads and installs stuff defined by stuff files")
+            : base("install", "Downloads and installs stuff defined by *.stuff files")
         {
         }
 
@@ -40,7 +40,7 @@ namespace Stuff.Commands
                 }));
 
             Task.WaitAll(tasks.ToArray());
-            Cache.CollectGarbage();
+            Cache.CollectGarbage(14.0); // Collect every 14th day
 
             if (failed)
                 throw new Exception("Install failed");

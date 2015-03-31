@@ -8,7 +8,7 @@ namespace Stuff.Commands
     class Pack : Command
     {
         public Pack()
-            : base("pack", "Packs stuff in zip archives and prepares for upload")
+            : base("pack", "Packs stuff in zip file(s) and creates *.stuff-upload file")
         {
         }
 
@@ -18,10 +18,10 @@ namespace Stuff.Commands
 
             ItemWidth = 15;
             WriteLine("\nAvailable options:");
-            WriteItem("--name=", "Resulting stuff-upload filename");
-            WriteItem("--suffix=", "Appends suffix to zip filenames (optional)");
-            WriteItem("--output-dir=", "Sets Output directory (optional)");
-            WriteItem("--modular", "Enables modular mode (creates multiple zips based on *.stuff-pack files)");
+            WriteItem("--name=", "Specify resulting *.stuff-upload name");
+            WriteItem("--suffix=", "Append suffix to zip filename(s) (optional)");
+            WriteItem("--output-dir=", "Specify output directory (optional)");
+            WriteItem("--modular", "Enable modular mode (creates multiple zips based on *.stuff-pack files)");
         }
 
         public override void Execute(IEnumerable<string> args)
@@ -37,8 +37,11 @@ namespace Stuff.Commands
 
             var input = p.Parse(args);
 
+            if (packer.Name == null)
+                throw new Exception("--name= not specified");
+
             if (input.Count != 1)
-                throw new Exception("Expected one input directory");
+                throw new Exception("<input directory> not specified");
 
             packer.Pack(input[0]);
         }

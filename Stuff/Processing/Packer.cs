@@ -19,12 +19,8 @@ namespace Stuff.Processing
 
         public void Pack(string inputDirectory)
         {
-            if (string.IsNullOrEmpty(Name))
-                throw new Exception("Invalid name '" + Name + "'");
-
-            if (string.IsNullOrEmpty(inputDirectory) ||
-                !Directory.Exists(inputDirectory))
-                throw new Exception("Invalid input directory '" + inputDirectory + "'");
+            if (string.IsNullOrEmpty(inputDirectory) || !Directory.Exists(inputDirectory))
+                throw new Exception("Invalid input directory: " + inputDirectory);
 
             inputDirectory = Path.GetFullPath(inputDirectory);
             OutputDirectory = !string.IsNullOrEmpty(OutputDirectory) 
