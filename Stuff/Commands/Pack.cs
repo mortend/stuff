@@ -40,10 +40,7 @@ namespace Stuff.Commands
             if (packer.Name == null)
                 throw new Exception("--name= not specified");
 
-            if (input.Count != 1)
-                throw new Exception("<input directory> not specified");
-
-            packer.Pack(input[0]);
+            packer.Pack(GetSingleArgumentOrThrow(input));
         }
     }
 }
