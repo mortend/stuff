@@ -117,6 +117,11 @@ namespace Stuff.Format
                 result = token.String;
                 return true;
             }
+            else if (TryParse(StuffTokenType.Null, out token))
+            {
+                result = null;
+                return true;
+            }
             else if (TryParse('['))
             {
                 var items = new List<string>();
