@@ -59,10 +59,17 @@ namespace Stuff.Commands
                         var uploadFile = Path.Combine(Path.GetDirectoryName(f), item.Value);
                         Log.Info("Uploading " + uploadFile);
 
-                        var bytes = web.UploadFile(url, uploadFile);
-                        var response = Encoding.UTF8.GetString(bytes);
-                        File.WriteAllText(Path.Combine(dir, item.Value + ".log"), response);
-                        result.Add(item.Key, GetLinks(response).First());
+                        try
+                        {
+                            var bytes = web.UploadFile(url, uploadFile);
+                            var logFile = Path.Combine(dir, item.Value + ".log");
+                            File.WriteAllBytes(logFile, bytes);
+                            result.Add(item.Key, ResolveUrl(logFile, bytes));
+                        }
+                        catch (Exception e)
+                        {
+                            throw new Exception(uploadFile + ": Upload failed: " + e.Message, e);
+                        }
                     }
                 }
 
@@ -72,8 +79,24 @@ namespace Stuff.Commands
             }
         }
 
+        string ResolveUrl(string logFile, byte[] bytes)
+        {
+            var links = GetLinks(Encoding.UTF8.GetString(bytes));
+
+            switch (links.Count)
+            {
+                case 1:
+                    return links[0];
+                case 0:
+                    throw new Exception(logFile + ": Server did not return a valid URL, please see log file");
+                default:
+                    Log.Warning(logFile + ": Server returned more than one URL, please see log file");
+                    return links[0];
+            }
+        }
+
         // http://stackoverflow.com/questions/9125016/get-url-from-a-text
-        public List<string> GetLinks(string message)
+        List<string> GetLinks(string message)
         {
             List<string> list = new List<string>();
             Regex urlRx = new Regex(@"((https?|ftp|file)\://|www.)[A-Za-z0-9\.\-]+(/[A-Za-z0-9\?\&\=;\+!'\(\)\*\-\._~%]*)*", RegexOptions.IgnoreCase);

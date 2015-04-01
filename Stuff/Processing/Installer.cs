@@ -181,6 +181,7 @@ namespace Stuff.Processing
         {
             try
             {
+                Directory.CreateDirectory(Path.GetDirectoryName(filename));
                 cache.SaveStuff(filename);
             }
             catch (Exception e)
