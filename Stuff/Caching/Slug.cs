@@ -66,6 +66,5 @@ namespace Stuff.Caching
             }
             return url;
         }
-
     }
 }

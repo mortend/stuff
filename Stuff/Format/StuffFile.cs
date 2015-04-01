@@ -88,7 +88,7 @@ namespace Stuff.Format
 
             Parse('{', "Expected '{' after if expression");
             ParseRoot(parentCond && cond);
-            Parse('}', "Expected '{' to terminate if block");
+            Parse('}', "Expected '}' to terminate if block");
 
             if (TryParse(StuffTokenType.Else, out token))
             {
@@ -138,9 +138,18 @@ namespace Stuff.Format
 
         void Parse(char p, string error)
         {
-            StuffToken token;
-            if (!TryParse(StuffTokenType.Punctuation, out token) || token.Punctuation != p)
-                throw SyntaxError(token, error);
+            if (!TryParse(p))
+                throw SyntaxError(Peek(), error);
+        }
+
+        bool TryParse(char p)
+        {
+            var token = Peek();
+            if (token.Type != StuffTokenType.Punctuation || token.Punctuation != p)
+                return false;
+
+            _index++;
+            return true;
         }
 
         void Parse(StuffTokenType type, out StuffToken token, string error)
@@ -153,16 +162,6 @@ namespace Stuff.Format
         {
             token = Peek();
             if (token.Type != type)
-                return false;
-
-            _index++;
-            return true;
-        }
-
-        bool TryParse(char p)
-        {
-            var token = Peek();
-            if (token.Type != StuffTokenType.Punctuation || token.Punctuation != p)
                 return false;
 
             _index++;

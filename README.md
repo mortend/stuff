@@ -6,7 +6,7 @@ We use it for modularizing our git repositories and build pipelines in TeamCity.
 triggers an upload build in TeamCity, Stuff packs it down into several zip files which are 
 transmitted to Cortex. Cortex sends zip URLs back to Stuff who stores them in a `RepoName.stuff` 
 file. This `RepoName.stuff` can then be put on other repositories where a build script can use Stuff 
-to process the file and restore the stuff - prebuilt and ready.
+to process the file and restore the stuff - prebuilt and ready for action.
 
 Stuff works with anything that has a URL and is stored in a zip. Previously, we've used Dropbox for
 storage. Stuff will do some packing optimizations where it finds duplicate files and replaces them 
@@ -62,7 +62,8 @@ Uploads stuff to remote server based on *.stuff-upload files
 
 Available options:
    --url=          Remote server for *.zip files
-   --output-dir=   Output directory for *.stuff file
+   --output-dir=   Output directory for *.stuff file (optional)
+   --indent=       Number of spaces for indentation in resulting *.stuff file (optional)
 ```
 
 ### $ stuff gc --help
