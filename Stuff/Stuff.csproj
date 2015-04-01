@@ -38,6 +38,7 @@
     <Reference Include="Microsoft.CSharp" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Args.cs" />
     <Compile Include="Commands\Collect.cs" />
     <Compile Include="Commands\Install.cs" />
     <Compile Include="Commands\Pack.cs" />

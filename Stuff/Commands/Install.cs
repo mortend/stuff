@@ -23,7 +23,7 @@ namespace Stuff.Commands
             var failed = false;
             var tasks = new List<Task>();
 
-            foreach (var file in ResolveFilenames(args))
+            foreach (var file in args.ResolveFilenames())
                 tasks.Add(Task.Factory.StartNew(() =>
                 {
                     try

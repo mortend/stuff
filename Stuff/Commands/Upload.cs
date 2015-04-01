@@ -49,7 +49,7 @@ namespace Stuff.Commands
             if (outputDir != null)
                 Directory.CreateDirectory(outputDir);
 
-            foreach (var f in ResolveFilenames(extra, "*.stuff-upload"))
+            foreach (var f in extra.ResolveFilenames("*.stuff-upload"))
             {
                 var stuff = StuffFile.Load(f);
                 var result = new Dictionary<string, string>();
