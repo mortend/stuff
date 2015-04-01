@@ -15,6 +15,10 @@ duplicate binaries, and these binaries are quite large. File attributes are also
 
 Later we're likely to use Stuff for automatic updates of the compiler and libraries.
 
+#### Known limitations
+
+The final executable is 54KB. That's 10KB short. :)
+
 ### $ stuff --version
 ```
 Nazareth Stuff System
