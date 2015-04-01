@@ -25,17 +25,20 @@ namespace Stuff.Commands
             WriteLine("\nAvailable options:");
             WriteItem("--url=", "Remote server for *.zip files");
             WriteItem("--output-dir=", "Output directory for *.stuff file (optional)");
+            WriteItem("--indent=", "Number of spaces for indentation in resulting *.stuff file (optional)");
         }
 
         public override void Execute(IEnumerable<string> args)
         {
             string url = null;
             string outputDir = null;
+            int indent = 0;
 
             var p = new OptionSet
             {
                 { "url=", x => url = x },
                 { "output-dir=", x => outputDir = x },
+                { "indent=", x => indent = int.Parse(x) },
             };
 
             var extra = p.Parse(args);
@@ -75,7 +78,7 @@ namespace Stuff.Commands
 
                 var stuffFile = Path.Combine(dir, Path.GetFileNameWithoutExtension(f) + ".stuff");
                 Log.Info("Writing " + stuffFile);
-                result.SaveStuff(stuffFile);
+                result.SaveStuff(stuffFile, new string(' ', indent));
             }
         }
 
