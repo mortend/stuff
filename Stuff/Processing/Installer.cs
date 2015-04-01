@@ -6,7 +6,7 @@ using System.IO.Compression;
 using System.Threading.Tasks;
 using System.Text;
 using Stuff.Caching;
-using Stuff.IfJson;
+using Stuff.Format;
 
 namespace Stuff.Processing
 {
@@ -50,7 +50,7 @@ namespace Stuff.Processing
         {
             try
             {
-                foreach (var item in IfObject.Load(filename))
+                foreach (var item in StuffFile.Load(filename))
                     _tasks.Add(Task.Factory.StartNew(() =>
                     {
                         try
@@ -167,7 +167,7 @@ namespace Stuff.Processing
             try
             {
                 if (File.Exists(filename))
-                    return IfObject.Load(filename);
+                    return StuffFile.Load(filename);
             }
             catch (Exception e)
             {
@@ -181,7 +181,7 @@ namespace Stuff.Processing
         {
             try
             {
-                cache.SaveAsJson(filename);
+                cache.SaveStuff(filename);
             }
             catch (Exception e)
             {

@@ -86,8 +86,8 @@ namespace Stuff.Format
                 return false;
 
             Parse(StuffTokenType.String, out token, "Expected constant identifier after 'if'");
-
             var cond = Eval(token);
+
             Parse('{', "Expected '{' after if expression");
             ParseRoot(parentCond && cond);
             Parse('}', "Expected '{' to terminate if block");

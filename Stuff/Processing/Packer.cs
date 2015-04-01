@@ -4,7 +4,7 @@ using System.IO.Compression;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
-using Stuff.IfJson;
+using Stuff.Format;
 
 namespace Stuff.Processing
 {
@@ -53,7 +53,7 @@ namespace Stuff.Processing
 
             var uploadFile = Path.Combine(OutputDirectory, Name + ".stuff-upload");
             Log.Info("Writing " + uploadFile);
-            _result.SaveAsJson(uploadFile);
+            _result.SaveStuff(uploadFile);
         }
 
         void Pack(string key, string package, string directory)

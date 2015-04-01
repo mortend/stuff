@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using Stuff.IfJson;
+using Stuff.Format;
 using Mono.Options;
 using System.Linq;
 using System.Text;
@@ -48,7 +48,7 @@ namespace Stuff.Commands
 
             foreach (var f in ResolveFilenames(extra, "*.stuff-upload"))
             {
-                var stuff = IfObject.Load(f);
+                var stuff = StuffFile.Load(f);
                 var result = new Dictionary<string, string>();
                 var dir = outputDir ?? Path.GetDirectoryName(f);
 
@@ -68,7 +68,7 @@ namespace Stuff.Commands
 
                 var stuffFile = Path.Combine(dir, Path.GetFileNameWithoutExtension(f) + ".stuff");
                 Log.Info("Writing " + stuffFile);
-                result.SaveAsJson(stuffFile);
+                result.SaveStuff(stuffFile);
             }
         }
 
