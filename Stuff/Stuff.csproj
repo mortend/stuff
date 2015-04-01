@@ -52,6 +52,8 @@
     <Compile Include="Format\StuffLexer.cs" />
     <Compile Include="Format\StuffSerializer.cs" />
     <Compile Include="Format\StuffString.cs" />
+    <Compile Include="Format\StuffToken.cs" />
+    <Compile Include="Format\StuffTokenType.cs" />
     <Compile Include="PlatformDetection.cs" />
     <Compile Include="Log.cs" />
     <Compile Include="Mono.Options\Options.cs" />
