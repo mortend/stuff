@@ -1,0 +1,83 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Stuff.Format
+{
+    public static class StuffString
+    {
+        public static string CreateLiteral(this string s)
+        {
+            if (IsKey(s))
+                return s;
+
+            var sb = new StringBuilder();
+            sb.Append('"');
+
+            foreach (var c in s)
+            {
+                switch (c)
+                {
+                    case '\0': sb.Append("\\0"); break;
+                    case '\a': sb.Append("\\a"); break;
+                    case '\b': sb.Append("\\b"); break;
+                    case '\f': sb.Append("\\f"); break;
+                    case '\n': sb.Append("\\n"); break;
+                    case '\r': sb.Append("\\r"); break;
+                    case '\t': sb.Append("\\t"); break;
+                    case '\v': sb.Append("\\v"); break;
+                    default: sb.Append(c); break;
+                }
+            }
+
+            sb.Append('"');
+            return sb.ToString();
+        }
+
+        public static char Unescape(this char c)
+        {
+            switch (c)
+            {
+                case '0': return '\0';
+                case 'a': return '\a';
+                case 'b': return '\b';
+                case 'f': return '\f';
+                case 'n': return '\n';
+                case 'r': return '\r';
+                case 't': return '\t';
+                case 'v': return '\v';
+                default: return c;
+            }
+        }
+
+        public static bool IsKey(this string s)
+        {
+            foreach (var c in s)
+                if (!IsKey(c))
+                    return false;
+
+            return s.Length > 0;
+        }
+
+        public static bool IsKey(this char c)
+        {
+            switch (c)
+            {
+                case '+':
+                case '-':
+                case '_':
+                case '.':
+                case '/':
+                case '$':
+                case '%':
+                case '(':
+                case ')':
+                    return true;
+                default:
+                    return char.IsLetterOrDigit(c);
+            }
+        }
+    }
+}

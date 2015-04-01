@@ -91,6 +91,9 @@ namespace Stuff
 
         public static int Main(params string[] args)
         {
+            Stuff.Format.StuffFile.Load(args[0]);
+            return 0;
+
             try
             {
                 new Program().Execute(args);

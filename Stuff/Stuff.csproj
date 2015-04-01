@@ -48,9 +48,13 @@
     <Compile Include="Commands\Pack.cs" />
     <Compile Include="Commands\Upload.cs" />
     <Compile Include="FileLock.cs" />
+    <Compile Include="Format\StuffFile.cs" />
+    <Compile Include="Format\StuffLexer.cs" />
+    <Compile Include="Format\StuffSerializer.cs" />
+    <Compile Include="Format\StuffString.cs" />
     <Compile Include="IfJson\JsonSerializer.cs" />
     <Compile Include="IfJson\IfObject.cs" />
-    <Compile Include="IfJson\PlatformDetection.cs" />
+    <Compile Include="PlatformDetection.cs" />
     <Compile Include="Log.cs" />
     <Compile Include="Mono.Options\Options.cs" />
     <Compile Include="Newtonsoft.Json\Bson\BsonBinaryType.cs" />

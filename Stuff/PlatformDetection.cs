@@ -1,7 +1,7 @@
 ﻿using System;
 using System.IO;
 
-namespace Stuff.IfJson
+namespace Stuff
 {
     public static class PlatformDetection
     {
