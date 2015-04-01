@@ -15,8 +15,6 @@ duplicate binaries, and these binaries are quite large. File attributes are also
 
 Later we're likely to use Stuff for automatic updates of the compiler and libraries.
 
-#### Known limitations
-
 The final executable is 54KB. That's 10KB short. :)
 
 ### $ stuff --version
@@ -55,6 +53,7 @@ Available options:
    --name=         Specify resulting *.stuff-upload name
    --suffix=       Append suffix to zip filename(s) (optional)
    --output-dir=   Specify output directory (optional)
+   --install-dir=  Specify installation directory (optional)
    --modular       Enable modular mode (creates multiple zips based on *.stuff-pack files)
 ```
 

@@ -15,6 +15,7 @@ namespace Stuff.Processing
         public string Name;
         public string OptionalSuffix;
         public string OutputDirectory;
+        public string InstallDirectory;
         public bool Modular;
 
         public void Pack(string inputDirectory)
@@ -58,6 +59,9 @@ namespace Stuff.Processing
 
         void Pack(string key, string package, string directory)
         {
+            if (!string.IsNullOrEmpty(InstallDirectory))
+                key = Path.Combine(InstallDirectory, key);
+
             var name = package + OptionalSuffix + ".zip";
             _result.Add(key.Replace('\\', '/'), name);
 
