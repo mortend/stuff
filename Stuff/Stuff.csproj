@@ -38,18 +38,19 @@
     <Reference Include="Microsoft.CSharp" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Args.cs" />
+    <Compile Include="Arguments.cs" />
     <Compile Include="Commands\Collect.cs" />
     <Compile Include="Commands\Install.cs" />
     <Compile Include="Commands\Pack.cs" />
+    <Compile Include="Commands\Parse.cs" />
     <Compile Include="Commands\Upload.cs" />
     <Compile Include="FileLock.cs" />
     <Compile Include="Format\StuffFile.cs" />
-    <Compile Include="Format\StuffLexer.cs" />
-    <Compile Include="Format\StuffSerializer.cs" />
-    <Compile Include="Format\StuffString.cs" />
-    <Compile Include="Format\StuffToken.cs" />
-    <Compile Include="Format\StuffTokenType.cs" />
+    <Compile Include="Format\Lexer.cs" />
+    <Compile Include="Format\Serializer.cs" />
+    <Compile Include="Format\Strings.cs" />
+    <Compile Include="Format\Token.cs" />
+    <Compile Include="Format\TokenType.cs" />
     <Compile Include="PlatformDetection.cs" />
     <Compile Include="Log.cs" />
     <Compile Include="Mono.Options\Options.cs" />

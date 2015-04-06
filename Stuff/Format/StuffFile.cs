@@ -19,34 +19,63 @@ namespace Stuff.Format
             { "X64", IntPtr.Size == 8 },
         };
 
-        public static Dictionary<string, string> Load(string filename)
+        public static Dictionary<string, string> Load(string filename, bool print = false)
         {
-            return Parse(filename, File.ReadAllText(filename));
+            return Parse(filename, File.ReadAllText(filename), print);
         }
 
-        public static Dictionary<string, string> Parse(string filename, string stuff)
+        public static Dictionary<string, string> Parse(string filename, string stuff, bool print = false)
         {
             var result = new StuffFile(filename, stuff);
+
+            if (print)
+                result.PrintTokens();
+
             result.Parse();
+
+            if (print)
+                result.PrintResult();
+
             return result;
         }
 
         readonly string _filename;
-        readonly List<StuffToken> _tokens;
+        readonly List<Token> _tokens;
+        readonly bool _unexpectedEOF;
         int _index;
 
         StuffFile(string filename, string stuff)
         {
             _filename = filename;
-            _tokens = StuffLexer.Tokenize(stuff);
+            _tokens = Lexer.Tokenize(stuff, out _unexpectedEOF);
+        }
+
+        void PrintTokens()
+        {
+            foreach (var token in _tokens)
+                Console.WriteLine(_filename + "(" + token.LineNumber + "." + token.LinePosition + ") <" + token.Type + "> " + token);
+        }
+
+        void PrintResult()
+        {
+            foreach (var item in this)
+                Console.WriteLine(item.Key.CreateLiteral() + ": " + item.Value.CreateLiteral());
         }
 
         void Parse()
         {
+            var isObject = TryParse('{');
+
             ParseRoot(true);
 
+            if (isObject)
+                Parse('}', "Expected '}' to end object");
+
             if (!IsEndOfFile)
-                throw SyntaxError(Peek(), "Expected 'if' or string");
+                throw SyntaxError(Peek(), "Expected string or 'if'");
+
+            if (_unexpectedEOF)
+                throw SyntaxError(Peek(), "Unexpected <EOF>");
         }
 
         void ParseRoot(bool cond)
@@ -59,11 +88,11 @@ namespace Stuff.Format
 
         bool TryParseKeyValues(bool cond)
         {
-            for (var retval = false; ; retval = true)
+            for (; ; )
             {
-                StuffToken token;
-                if (!TryParse(StuffTokenType.String, out token))
-                    return retval;
+                Token token;
+                if (!TryParse(TokenType.String, out token))
+                    return false;
 
                 var key = token.String;
                 Parse(':', "Expected ':' after key");
@@ -73,28 +102,37 @@ namespace Stuff.Format
 
                 // Newline or comma
                 if (!TryParse(','))
-                    ParseEndOfLine("Expected newline or ',' after key/value");
+                    ParseEndOfLine("Expected newline or ',' to end key/value");
             }
         }
 
         bool TryParseIfElse(bool parentCond)
         {
-            StuffToken token;
-            if (!TryParse(StuffTokenType.If, out token))
+            Token token;
+            if (!TryParse(TokenType.If, out token))
                 return false;
 
-            Parse(StuffTokenType.String, out token, "Expected constant identifier after 'if'");
+            if (!TryParse(TokenType.String, out token))
+                throw SyntaxError(token, "Expected identifier after 'if'");
+
             var cond = Eval(token);
+            while (TryParse(TokenType.BinaryOperator, out token))
+            {
+                if (!TryParse(TokenType.String, out token))
+                    throw SyntaxError(token, "Expected identifier after '&&'");
+
+                cond = Eval(token) && cond;
+            }
 
             Parse('{', "Expected '{' after if expression");
             ParseRoot(parentCond && cond);
-            Parse('}', "Expected '}' to terminate if block");
+            Parse('}', "Expected '}' to end if block");
 
-            if (TryParse(StuffTokenType.Else, out token))
+            if (TryParse(TokenType.Else, out token))
             {
                 Parse('{', "Expected '{' after else");
                 ParseRoot(parentCond && !cond);
-                Parse('}', "Expected '}' to terminate else block");
+                Parse('}', "Expected '}' to end else block");
             }
 
             return true;
@@ -111,13 +149,13 @@ namespace Stuff.Format
 
         bool TryParseValue(out string result)
         {
-            StuffToken token;
-            if (TryParse(StuffTokenType.String, out token))
+            Token token;
+            if (TryParse(TokenType.String, out token))
             {
                 result = token.String;
                 return true;
             }
-            else if (TryParse(StuffTokenType.Null, out token))
+            else if (TryParse(TokenType.Null, out token))
             {
                 result = null;
                 return true;
@@ -132,8 +170,8 @@ namespace Stuff.Format
                     TryParse(',');
                 }
 
-                Parse(']', "Expected ']' to terminate array");
-                result = string.Join(Path.PathSeparator.ToString(), items);
+                Parse(']', "Expected ']' to end array");
+                result = string.Join("\n", items);
                 return true;
             }
 
@@ -150,20 +188,14 @@ namespace Stuff.Format
         bool TryParse(char p)
         {
             var token = Peek();
-            if (token.Type != StuffTokenType.Punctuation || token.Punctuation != p)
+            if (token.Punctuation != p)
                 return false;
 
             _index++;
             return true;
         }
 
-        void Parse(StuffTokenType type, out StuffToken token, string error)
-        {
-            if (!TryParse(type, out token))
-                throw SyntaxError(token, error);
-        }
-
-        bool TryParse(StuffTokenType type, out StuffToken token)
+        bool TryParse(TokenType type, out Token token)
         {
             token = Peek();
             if (token.Type != type)
@@ -173,11 +205,11 @@ namespace Stuff.Format
             return true;
         }
 
-        bool Eval(StuffToken x)
+        bool Eval(Token token)
         {
             bool result;
-            if (x.String == null || !Vars.TryGetValue(x.String, out result))
-                throw SyntaxError(x, "'" + x.String + "' is not a valid constant");
+            if (token.String == null || !Vars.TryGetValue(token.String, out result))
+                throw SyntaxError(token, "'" + token.String + "' is not a valid constant");
 
             return result;
         }
@@ -193,33 +225,27 @@ namespace Stuff.Format
             get { return _index >= _tokens.Count; }
         }
 
-        StuffToken Peek()
+        Token Peek()
         {
-            if (_index < _tokens.Count)
-                return _tokens[_index];
-
-            return new StuffToken(_tokens[_index - 1].LineNumber + 1, 1)
-            {
-                Type = 0,
-                String = "EOF",
-                Punctuation = '\0'
-            };
+            return _index < _tokens.Count
+                ? _tokens[_index]
+                : Read();
         }
 
-        StuffToken Read()
+        Token Read()
         {
             if (_index < _tokens.Count)
                 return _tokens[_index++];
 
-            return new StuffToken(_tokens[_index - 1].LineNumber + 1, 1)
+            return new Token(_tokens[_index - 1].LineNumber + 1, 1)
             {
                 Type = 0,
-                String = "EOF",
+                String = "<EOF>",
                 Punctuation = '\0'
             };
         }
 
-        FormatException SyntaxError(StuffToken token, string message)
+        FormatException SyntaxError(Token token, string message)
         {
             return new FormatException(_filename + "(" + token.LineNumber + "." + token.LinePosition + "): " + message + " (" + token + ")");
         }

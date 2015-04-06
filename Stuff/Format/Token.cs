@@ -1,14 +1,14 @@
 ﻿namespace Stuff.Format
 {
-    public struct StuffToken
+    public struct Token
     {
         public int LineNumber;
         public int LinePosition;
-        public StuffTokenType Type;
+        public TokenType Type;
         public string String;
         public char Punctuation;
 
-        public StuffToken(int line, int pos)
+        public Token(int line, int pos)
         {
             LineNumber = line;
             LinePosition = pos;

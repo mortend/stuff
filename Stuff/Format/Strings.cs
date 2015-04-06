@@ -3,11 +3,17 @@ using System.Text;
 
 namespace Stuff.Format
 {
-    public static class StuffString
+    public static class Strings
     {
         public static string CreateLiteral(this string s)
         {
-            if (IsKey(s))
+            if (s == null)
+                return "null";
+
+            if (s != "if" && 
+                s != "else" &&
+                s != "null" &&
+                IsKey(s))
                 return s;
 
             var sb = new StringBuilder();
@@ -17,6 +23,9 @@ namespace Stuff.Format
             {
                 switch (c)
                 {
+                    case '\\': sb.Append("\\\\"); break;
+                    case '\"': sb.Append("\\\""); break;
+                    case '\'': sb.Append("\\\'"); break;
                     case '\0': sb.Append("\\0"); break;
                     case '\a': sb.Append("\\a"); break;
                     case '\b': sb.Append("\\b"); break;
@@ -52,7 +61,7 @@ namespace Stuff.Format
         public static bool IsKey(this string s)
         {
             foreach (var c in s)
-                if (!IsKey(c))
+                if (!c.IsKey())
                     return false;
 
             return s.Length > 0;

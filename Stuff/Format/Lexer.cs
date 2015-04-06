@@ -1,0 +1,200 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Stuff.Format
+{
+    public class Lexer
+    {
+        public static List<Token> Tokenize(string source, out bool unexpectedEOF)
+        {
+            var lexer = new Lexer(source);
+            var result = new List<Token>();
+
+            Token token;
+            while (lexer.ReadToken(out token))
+                result.Add(token);
+
+            unexpectedEOF = lexer._unexpectedEOF;
+            return result;
+        }
+
+        const char EOF = (char)0xffff;
+        readonly string _source;
+        bool _unexpectedEOF;
+        int _lineNumber = 1;
+        int _linePosition;
+        int _index;
+
+        Lexer(string source)
+        {
+            _source = source;
+        }
+
+        bool ReadToken(out Token result)
+        {
+            char c = Read();
+            FindToken(ref c);
+            result = new Token(_lineNumber, _linePosition);
+
+            if (c == EOF)
+                return false;
+
+            if (c == '"')
+            {
+                var sb = new StringBuilder();
+
+                // String literal
+                for (; ; )
+                {
+                    switch (c = Read())
+                    {
+                        case EOF:
+                            _unexpectedEOF = true;
+                            result.Type = TokenType.String;
+                            result.String = sb.ToString();
+                            return true;
+                        case '"':
+                            result.Type = TokenType.String;
+                            result.String = sb.ToString();
+                            return true;
+
+                        case '\\':
+                            sb.Append(Read().Unescape());
+                            break;
+                        default:
+                            sb.Append(c);
+                            break;
+                    }
+                }
+            }
+            else if (c.IsKey())
+            {
+                var start = _index - 1;
+
+                // Key string: + - _ . / $ % ( ) LETTER DIGIT
+                while (Peek().IsKey())
+                    Read();
+
+                 result.String = _source.Substring(start, _index - start);
+
+                // Keyword
+                switch (result.String)
+                {
+                    case "if":
+                        result.Type = TokenType.If;
+                        return true;
+                    case "else":
+                        result.Type = TokenType.Else;
+                        return true;
+                    case "null":
+                        result.Type = TokenType.Null;
+                        return true;
+                    default:
+                        result.Type = TokenType.String;
+                        return true;
+                }
+            }
+            else if (c == '&' && Peek() == '&')
+            {
+                Read();
+                result.Type = TokenType.BinaryOperator;
+                result.String = "&&";
+                return true;
+            }
+            else
+            {
+                result.Type = TokenType.Punctuation;
+                result.Punctuation = c;
+                return true;
+            }
+        }
+
+        void FindToken(ref char c)
+        {
+            for (; ; )
+            {
+                switch (c)
+                {
+                    case ' ':
+                    case '\n':
+                    case '\r':
+                    case '\t':
+                        // Skip whitespace
+                        c = Read();
+                        continue;
+
+                    case '/':
+                        switch (Peek())
+                        {
+                            case '/':
+                                // Single line comment
+                                for (Read(); ; )
+                                {
+                                    switch (Read())
+                                    {
+                                        case '\n':
+                                            c = Read();
+                                            FindToken(ref c);
+                                            return;
+                                        case EOF:
+                                            return;
+                                    }
+                                }
+
+                            case '*':
+                                // Multi-line comment
+                                for (Read(); ; )
+                                {
+                                    switch (Read())
+                                    {
+                                        case '*':
+                                            c = Read();
+                                            if (c != '/')
+                                                continue;
+                                            c = Read();
+                                            FindToken(ref c);
+                                            return;
+                                        case EOF:
+                                            _unexpectedEOF = true;
+                                            return;
+                                    }
+                                }
+
+                            default:
+                                return;
+                        }
+                    default:
+                        return;
+                }
+            }
+        }
+
+        char Peek()
+        {
+            return _index < _source.Length 
+                ? _source[_index] 
+                : EOF;
+        }
+
+        char Read()
+        {
+            if (_index >= _source.Length)
+                return EOF;
+
+            var retval = _source[_index++];
+
+            if (retval == '\n')
+            {
+                _lineNumber++;
+                _linePosition = 1;
+            }
+            else
+            {
+                _linePosition++;
+            }
+
+            return retval;
+        }
+    }
+}

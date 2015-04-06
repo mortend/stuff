@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace Stuff
 {
-    public static class Args
+    public static class Arguments
     {
         public static List<string> ResolveFilenames(this IEnumerable<string> args, string pattern = "*.stuff")
         {

@@ -10,6 +10,7 @@ namespace Stuff
     {
         readonly Command[] Commands =
         {
+            new Parse(),
             new Install(),
             new Pack(),
             new Upload(),
@@ -23,7 +24,7 @@ namespace Stuff
             WriteLine("\nAvailable commands:");
 
             ItemWidth = 10;
-            foreach (var cmd in Commands)
+            foreach (var cmd in Commands.Where(x => x.Description != null))
                 WriteItem(cmd.Name, cmd.Description);
 
             WriteLine("\nType `stuff <command> --help` to get instructions for a command");
@@ -77,8 +78,8 @@ namespace Stuff
 
         void WriteReference(params string[] args)
         {
-            WriteLine("### $ stuff " + string.Join(" ", args));
-            WriteLine("```");
+            WriteLine("**$ stuff " + string.Join(" ", args) + "**");
+            WriteLine("```html");
             Main(args);
             WriteLine("```");
             WriteLine("");

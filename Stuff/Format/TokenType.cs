@@ -1,6 +1,6 @@
 ﻿namespace Stuff.Format
 {
-    public enum StuffTokenType
+    public enum TokenType
     {
         None,
         If,
@@ -8,5 +8,6 @@
         Null,
         String,
         Punctuation,
+        BinaryOperator,
     }
 }
