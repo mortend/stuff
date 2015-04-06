@@ -15,15 +15,26 @@ duplicate binaries, and these binaries are quite large. File attributes are also
 
 Later we're likely to use Stuff for automatic updates of the compiler and libraries.
 
-The final executable is 54KB. That's 10KB short. :)
+The final executable is only 56,5KB. That's 7,5KB short. :)
 
-### $ stuff --version
+### Frequently Asked Questions
 ```
+Q: What if CDN goes down? Do we support mirrors?
+A: Nope. But if hell breaks loose there are workarounds. Stuff uses a local cache
+   located at %LOCALAPPDATA%\StuffCache that you can populate using another cache
+   snatched from TeamCity or a colleague. We might implement a mirror feature in 
+   the future if that should become neccessary.
+```
+
+### Command Line Reference
+
+**$ stuff --version**
+```html
 Nazareth Stuff System
 ```
 
-### $ stuff --help
-```
+**$ stuff --help**
+```html
 Usage: stuff <command> <args>
   or   stuff --version
 
@@ -36,30 +47,30 @@ Available commands:
 Type `stuff <command> --help` to get instructions for a command
 ```
 
-### $ stuff install --help
-```
+**$ stuff install --help**
+```html
 Usage: stuff install <directory/file/glob> ...
 
 Downloads and installs stuff defined by *.stuff files
 ```
 
-### $ stuff pack --help
-```
-Usage: stuff pack [options] <input directory>
+**$ stuff pack --help**
+```html
+Usage: stuff pack <options> <input directory>
 
 Packs stuff in zip file(s) and creates *.stuff-upload file
 
 Available options:
-   --name=         Specify resulting *.stuff-upload name
+   --name=         Specify *.stuff-upload name
    --suffix=       Append suffix to zip filename(s) (optional)
    --output-dir=   Specify output directory (optional)
    --install-dir=  Specify installation directory (optional)
    --modular       Enable modular mode (creates multiple zips based on *.stuff-pack files)
 ```
 
-### $ stuff upload --help
-```
-Usage: stuff upload [options] <directory/file/glob> ...
+**$ stuff upload --help**
+```html
+Usage: stuff upload <options> <directory/file/glob> ...
 
 Uploads stuff to remote server based on *.stuff-upload files
 
@@ -69,9 +80,88 @@ Available options:
    --indent=       Number of spaces for indentation in resulting *.stuff file (optional)
 ```
 
-### $ stuff gc --help
-```
+**$ stuff gc --help**
+```html
 Usage: stuff gc <number-of-days>
 
 Deletes files older than specified number of days from download cache
 ```
+
+### File Syntax
+
+```javascript
+/* Booleans */
+True: true
+False: false
+
+/* Numbers */
+Int: 4096
+Hex: 0x7fff
+Double: 22.5
+Version: 0.1.108
+
+/* Strings */
+Literal: "Hello World \\\"\'\0\a\b\f\n\r\t\v"
+Syntax: "+ - _ . / $ % ( ) LETTER DIGIT"
+Null: null
+
+// Example: Configuration
+FooExe: Source/Foo/bin/$(Configuration)/foo.exe
+
+// Example: Package download
+Packages/Bar: "http://cdn.stuff.net/packages/bar-0.1.108.zip"
+
+/* Arrays */
+SearchPaths: [
+    Foo/Libraries
+    Bar/Libraries
+    Baz/Libraries
+]
+
+Mirrors: [
+   "http://cdn.stuff.net"
+   "http://cdn.stuff.org"
+]
+
+Identity: [
+    [1 0 0 0]
+    [0 1 0 0]
+    [0 0 1 0], // Optional ,
+    [0 0 0 1]
+]
+
+// Example: Package specifier
+Packages/Foo: [Foo 0.1.108]
+
+/* Branches */
+// Example: Platform specific directory
+if WIN32 {
+    SomeDirectory: %PROGRAMDATA%/Somewhere
+} else {
+    SomeDirectory: /usr/share/somewhere
+}
+
+// Example: Platform specific download
+if LINUX && X86 {
+    Packages/Baz: "http://cdn.stuff.net/packages/baz-0.1.108-linux-x86.zip"
+}
+if LINUX && X64 {
+    Packages/Baz: "http://cdn.stuff.net/packages/baz-0.1.108-linux-x64.zip"
+}
+```
+
+**Constants**
+```
+DARWIN LINUX MAC OSX UNIX WIN32 WINDOWS X64 X86
+```
+
+**Examples**
+
+* [.unoconfig](https://github.com/fusetools/Fuse/blob/feature-unolang-new/.unoconfig)
+* [Unolibs.stuff](https://github.com/fusetools/Fuse/blob/feature-fusetool-new/Stuff/Unolibs.stuff)
+* [Xli.stuff](https://github.com/fusetools/Fuse/blob/feature-unolang-new/StdLib/Core/UnoCore/Targets/CPlusPlus/Xli.stuff)
+
+**Specifications**
+
+* [Parser](https://github.com/fusetools/Stuff/blob/master/Stuff/Format/StuffFile.cs)
+* [Lexer](https://github.com/fusetools/Stuff/blob/master/Stuff/Format/Lexer.cs)
