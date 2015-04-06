@@ -18,7 +18,7 @@ namespace Stuff.Commands
 
             ItemWidth = 15;
             WriteLine("\nAvailable options:");
-            WriteItem("--name=", "Specify resulting *.stuff-upload name");
+            WriteItem("--name=", "Specify *.stuff-upload name");
             WriteItem("--suffix=", "Append suffix to zip filename(s) (optional)");
             WriteItem("--output-dir=", "Specify output directory (optional)");
             WriteItem("--install-dir=", "Specify installation directory (optional)");

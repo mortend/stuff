@@ -7,6 +7,7 @@ using System.Text;
 using System.Net;
 using System.IO;
 using System.Text.RegularExpressions;
+using System.Globalization;
 
 namespace Stuff.Commands
 {
@@ -53,6 +54,7 @@ namespace Stuff.Commands
             {
                 var stuff = StuffFile.Load(f);
                 var result = new Dictionary<string, string>();
+                var sizes = new Dictionary<string, long>();
                 var dir = outputDir ?? Path.GetDirectoryName(f);
 
                 foreach (var item in stuff)
@@ -68,6 +70,7 @@ namespace Stuff.Commands
                             var logFile = Path.Combine(dir, item.Value + ".log");
                             File.WriteAllBytes(logFile, bytes);
                             result.Add(item.Key, ResolveUrl(logFile, bytes));
+                            sizes.Add(item.Key, new FileInfo(uploadFile).Length);
                         }
                         catch (Exception e)
                         {
@@ -78,7 +81,20 @@ namespace Stuff.Commands
 
                 var stuffFile = Path.Combine(dir, Path.GetFileNameWithoutExtension(f) + ".stuff");
                 Log.Info("Writing " + stuffFile);
-                result.SaveStuff(stuffFile, new string(' ', indent));
+
+                using (var w = new StreamWriter(stuffFile))
+                {
+                    foreach (var item in stuff)
+                    {
+                        w.Write(new string(' ', indent));
+                        w.Write(item.Key.CreateLiteral());
+                        w.Write(": /* ");
+                        w.Write(ConvertBytesToMegabytes(sizes[item.Key]).ToString("0.00", CultureInfo.InvariantCulture));
+                        w.Write("MB */ ");
+                        w.Write(item.Value.CreateLiteral());
+                        w.Write('\n');
+                    }
+                }
             }
         }
 
@@ -112,5 +128,9 @@ namespace Stuff.Commands
             return list;
         }
 
+        static double ConvertBytesToMegabytes(long bytes)
+        {
+            return (bytes / 1024f) / 1024f;
+        }
     }
 }

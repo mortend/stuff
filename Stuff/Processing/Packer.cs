@@ -85,7 +85,7 @@ namespace Stuff.Processing
                 // Find duplicate files and replace with symlinks to save space
                 ReplaceDuplicateFilesWithSymlinks(directory);
 
-                var oldPwd = Directory.GetCurrentDirectory();
+                var oldDir = Directory.GetCurrentDirectory();
                 Directory.SetCurrentDirectory(directory);
 
                 try
@@ -95,14 +95,14 @@ namespace Stuff.Processing
                 }
                 finally
                 {
-                    Directory.SetCurrentDirectory(oldPwd);
+                    Directory.SetCurrentDirectory(oldDir);
                 }
             }
         }
 
         void ReplaceDuplicateFilesWithSymlinks(string dir, int depth = 0)
         {
-            var oldPwd = Directory.GetCurrentDirectory();
+            var oldDir = Directory.GetCurrentDirectory();
             Directory.SetCurrentDirectory(dir);
 
             try
@@ -137,7 +137,7 @@ namespace Stuff.Processing
             }
             finally 
             {
-                Directory.SetCurrentDirectory(oldPwd);
+                Directory.SetCurrentDirectory(oldDir);
             }
         }
     }

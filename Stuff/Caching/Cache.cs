@@ -86,7 +86,10 @@ namespace Stuff.Caching
         {
             try
             {
-                return Path.GetExtension(url);
+                var ext = Path.GetExtension(url);
+                return string.IsNullOrEmpty(ext)
+                    ? ".zip"
+                    : ext;
             }
             catch
             {
