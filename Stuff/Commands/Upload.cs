@@ -84,7 +84,7 @@ namespace Stuff.Commands
 
                 using (var w = new StreamWriter(stuffFile))
                 {
-                    foreach (var item in stuff)
+                    foreach (var item in result)
                     {
                         w.Write(new string(' ', indent));
                         w.Write("/* ");
