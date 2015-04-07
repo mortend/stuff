@@ -121,7 +121,7 @@ namespace Stuff.Processing
             if (PlatformDetection.IsWindows)
                 ZipFile.ExtractToDirectory(file, targetDir);
             else // Use system unzip command to preserve file permissions and links (That did not work as wanted in mono)
-                SystemCommands.Run("unzip", file, "-d", targetDir);
+                SystemCommands.unzip(file, "-d", targetDir);
         }
 
         void TryDeleteFile(string name)

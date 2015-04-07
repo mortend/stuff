@@ -91,7 +91,7 @@ namespace Stuff.Processing
                 try
                 {
                     // Use system zip command to preserve file permissions and links
-                    SystemCommands.Run("zip", "-r", "--symlinks", zipFile, ".");
+                    SystemCommands.zip("-r", "--symlinks", zipFile, ".");
                 }
                 finally
                 {
@@ -128,7 +128,7 @@ namespace Stuff.Processing
                             if (pi.Exists && pi.Length == fi.Length) 
                             {
                                 Log.Info("Symlink " + Path.GetFullPath(f) + " -> " + p);
-                                SystemCommands.Run ("ln", "-sf", p, f);
+                                SystemCommands.ln("-sf", p, f);
                                 break;
                             }
                         }
