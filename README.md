@@ -15,7 +15,7 @@ duplicate binaries, and these binaries are quite large. File attributes are also
 
 Later we're likely to use Stuff for automatic updates of the compiler and libraries.
 
-The final executable is only 56,5KB. That's 7,5KB short. :)
+The final executable is only 57KB. That's 7KB short. :)
 
 ### Frequently Asked Questions
 ```
