@@ -87,10 +87,11 @@ namespace Stuff.Commands
                     foreach (var item in stuff)
                     {
                         w.Write(new string(' ', indent));
-                        w.Write(item.Key.CreateLiteral());
-                        w.Write(": /* ");
+                        w.Write("/* ");
                         w.Write(ConvertBytesToMegabytes(sizes[item.Key]).ToString("0.00", CultureInfo.InvariantCulture));
                         w.Write("MB */ ");
+                        w.Write(item.Key.CreateLiteral());
+                        w.Write(": ");
                         w.Write(item.Value.CreateLiteral());
                         w.Write('\n');
                     }
