@@ -86,13 +86,13 @@ namespace Stuff.Commands
                 {
                     foreach (var item in result)
                     {
+                        var line = "/* " +
+                                   ConvertBytesToMegabytes(sizes[item.Key]).ToString("0.00", CultureInfo.InvariantCulture) + 
+                                   "MB */ " + item.Key.CreateLiteral() + ": " + item.Value.CreateLiteral();
+                        
+                        Console.WriteLine(line);
                         w.Write(new string(' ', indent));
-                        w.Write("/* ");
-                        w.Write(ConvertBytesToMegabytes(sizes[item.Key]).ToString("0.00", CultureInfo.InvariantCulture));
-                        w.Write("MB */ ");
-                        w.Write(item.Key.CreateLiteral());
-                        w.Write(": ");
-                        w.Write(item.Value.CreateLiteral());
+                        w.Write(line);
                         w.Write('\n');
                     }
                 }
