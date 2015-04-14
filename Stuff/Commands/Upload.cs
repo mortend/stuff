@@ -124,7 +124,9 @@ namespace Stuff.Commands
             MatchCollection matches = urlRx.Matches(message);
             foreach (Match match in matches)
             {
-                list.Add(match.Value);
+                // Workaround: verify that result contains "://"
+                if (match.Value != null && match.Value.Contains("://"))
+                    list.Add(match.Value);
             }
             return list;
         }
