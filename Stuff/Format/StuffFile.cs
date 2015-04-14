@@ -100,8 +100,8 @@ namespace Stuff.Format
                 var value = ParseValue();
                 if (cond) this[key] = value;
 
-                // Newline or comma
-                if (!TryParse(','))
+                // Newline, comma or right curly brace
+                if (!TryParse(',') && Peek().Punctuation != '}')
                     ParseEndOfLine("Expected newline or ',' to end key/value");
             }
         }
