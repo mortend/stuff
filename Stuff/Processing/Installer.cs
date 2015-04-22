@@ -91,24 +91,27 @@ namespace Stuff.Processing
             var localFile = Path.Combine(_parentDirectory, item.Value);
             var file = File.Exists(localFile) ? localFile : Cache.GetDownloadedFile(item.Value);
 
-            Log.Info("Extracting " + targetDir);
-
-            TryDeleteDir(targetDir);
-            Directory.CreateDirectory(targetDir);
-
-            try
+            using (new FileLock(targetDir))
             {
-                ExtractToDirectory(file, targetDir);
-            }
-            catch
-            {
-                // Delete everything on error
-                TryDeleteFile(file);
+                Log.Info("Extracting " + targetDir);
+
                 TryDeleteDir(targetDir);
-                throw;
-            }
+                Directory.CreateDirectory(targetDir);
 
-            UpdateItemState(item);
+                try
+                {
+                    ExtractToDirectory(file, targetDir);
+                }
+                catch
+                {
+                    // Delete everything on error
+                    TryDeleteFile(file);
+                    TryDeleteDir(targetDir);
+                    throw;
+                }
+
+                UpdateItemState(item);
+            }
 
             // Recurse: Follow *.stuff files found in the downloads top directory
             foreach (var f in Directory.EnumerateFiles(targetDir, "*.stuff", SearchOption.TopDirectoryOnly))
