@@ -6,35 +6,31 @@ namespace Stuff
 {
     public struct FileLock : IDisposable
     {
-        readonly Mutex _ipcMutex;
+        readonly String _lockName;
+        readonly FileStream _fileStream;
 
         public FileLock(string filename)
         {
-            var lockName = Path.GetFullPath(filename).Replace(Path.DirectorySeparatorChar, '_');
-
-            try
+            _lockName = filename + ".lock";
+            _fileStream = null;
+            while (_fileStream == null)
             {
-                // Wait for anyone that might have locked this filename
-                _ipcMutex = Mutex.OpenExisting(lockName);
-                _ipcMutex.WaitOne();
-            }
-            catch
-            {
-                _ipcMutex = new Mutex(true, lockName);
+                try
+                {
+                    _fileStream = File.Open(_lockName, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
+                }
+                catch (IOException e)
+                {
+                    Log.Warning("failed to lock, spinning: " + e);
+                    Thread.Sleep(100);
+                }
             }
         }
 
         public void Dispose()
         {
-            try
-            {
-                if (_ipcMutex != null)
-                    _ipcMutex.ReleaseMutex();
-            }
-            catch
-            {
-                // Silent ignore for now, most likely current thread didn't own the Mutex
-            }
+            _fileStream.Dispose();
+            File.Delete(_lockName);
         }
     }
 }
