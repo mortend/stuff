@@ -22,7 +22,7 @@ namespace Stuff.Commands
             var argsArray = args.ToArray();
 
             if (argsArray.Length != 1)
-                throw new Exception("<number-of-days> not specified");
+                throw new Exception("<number-of-days> was not specified");
 
             Cache.CollectGarbage(double.Parse(argsArray[0]));
         }

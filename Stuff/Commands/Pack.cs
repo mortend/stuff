@@ -14,14 +14,13 @@ namespace Stuff.Commands
 
         public override void Help(IEnumerable<string> args)
         {
-            WriteIntro("[options] <input directory>");
+            WriteIntro("[options] <input-directory>");
 
-            ItemWidth = 15;
             WriteLine("\nAvailable options:");
-            WriteItem("--name=", "Specify *.stuff-upload name");
-            WriteItem("--suffix=", "Append suffix to zip filename(s) (optional)");
-            WriteItem("--output-dir=", "Specify output directory (optional)");
-            WriteItem("--install-dir=", "Specify installation directory (optional)");
+            WriteItem("--name=VALUE", "Specify *.stuff-upload name");
+            WriteItem("--suffix=VALUE", "Append suffix to zip filename(s) (optional)");
+            WriteItem("--output-dir=PATH", "Specify output directory (optional)");
+            WriteItem("--install-dir=PATH", "Specify installation directory (optional)");
             WriteItem("--modular", "Enable modular mode (creates multiple zips based on *.stuff-pack files)");
         }
 

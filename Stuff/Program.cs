@@ -19,7 +19,7 @@ namespace Stuff
 
         public override void Help(IEnumerable<string> args)
         {
-            WriteIntro("<command> <args>", "--version");
+            WriteIntro("COMMAND [args]", "--version");
 
             WriteLine("\nAvailable commands:");
 
@@ -27,7 +27,7 @@ namespace Stuff
             foreach (var cmd in Commands.Where(x => x.Description != null))
                 WriteItem(cmd.Name, cmd.Description);
 
-            WriteLine("\nType `stuff <command> --help` to get instructions for a command");
+            WriteLine("\nType 'stuff COMMAND --help' to get instructions for a command");
         }
 
         public override void Execute(IEnumerable<string> args)
@@ -67,7 +67,7 @@ namespace Stuff
                 var cmd = Commands.FirstOrDefault(x => x.Name == cmdName);
 
                 if (cmd == null)
-                    throw new Exception("'" + cmdName + "' is not a valid command\n\nType `stuff --help` to list available commands");
+                    throw new Exception("'" + cmdName + "' is not a valid command\n\nType 'stuff --help' to list available commands");
 
                 if (showHelp)
                     cmd.Help(extra.Skip(1));
@@ -78,8 +78,8 @@ namespace Stuff
 
         void WriteReference(params string[] args)
         {
-            WriteLine("**$ stuff " + string.Join(" ", args) + "**");
-            WriteLine("```html");
+            WriteLine("##### $ stuff " + string.Join(" ", args));
+            WriteLine("```");
             Main(args);
             WriteLine("```");
             WriteLine("");

@@ -13,7 +13,7 @@ namespace Stuff.Commands
 
         public override void Help(IEnumerable<string> args)
         {
-            WriteIntro("<directory/file/glob> ...");
+            WriteIntro("<directory|file|glob> ...");
         }
 
         public override void Execute(IEnumerable<string> args)

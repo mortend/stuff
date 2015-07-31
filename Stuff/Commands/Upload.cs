@@ -20,26 +20,22 @@ namespace Stuff.Commands
 
         public override void Help(IEnumerable<string> args)
         {
-            WriteIntro("[options] <directory/file/glob> ...");
+            WriteIntro("[options] <directory|file|glob> ...");
 
-            ItemWidth = 15;
             WriteLine("\nAvailable options:");
-            WriteItem("--url=", "Remote server for *.zip files");
-            WriteItem("--output-dir=", "Output directory for *.stuff file (optional)");
-            WriteItem("--indent=", "Number of spaces for indentation in resulting *.stuff file (optional)");
+            WriteItem("--url=URL", "Remote server for *.zip files");
+            WriteItem("--output-dir=PATH", "Output directory for *.stuff file (optional)");
         }
 
         public override void Execute(IEnumerable<string> args)
         {
             string url = null;
             string outputDir = null;
-            int indent = 0;
 
             var p = new OptionSet
             {
                 { "url=", x => url = x },
                 { "output-dir=", x => outputDir = x },
-                { "indent=", x => indent = int.Parse(x) },
             };
 
             var extra = p.Parse(args);
@@ -62,7 +58,7 @@ namespace Stuff.Commands
                     using (var web = new WebClient())
                     {
                         var uploadFile = Path.Combine(Path.GetDirectoryName(f), item.Value);
-                        Log.Info("Uploading " + uploadFile);
+                        Log.Info("upload " + uploadFile);
 
                         try
                         {
@@ -74,26 +70,23 @@ namespace Stuff.Commands
                         }
                         catch (Exception e)
                         {
-                            throw new Exception(uploadFile + ": Upload failed: " + e.Message, e);
+                            throw new Exception(uploadFile + ": " + e.Message, e);
                         }
                     }
                 }
 
                 var stuffFile = Path.Combine(dir, Path.GetFileNameWithoutExtension(f) + ".stuff");
-                Log.Info("Writing " + stuffFile);
+                Log.Info("write " + stuffFile);
 
-                using (var w = new StreamWriter(stuffFile))
+                using (var w = new StreamWriter(stuffFile) { NewLine = "\n" })
                 {
                     foreach (var item in result)
                     {
                         var line = "/* " +
                                    ConvertBytesToMegabytes(sizes[item.Key]).ToString("0.00", CultureInfo.InvariantCulture) + 
                                    "MB */ " + item.Key.CreateLiteral() + ": " + item.Value.CreateLiteral();
-
                         Console.WriteLine(line);
-                        w.Write(new string(' ', indent));
-                        w.Write(line);
-                        w.Write('\n');
+                        w.WriteLine(line);
                     }
                 }
             }

@@ -5,6 +5,7 @@ namespace Stuff
     public static class Log
     {
         static readonly object _mutex = new object();
+        public static bool EnableVerbose = true;
 
         public static void Fatal(string format, params object[] args)
         {
@@ -24,6 +25,12 @@ namespace Stuff
         public static void Info(string format, params object[] args)
         {
             WriteLine(ConsoleColor.Cyan, format, args);
+        }
+
+        public static void Verbose(string format, params object[] args)
+        {
+            if (EnableVerbose)
+                WriteLine(ConsoleColor.Gray, format, args);
         }
 
         private static void WriteLine(ConsoleColor color, string format, params object[] args)

@@ -1,87 +1,92 @@
-Stuff
-=====
+Stuff™
+======
+
 A universal package system that can handle all kinds of stuff from anywhere. 
 
 We use it for modularizing our git repositories and build pipelines in TeamCity. When someone 
-triggers an upload build in TeamCity, Stuff packs it down into several zip files which are 
-transmitted to Cortex. Cortex sends zip URLs back to Stuff who stores them in a `RepoName.stuff` 
-file. This `RepoName.stuff` can then be put on other repositories where a build script can use Stuff 
-to process the file and restore the stuff - prebuilt and ready for action.
+triggers an upload build in TeamCity, Stuff™ packs it down into several zip files which are 
+transmitted to Cortex. Cortex sends zip URLs back to Stuff™ who stores them in a file called
+`RepoName.stuff`. This file can then be put on other repositories where a build script can use 
+Stuff™ to process the file and restore the stuff — prebuilt and ready for action.
 
-Stuff works with anything that has a URL and is stored in a zip. Previously, we've used Dropbox for
-storage. Stuff will do some packing optimizations where it finds duplicate files and replaces them 
+Stuff™ works with anything that has a URL and is stored in a zip. Previously, we've used Dropbox for
+storage. Stuff™ will do some packing optimizations where it finds duplicate files and replaces them 
 with symbolic links. This saves roughly 120MB on our final OS X tool install because of some 
 duplicate binaries, and these binaries are quite large. File attributes are also properly preserved.
 
-Later we're likely to use Stuff for automatic updates of the compiler and libraries.
+Later we're likely to use Stuff™ for automatic updates of the compiler and libraries.
 
-The final executable is only 57KB. That's 7KB short. :)
+The final executable is 57KB. :)
 
 ### Frequently Asked Questions
 ```
 Q: What if CDN goes down? Do we support mirrors?
-A: Nope. But if hell breaks loose there are workarounds. Stuff uses a local cache
-   located at %LOCALAPPDATA%\StuffCache that you can populate using another cache
+A: Nope. But if hell breaks loose there are workarounds. Stuff™ uses a local cache
+   located at %LOCALAPPDATA%\StuffCache that can be populated using another cache
    snatched from TeamCity or a colleague. We might implement a mirror feature in 
    the future if that should become neccessary.
 ```
 
 ### Command Line Reference
 
-**$ stuff --version**
-```html
+##### $ stuff --version
+```
 Nazareth Stuff System
 ```
 
-**$ stuff --help**
-```html
-Usage: stuff <command> <args>
+##### $ stuff --help
+```
+Usage: stuff COMMAND [args]
   or   stuff --version
 
 Available commands:
-   install    Downloads and installs stuff defined by *.stuff files
-   pack       Packs stuff in zip file(s) and creates *.stuff-upload file
-   upload     Uploads stuff to remote server based on *.stuff-upload files
-   gc         Deletes files older than specified number of days from download cache
+  install    Downloads and installs stuff defined by *.stuff files
+  pack       Packs stuff in zip file(s) and creates *.stuff-upload file
+  upload     Uploads stuff to remote server based on *.stuff-upload files
+  gc         Deletes files older than specified number of days from download cache
 
-Type `stuff <command> --help` to get instructions for a command
+Type 'stuff COMMAND --help' to get instructions for a command
 ```
 
-**$ stuff install --help**
-```html
-Usage: stuff install <directory/file/glob> ...
+##### $ stuff parse --help
+```
+Usage: stuff parse <directory|file|glob> ...
+```
+
+##### $ stuff install --help
+```
+Usage: stuff install <directory|file|glob> ...
 
 Downloads and installs stuff defined by *.stuff files
 ```
 
-**$ stuff pack --help**
-```html
-Usage: stuff pack <options> <input directory>
+##### $ stuff pack --help
+```
+Usage: stuff pack [options] <input-directory>
 
 Packs stuff in zip file(s) and creates *.stuff-upload file
 
 Available options:
-   --name=         Specify *.stuff-upload name
-   --suffix=       Append suffix to zip filename(s) (optional)
-   --output-dir=   Specify output directory (optional)
-   --install-dir=  Specify installation directory (optional)
-   --modular       Enable modular mode (creates multiple zips based on *.stuff-pack files)
+  --name=VALUE         Specify *.stuff-upload name
+  --suffix=VALUE       Append suffix to zip filename(s) (optional)
+  --output-dir=PATH    Specify output directory (optional)
+  --install-dir=PATH   Specify installation directory (optional)
+  --modular            Enable modular mode (creates multiple zips based on *.stuff-pack files)
 ```
 
-**$ stuff upload --help**
-```html
-Usage: stuff upload <options> <directory/file/glob> ...
+##### $ stuff upload --help
+```
+Usage: stuff upload [options] <directory|file|glob> ...
 
 Uploads stuff to remote server based on *.stuff-upload files
 
 Available options:
-   --url=          Remote server for *.zip files
-   --output-dir=   Output directory for *.stuff file (optional)
-   --indent=       Number of spaces for indentation in resulting *.stuff file (optional)
+  --url=URL            Remote server for *.zip files
+  --output-dir=PATH    Output directory for *.stuff file (optional)
 ```
 
-**$ stuff gc --help**
-```html
+##### $ stuff gc --help
+```
 Usage: stuff gc <number-of-days>
 
 Deletes files older than specified number of days from download cache
@@ -155,13 +160,13 @@ if LINUX && X64 {
 DARWIN LINUX MAC OSX UNIX WIN32 WINDOWS X64 X86
 ```
 
+**Specification**
+
+* [Parser](https://github.com/fusetools/Stuff/blob/master/Stuff/Format/StuffFile.cs)
+* [Lexer](https://github.com/fusetools/Stuff/blob/master/Stuff/Format/Lexer.cs)
+
 **Examples**
 
 * [.unoconfig](https://github.com/fusetools/Fuse/blob/feature-unolang-new/.unoconfig)
 * [Unolibs.stuff](https://github.com/fusetools/Fuse/blob/feature-fusetool-new/Stuff/Unolibs.stuff)
 * [Xli.stuff](https://github.com/fusetools/Fuse/blob/feature-unolang-new/StdLib/Core/UnoCore/Targets/CPlusPlus/Xli.stuff)
-
-**Specifications**
-
-* [Parser](https://github.com/fusetools/Stuff/blob/master/Stuff/Format/StuffFile.cs)
-* [Lexer](https://github.com/fusetools/Stuff/blob/master/Stuff/Format/Lexer.cs)

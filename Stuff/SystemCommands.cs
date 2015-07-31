@@ -19,7 +19,7 @@ namespace Stuff
             if (exitCode != 0 && exitCode != 1)
             {
                 Console.WriteLine(sb);
-                throw new Exception("`unzip` failed with exit code " + exitCode);
+                throw new Exception("'unzip' failed with exit code " + exitCode);
             }
         }
 
@@ -36,7 +36,7 @@ namespace Stuff
             if (exitCode != 0)
             {
                 Console.WriteLine(sb);
-                throw new Exception("`" + command + "` failed with exit code " + exitCode);
+                throw new Exception("'" + command + "' failed with exit code " + exitCode);
             }
         }
 

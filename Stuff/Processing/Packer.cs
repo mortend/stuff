@@ -53,7 +53,7 @@ namespace Stuff.Processing
             }
 
             var uploadFile = Path.Combine(OutputDirectory, Name + ".stuff-upload");
-            Log.Info("Writing " + uploadFile);
+            Log.Info("write " + uploadFile);
             _result.SaveStuff(uploadFile);
         }
 
@@ -70,7 +70,7 @@ namespace Stuff.Processing
             if (File.Exists(zipFile))
                 File.Delete(zipFile);
             
-            Log.Info("Packing " + zipFile);
+            Log.Info("pack " + zipFile);
             CreateFromDirectory(directory, zipFile);
         }
 
@@ -127,7 +127,7 @@ namespace Stuff.Processing
 
                             if (pi.Exists && pi.Length == fi.Length) 
                             {
-                                Log.Info("Symlink " + Path.GetFullPath(f) + " -> " + p);
+                                Log.Info("link " + Path.GetFullPath(f) + " -> " + p);
                                 SystemCommands.ln("-sf", p, f);
                                 break;
                             }

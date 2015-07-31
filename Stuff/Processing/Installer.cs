@@ -76,14 +76,14 @@ namespace Stuff.Processing
 
             if (IsItemUpToDate(item) && Directory.Exists(targetDir))
             {
-                Log.Info("Skipping " + targetDir + ": Up-to-date");
+                Log.Verbose("skip " + targetDir + " (up-to-date)");
                 return;
             }
 
             // Local override using .stuffignore file, if found then STUFF won't touch your stuff
             if (File.Exists(Path.Combine(targetDir, ".stuffignore")))
             {
-                Log.Info("Skipping " + targetDir + ": .stuffignore found");
+                Log.Verbose("skip " + targetDir + " (.stuffignore found)");
                 return;
             }
 
@@ -93,7 +93,7 @@ namespace Stuff.Processing
 
             using (new FileLock(targetDir))
             {
-                Log.Info("Extracting " + targetDir);
+                Log.Info("unpack " + targetDir);
 
                 TryDeleteDir(targetDir);
                 Directory.CreateDirectory(targetDir);

@@ -40,9 +40,9 @@ namespace Stuff
         protected void WriteItem(string option, string description = null)
         {
             if (string.IsNullOrEmpty(description))
-                Console.WriteLine("   " + option);
+                Console.WriteLine("  " + option);
             else
-                Console.WriteLine("   {0,-" + (ItemWidth > 0 ? ItemWidth : 18) + "} {1}", option, description);
+                Console.WriteLine("  {0,-" + (ItemWidth > 0 ? ItemWidth : 20) + "} {1}", option, description);
         }
 
         protected void WriteIntro(params string[] usages)
