@@ -18,9 +18,9 @@ namespace Stuff.Commands
 
             WriteLine("\nAvailable options:");
             WriteItem("--name=VALUE", "Specify *.stuff-upload name");
-            WriteItem("--suffix=VALUE", "Append suffix to zip filename(s) (optional)");
-            WriteItem("--output-dir=PATH", "Specify output directory (optional)");
-            WriteItem("--install-dir=PATH", "Specify installation directory (optional)");
+            WriteItem("--suffix=VALUE", "Append suffix to zip filename(s) [optional]");
+            WriteItem("--output-dir=PATH", "Specify output directory [optional]");
+            WriteItem("--install-dir=PATH", "Specify installation directory [optional]");
             WriteItem("--modular", "Enable modular mode (creates multiple zips based on *.stuff-pack files)");
         }
 

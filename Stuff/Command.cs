@@ -5,16 +5,16 @@ namespace Stuff
 {
     public abstract class Command
     {
-        public string Name 
-        { 
-            get; 
-            private set; 
-        }
-        
-        public string Description 
-        { 
+        public string Name
+        {
             get;
-            private set; 
+            private set;
+        }
+
+        public string Description
+        {
+            get;
+            private set;
         }
 
         protected Command(string name, string desc)
@@ -51,11 +51,9 @@ namespace Stuff
 
             foreach (var args in usages)
             {
-                if (first)
-                    Console.Write("Usage: ");
-                else
-                    Console.Write("  or   ");
-
+                Console.Write(first
+                    ? "Usage: "
+                    : "  or   ");
                 WriteLine("stuff " + (Name != null ? Name + " " : "") + args);
                 first = false;
             }

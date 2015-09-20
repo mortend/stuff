@@ -22,28 +22,28 @@ namespace Stuff
             WriteLine(ConsoleColor.Yellow, "WARNING: " + format, args);
         }
 
-        public static void Info(string format, params object[] args)
-        {
-            WriteLine(ConsoleColor.Cyan, format, args);
-        }
-
         public static void Verbose(string format, params object[] args)
         {
             if (EnableVerbose)
                 WriteLine(ConsoleColor.Gray, format, args);
         }
 
-        private static void WriteLine(ConsoleColor color, string format, params object[] args)
+        public static void WriteLine(string format, params object[] args)
+        {
+            lock (_mutex)
+                if (args == null || args.Length == 0)
+                    Console.WriteLine(format);
+                else
+                    Console.WriteLine(format, args);
+        }
+
+        public static void WriteLine(ConsoleColor color, string format, params object[] args)
         {
             lock (_mutex)
                 try
                 {
                     Console.ForegroundColor = color;
-
-                    if (args == null || args.Length == 0)
-                        Console.WriteLine(format);
-                    else
-                        Console.WriteLine(format, args);
+                    WriteLine(format, args);
                 }
                 finally
                 {

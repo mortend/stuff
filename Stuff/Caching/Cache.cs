@@ -33,7 +33,7 @@ namespace Stuff.Caching
                             continue;
                     }
 
-                    Log.Info("rm " + cacheName);
+                    Log.WriteLine("rm " + cacheName);
                     TryDeleteFile(timestampFile);
                     TryDeleteFile(downloadFile);
                 }
@@ -58,7 +58,7 @@ namespace Stuff.Caching
                 if (File.Exists(downloadFile))
                     return downloadFile;
 
-                Log.Info("download " + url);
+                Log.WriteLine("download " + url);
 
                 try
                 {
@@ -71,7 +71,7 @@ namespace Stuff.Caching
                     throw;
                 }
             }
-            
+
             return downloadFile;
         }
 

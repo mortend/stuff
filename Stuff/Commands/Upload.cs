@@ -24,7 +24,7 @@ namespace Stuff.Commands
 
             WriteLine("\nAvailable options:");
             WriteItem("--url=URL", "Remote server for *.zip files");
-            WriteItem("--output-dir=PATH", "Output directory for *.stuff file (optional)");
+            WriteItem("--output-dir=PATH", "Output directory for *.stuff file [optional]");
         }
 
         public override void Execute(IEnumerable<string> args)
@@ -58,7 +58,7 @@ namespace Stuff.Commands
                     using (var web = new WebClient())
                     {
                         var uploadFile = Path.Combine(Path.GetDirectoryName(f), item.Value);
-                        Log.Info("upload " + uploadFile);
+                        Log.WriteLine("upload " + uploadFile);
 
                         try
                         {
@@ -76,14 +76,14 @@ namespace Stuff.Commands
                 }
 
                 var stuffFile = Path.Combine(dir, Path.GetFileNameWithoutExtension(f) + ".stuff");
-                Log.Info("write " + stuffFile);
+                Log.WriteLine("write " + stuffFile);
 
                 using (var w = new StreamWriter(stuffFile) { NewLine = "\n" })
                 {
                     foreach (var item in result)
                     {
                         var line = "/* " +
-                                   ConvertBytesToMegabytes(sizes[item.Key]).ToString("0.00", CultureInfo.InvariantCulture) + 
+                                   ConvertBytesToMegabytes(sizes[item.Key]).ToString("0.00", CultureInfo.InvariantCulture) +
                                    "MB */ " + item.Key.CreateLiteral() + ": " + item.Value.CreateLiteral();
                         Console.WriteLine(line);
                         w.WriteLine(line);

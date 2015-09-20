@@ -24,7 +24,7 @@ namespace Stuff.Processing
                 throw new Exception("Invalid input directory: " + inputDirectory);
 
             inputDirectory = Path.GetFullPath(inputDirectory);
-            OutputDirectory = !string.IsNullOrEmpty(OutputDirectory) 
+            OutputDirectory = !string.IsNullOrEmpty(OutputDirectory)
                 ? Path.GetFullPath(OutputDirectory)
                 : inputDirectory;
 
@@ -53,7 +53,7 @@ namespace Stuff.Processing
             }
 
             var uploadFile = Path.Combine(OutputDirectory, Name + ".stuff-upload");
-            Log.Info("write " + uploadFile);
+            Log.WriteLine("write " + uploadFile);
             _result.SaveStuff(uploadFile);
         }
 
@@ -69,18 +69,18 @@ namespace Stuff.Processing
 
             if (File.Exists(zipFile))
                 File.Delete(zipFile);
-            
-            Log.Info("pack " + zipFile);
+
+            Log.WriteLine("pack " + zipFile);
             CreateFromDirectory(directory, zipFile);
         }
 
         void CreateFromDirectory(string directory, string zipFile)
         {
-            if (PlatformDetection.IsWindows) 
+            if (PlatformDetection.IsWindows)
             {
                 ZipFile.CreateFromDirectory(directory, zipFile);
             }
-            else 
+            else
             {
                 // Find duplicate files and replace with symlinks to save space
                 ReplaceDuplicateFilesWithSymlinks(directory);
@@ -107,27 +107,27 @@ namespace Stuff.Processing
 
             try
             {
-                foreach (var e in Directory.EnumerateFileSystemEntries(".")) 
+                foreach (var e in Directory.EnumerateFileSystemEntries("."))
                 {
                     var f = Path.GetFileName(e);
 
-                    if (Directory.Exists (f)) 
+                    if (Directory.Exists (f))
                     {
                         ReplaceDuplicateFilesWithSymlinks(f, depth + 1);
-                    } 
-                    else if (depth > 0) 
+                    }
+                    else if (depth > 0)
                     {
                         var p = f;
                         var fi = new FileInfo(f);
 
-                        for (int i = 0; i < depth; i++) 
+                        for (int i = 0; i < depth; i++)
                         {
                             p = Path.Combine ("..", p);
                             var pi = new FileInfo(p);
 
-                            if (pi.Exists && pi.Length == fi.Length) 
+                            if (pi.Exists && pi.Length == fi.Length)
                             {
-                                Log.Info("link " + Path.GetFullPath(f) + " -> " + p);
+                                Log.WriteLine("link " + Path.GetFullPath(f) + " -> " + p);
                                 SystemCommands.ln("-sf", p, f);
                                 break;
                             }
@@ -135,7 +135,7 @@ namespace Stuff.Processing
                     }
                 }
             }
-            finally 
+            finally
             {
                 Directory.SetCurrentDirectory(oldDir);
             }

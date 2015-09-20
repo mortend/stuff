@@ -1,17 +1,17 @@
-Stuff™
-======
+Nazareth Stuff™ System
+======================
 
-A universal package system that can handle all kinds of stuff from anywhere. 
+A universal package manager that can handle all kinds of stuff from anywhere.
 
-We use it for modularizing our git repositories and build pipelines in TeamCity. When someone 
-triggers an upload build in TeamCity, Stuff™ packs it down into several zip files which are 
+We use it for modularizing our git repositories and build pipelines in TeamCity. When someone
+triggers an upload build in TeamCity, Stuff™ packs it down into several zip files which are
 transmitted to Cortex. Cortex sends zip URLs back to Stuff™ who stores them in a file called
-`RepoName.stuff`. This file can then be put on other repositories where a build script can use 
+`RepoName.stuff`. This file can then be put on other repositories where a build script can use
 Stuff™ to process the file and restore the stuff — prebuilt and ready for action.
 
 Stuff™ works with anything that has a URL and is stored in a zip. Previously, we've used Dropbox for
-storage. Stuff™ will do some packing optimizations where it finds duplicate files and replaces them 
-with symbolic links. This saves roughly 120MB on our final OS X tool install because of some 
+storage. Stuff™ will do some packing optimizations where it finds duplicate files and replaces them
+with symbolic links. This saves roughly 120MB on our final OS X tool install because of some
 duplicate binaries, and these binaries are quite large. File attributes are also properly preserved.
 
 Later we're likely to use Stuff™ for automatic updates of the compiler and libraries.
@@ -23,19 +23,19 @@ The final executable is 57KB. :)
 Q: What if CDN goes down? Do we support mirrors?
 A: Nope. But if hell breaks loose there are workarounds. Stuff™ uses a local cache
    located at %LOCALAPPDATA%\StuffCache that can be populated using another cache
-   snatched from TeamCity or a colleague. We might implement a mirror feature in 
+   snatched from TeamCity or a colleague. We might implement a mirror feature in
    the future if that should become neccessary.
 ```
 
 ### Command Line Reference
 
 ##### $ stuff --version
-```
+```html
 Nazareth Stuff System
 ```
 
 ##### $ stuff --help
-```
+```html
 Usage: stuff COMMAND [args]
   or   stuff --version
 
@@ -49,51 +49,52 @@ Type 'stuff COMMAND --help' to get instructions for a command
 ```
 
 ##### $ stuff parse --help
-```
+```html
 Usage: stuff parse <directory|file|glob> ...
 ```
 
 ##### $ stuff install --help
-```
+```html
 Usage: stuff install <directory|file|glob> ...
 
 Downloads and installs stuff defined by *.stuff files
 ```
 
 ##### $ stuff pack --help
-```
+```html
 Usage: stuff pack [options] <input-directory>
 
 Packs stuff in zip file(s) and creates *.stuff-upload file
 
 Available options:
   --name=VALUE         Specify *.stuff-upload name
-  --suffix=VALUE       Append suffix to zip filename(s) (optional)
-  --output-dir=PATH    Specify output directory (optional)
-  --install-dir=PATH   Specify installation directory (optional)
+  --suffix=VALUE       Append suffix to zip filename(s) [optional]
+  --output-dir=PATH    Specify output directory [optional]
+  --install-dir=PATH   Specify installation directory [optional]
   --modular            Enable modular mode (creates multiple zips based on *.stuff-pack files)
 ```
 
 ##### $ stuff upload --help
-```
+```html
 Usage: stuff upload [options] <directory|file|glob> ...
 
 Uploads stuff to remote server based on *.stuff-upload files
 
 Available options:
   --url=URL            Remote server for *.zip files
-  --output-dir=PATH    Output directory for *.stuff file (optional)
+  --output-dir=PATH    Output directory for *.stuff file [optional]
 ```
 
 ##### $ stuff gc --help
-```
+```html
 Usage: stuff gc <number-of-days>
 
 Deletes files older than specified number of days from download cache
 ```
 
-### File Syntax
+### Stuff™ File Format
 
+**Syntax**
 ```javascript
 /* Booleans */
 True: true
@@ -124,7 +125,7 @@ SearchPaths: [
 ]
 
 Mirrors: [
-   "http://cdn.stuff.net"
+   "http://cdn.stuff.com"
    "http://cdn.stuff.org"
 ]
 

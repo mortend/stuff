@@ -93,7 +93,7 @@ namespace Stuff.Processing
 
             using (new FileLock(targetDir))
             {
-                Log.Info("unpack " + targetDir);
+                Log.WriteLine("unpack " + targetDir);
 
                 TryDeleteDir(targetDir);
                 Directory.CreateDirectory(targetDir);

@@ -79,7 +79,7 @@ namespace Stuff
         void WriteReference(params string[] args)
         {
             WriteLine("##### $ stuff " + string.Join(" ", args));
-            WriteLine("```");
+            WriteLine("```html");
             Main(args);
             WriteLine("```");
             WriteLine("");
