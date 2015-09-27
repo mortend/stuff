@@ -58,7 +58,7 @@ namespace Stuff.Commands
                     using (var web = new WebClient())
                     {
                         var uploadFile = Path.Combine(Path.GetDirectoryName(f), item.Value);
-                        Log.WriteLine("upload " + uploadFile);
+                        Log.WriteLine("upload " + uploadFile.Relative());
 
                         try
                         {
@@ -76,7 +76,7 @@ namespace Stuff.Commands
                 }
 
                 var stuffFile = Path.Combine(dir, Path.GetFileNameWithoutExtension(f) + ".stuff");
-                Log.WriteLine("write " + stuffFile);
+                Log.WriteLine("write " + stuffFile.Relative());
 
                 using (var w = new StreamWriter(stuffFile) { NewLine = "\n" })
                 {

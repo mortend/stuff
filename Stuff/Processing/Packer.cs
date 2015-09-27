@@ -53,7 +53,7 @@ namespace Stuff.Processing
             }
 
             var uploadFile = Path.Combine(OutputDirectory, Name + ".stuff-upload");
-            Log.WriteLine("write " + uploadFile);
+            Log.WriteLine("write " + uploadFile.Relative());
             _result.SaveStuff(uploadFile);
         }
 
@@ -70,7 +70,7 @@ namespace Stuff.Processing
             if (File.Exists(zipFile))
                 File.Delete(zipFile);
 
-            Log.WriteLine("pack " + zipFile);
+            Log.WriteLine("pack " + zipFile.Relative());
             CreateFromDirectory(directory, zipFile);
         }
 

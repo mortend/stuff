@@ -67,5 +67,14 @@ namespace Stuff
         {
             return "'" + string.Join("', '", args) + "'";
         }
+
+        public static string Relative(this string filename)
+        {
+            var dir = Directory.GetCurrentDirectory();
+            if (filename.StartsWith(dir))
+                filename = filename.Substring(dir.Length + 1);
+
+            return filename;
+        }
     }
 }

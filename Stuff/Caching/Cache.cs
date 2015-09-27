@@ -33,7 +33,7 @@ namespace Stuff.Caching
                             continue;
                     }
 
-                    Log.WriteLine("rm " + cacheName);
+                    Log.WriteLine("rm " + cacheName.Relative());
                     TryDeleteFile(timestampFile);
                     TryDeleteFile(downloadFile);
                 }

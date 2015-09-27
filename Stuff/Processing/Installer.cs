@@ -59,14 +59,14 @@ namespace Stuff.Processing
                         }
                         catch (Exception e)
                         {
-                            Log.Error(filename + " (" + item.Key + "): " + e.Message);
+                            Log.Error(filename.Relative() + " (" + item.Key + "): " + e.Message);
                             _retval = false;
                         }
                     }));
             }
             catch (Exception e)
             {
-                throw new Exception(filename + ": " + e.Message, e);
+                throw new Exception(filename.Relative() + ": " + e.Message, e);
             }
         }
 
@@ -76,14 +76,14 @@ namespace Stuff.Processing
 
             if (IsItemUpToDate(item) && Directory.Exists(targetDir))
             {
-                Log.Verbose("skip " + targetDir + " (up-to-date)");
+                Log.Verbose("skip " + targetDir.Relative() + " (up-to-date)");
                 return;
             }
 
             // Local override using .stuffignore file, if found then STUFF won't touch your stuff
             if (File.Exists(Path.Combine(targetDir, ".stuffignore")))
             {
-                Log.Verbose("skip " + targetDir + " (.stuffignore found)");
+                Log.Verbose("skip " + targetDir.Relative() + " (.stuffignore found)");
                 return;
             }
 
@@ -93,7 +93,7 @@ namespace Stuff.Processing
 
             using (new FileLock(targetDir))
             {
-                Log.WriteLine("unpack " + targetDir);
+                Log.WriteLine("unpack " + targetDir.Relative());
 
                 TryDeleteDir(targetDir);
                 Directory.CreateDirectory(targetDir);
@@ -136,7 +136,7 @@ namespace Stuff.Processing
             }
             catch (Exception e)
             {
-                Log.Warning("Failed to delete " + name + ": " + e.Message);
+                Log.Warning("Failed to delete " + name.Relative() + ": " + e.Message);
             }
         }
 
@@ -149,7 +149,7 @@ namespace Stuff.Processing
             }
             catch (Exception e)
             {
-                Log.Warning("Failed to delete " + name + ": " + e.Message);
+                Log.Warning("Failed to delete " + name.Relative() + ": " + e.Message);
             }
         }
 
@@ -174,7 +174,7 @@ namespace Stuff.Processing
             }
             catch (Exception e)
             {
-                Log.Warning("Failed to load " + filename + ": " + e.Message);
+                Log.Warning("Failed to load " + filename.Relative() + ": " + e.Message);
             }
 
             return new Dictionary<string, string>();
@@ -189,7 +189,7 @@ namespace Stuff.Processing
             }
             catch (Exception e)
             {
-                Log.Error("Failed to save " + filename + ": " + e.Message);
+                Log.Error("Failed to save " + filename.Relative() + ": " + e.Message);
             }
         }
     }
