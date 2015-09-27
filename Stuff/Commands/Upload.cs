@@ -1,13 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
-using Stuff.Format;
-using Mono.Options;
-using System.Linq;
-using System.Text;
-using System.Net;
-using System.IO;
-using System.Text.RegularExpressions;
 using System.Globalization;
+using System.IO;
+using System.Net;
+using System.Text;
+using System.Text.RegularExpressions;
+using Mono.Options;
+using Stuff.Format;
 
 namespace Stuff.Commands
 {

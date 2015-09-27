@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using Stuff.Processing;
 using Mono.Options;
+using Stuff.Processing;
 
 namespace Stuff.Commands
 {
