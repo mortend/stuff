@@ -11,6 +11,8 @@ namespace Stuff
 
         public FileLock(string filename)
         {
+            Directory.CreateDirectory(Path.GetDirectoryName(filename));
+
             _lockName = filename + ".lock";
             _fileStream = null;
 
