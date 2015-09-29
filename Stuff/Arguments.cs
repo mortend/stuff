@@ -65,7 +65,7 @@ namespace Stuff
 
         public static string FlattenArgs(this IEnumerable<string> args)
         {
-            return "'" + string.Join("', '", args) + "'";
+            return string.Join("', '", args).Quote();
         }
 
         public static string Relative(this string filename)
@@ -75,6 +75,11 @@ namespace Stuff
                 filename = filename.Substring(dir.Length + 1);
 
             return filename;
+        }
+
+        public static string Quote(this string str)
+        {
+            return "'" + str + "'";
         }
     }
 }

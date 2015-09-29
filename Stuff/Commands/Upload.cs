@@ -69,7 +69,7 @@ namespace Stuff.Commands
                         }
                         catch (Exception e)
                         {
-                            throw new Exception(uploadFile + ": " + e.Message, e);
+                            throw new Exception(uploadFile.Relative() + ": " + e.Message, e);
                         }
                     }
                 }
@@ -100,7 +100,7 @@ namespace Stuff.Commands
                 case 1:
                     return links[0];
                 case 0:
-                    throw new Exception(logFile + ": Server did not return a valid URL, please see log file");
+                    throw new Exception(logFile.Relative() + ": Server did not return a valid URL, please see log file");
                 default:
                     Log.Warning(logFile + ": Server returned more than one URL, please see log file");
                     return links[0];

@@ -67,7 +67,7 @@ namespace Stuff
                 var cmd = Commands.FirstOrDefault(x => x.Name == cmdName);
 
                 if (cmd == null)
-                    throw new Exception("'" + cmdName + "' is not a valid command\n\nType 'stuff --help' to list available commands");
+                    throw new Exception(cmdName.Quote() + " is not a valid command\n\nType 'stuff --help' to list available commands");
 
                 if (showHelp)
                     cmd.Help(extra.Skip(1));

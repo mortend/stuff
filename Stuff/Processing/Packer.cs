@@ -47,7 +47,7 @@ namespace Stuff.Processing
                 }
 
                 if (_result.Count == 0)
-                    throw new Exception("No *.stuff-pack files found in " + inputDirectory);
+                    throw new Exception("No *.stuff-pack files found in " + inputDirectory.Relative().Quote());
             }
 
             var uploadFile = Path.Combine(OutputDirectory, Name + ".stuff-upload");

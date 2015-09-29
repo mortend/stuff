@@ -209,7 +209,7 @@ namespace Stuff.Format
         {
             bool result;
             if (token.String == null || !Vars.TryGetValue(token.String, out result))
-                throw SyntaxError(token, "'" + token.String + "' is not a valid constant");
+                throw SyntaxError(token, token.String.Quote() + " is not a valid constant");
 
             return result;
         }
@@ -247,7 +247,7 @@ namespace Stuff.Format
 
         FormatException SyntaxError(Token token, string message)
         {
-            return new FormatException(_filename + "(" + token.LineNumber + "." + token.LinePosition + "): " + message + " (" + token + ")");
+            return new FormatException(_filename.Relative() + "(" + token.LineNumber + "." + token.LinePosition + "): " + message + " (" + token + ")");
         }
     }
 }

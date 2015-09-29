@@ -36,7 +36,7 @@ namespace Stuff
             if (exitCode != 0)
             {
                 Console.WriteLine(sb);
-                throw new Exception("'" + command + "' failed with exit code " + exitCode);
+                throw new Exception(command.Quote() + " failed with exit code " + exitCode);
             }
         }
 
