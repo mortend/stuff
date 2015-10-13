@@ -15,6 +15,7 @@ namespace Stuff
 
             _lockName = filename + ".lock";
             _fileStream = null;
+            int tries = 0;
 
             while (_fileStream == null)
             {
@@ -24,6 +25,11 @@ namespace Stuff
                 }
                 catch (IOException)
                 {
+                    tries++;
+
+                    if (tries == 50)
+                        throw new Exception("Locking \"" + _lockName + "\" failed, stale lock?");
+
                     // Spin wait while another process owns the file
                     Thread.Sleep(200);
                 }
