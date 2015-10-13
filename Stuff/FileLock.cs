@@ -42,7 +42,11 @@ namespace Stuff
         public void Dispose()
         {
             _fileStream.Dispose();
-            File.Delete(_lockName);
+            try
+            {
+                File.Delete(_lockName);
+            }
+            catch (Exception e) { // ignore }
         }
     }
 }
