@@ -15,6 +15,7 @@ namespace Stuff
 
             _lockName = filename + ".lock";
             _fileStream = null;
+            int tries = 0;
 
             while (_fileStream == null)
             {
@@ -24,6 +25,14 @@ namespace Stuff
                 }
                 catch (IOException)
                 {
+                    tries++;
+
+                    if (tries == 50)
+                        throw new Exception("Locking \"" + _lockName + "\" failed, stale lock?");
+
+                    if (tries % 5 == 0)
+                        Log.Warning("Failed to lock \"" + _lockName + "\", retrying...");
+
                     // Spin wait while another process owns the file
                     Thread.Sleep(200);
                 }
@@ -33,7 +42,11 @@ namespace Stuff
         public void Dispose()
         {
             _fileStream.Dispose();
-            File.Delete(_lockName);
+            try
+            {
+                File.Delete(_lockName);
+            }
+            catch (Exception e) { // ignore }
         }
     }
 }
