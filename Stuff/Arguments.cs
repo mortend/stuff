@@ -71,7 +71,7 @@ namespace Stuff
         public static string Relative(this string filename)
         {
             var dir = Directory.GetCurrentDirectory();
-            if (filename.StartsWith(dir))
+            if (filename.ToUpper().StartsWith(dir.ToUpper()))
                 filename = filename.Substring(dir.Length + 1);
 
             return filename;

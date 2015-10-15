@@ -46,7 +46,10 @@ namespace Stuff
             {
                 File.Delete(_lockName);
             }
-            catch (Exception e) { // ignore }
+            catch
+            { 
+                // ignore 
+            }
         }
     }
 }
