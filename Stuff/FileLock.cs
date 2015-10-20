@@ -26,9 +26,10 @@ namespace Stuff
                 catch (IOException)
                 {
                     tries++;
-
+                    if (tries == 3000)
+                        throw new ArgumentException("Failed to lock " + _lockName.Relative().Quote() + ", aborting after 10 min");
                     if (tries % 25 == 0)
-                        Log.Warning("Failed to lock \"" + _lockName + "\", retrying...");
+                        Log.Warning("Failed to lock " + _lockName.Relative().Quote() + ", retrying...");
 
                     // Spin wait while another process owns the file
                     Thread.Sleep(200);
