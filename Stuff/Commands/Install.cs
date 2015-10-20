@@ -28,7 +28,7 @@ namespace Stuff.Commands
                 {
                     try
                     {
-                        if (!new Installer(file).Install())
+                        if (!Installer.Install(file))
                             failed = true;
                     }
                     catch (Exception e)

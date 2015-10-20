@@ -10,18 +10,23 @@ namespace Stuff.Processing
 {
     public class Installer
     {
+        public static bool Install(string filename)
+        {
+            return new Installer(filename).Install();
+        }
+
         readonly string _stuffFile;
         readonly string _parentDirectory;
         readonly List<Task> _tasks = new List<Task>();
         bool _retval = true;
 
-        public Installer(string filename)
+        Installer(string filename)
         {
             _stuffFile = Path.GetFullPath(filename);
             _parentDirectory = Path.GetDirectoryName(_stuffFile);
         }
 
-        public bool Install()
+        bool Install()
         {
             InstallAsync(_stuffFile);
             Task.WaitAll(_tasks.ToArray());
