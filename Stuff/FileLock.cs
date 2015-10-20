@@ -27,10 +27,7 @@ namespace Stuff
                 {
                     tries++;
 
-                    if (tries == 50)
-                        throw new Exception("Locking \"" + _lockName + "\" failed, stale lock?");
-
-                    if (tries % 5 == 0)
+                    if (tries % 25 == 0)
                         Log.Warning("Failed to lock \"" + _lockName + "\", retrying...");
 
                     // Spin wait while another process owns the file
