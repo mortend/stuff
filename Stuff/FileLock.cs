@@ -21,14 +21,14 @@ namespace Stuff
             {
                 try
                 {
-                    _fileStream = File.Open(_lockName, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
+                    _fileStream = File.Open(_lockName, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
                 }
                 catch (IOException)
                 {
                     tries++;
                     if (tries == 3000)
                         throw new ArgumentException("Failed to lock " + _lockName.Relative().Quote() + ", aborting after 10 min");
-                    if (tries % 25 == 0)
+                    if (tries % 50 == 0)
                         Log.Warning("Failed to lock " + _lockName.Relative().Quote() + ", retrying...");
 
                     // Spin wait while another process owns the file
