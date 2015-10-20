@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.IO.Compression;
 using System.Threading.Tasks;
@@ -59,26 +60,23 @@ namespace Stuff.Processing
 
         void InstallItem(KeyValuePair<string, string> item)
         {
-            var targetDir = Path.Combine(_parentDirectory, item.Key.Replace('/', Path.DirectorySeparatorChar));
-
-            // Local override using .stuffignore file, if found then STUFF won't touch your stuff
-            if (File.Exists(Path.Combine(targetDir, ".stuffignore")))
-            {
-                Log.Verbose("skip " + targetDir.Relative() + " (.stuffignore found)");
+            var itemKey = item.Key.Replace('/', Path.DirectorySeparatorChar);
+            var itemFile = Path.Combine(_parentDirectory, ".stuff", itemKey);
+            var targetDir = Path.Combine(_parentDirectory, itemKey);
+            
+            if (IsItemUpToDate(targetDir, itemFile, item.Value))
                 return;
-            }
 
             // Support local files too (e.g.: from *.stuff-upload files)
             var localFile = Path.Combine(_parentDirectory, item.Value);
-            var file = File.Exists(localFile) ? localFile : Cache.GetDownloadedFile(item.Value);
+            var file = File.Exists(localFile)
+                ? localFile
+                : Cache.GetDownloadedFile(item.Value);
 
             using (new FileLock(targetDir))
             {
-                if (Directory.Exists(targetDir) && IsItemUpToDate(item))
-                {
-                    Log.Verbose("skip " + targetDir.Relative() + " (up-to-date)");
+                if (IsItemUpToDate(targetDir, itemFile, item.Value))
                     return;
-                }
 
                 Log.WriteLine("unpack " + targetDir.Relative());
 
@@ -88,6 +86,7 @@ namespace Stuff.Processing
                 try
                 {
                     ExtractToDirectory(file, targetDir);
+                    UpdateItemState(itemFile, item.Value);
                 }
                 catch
                 {
@@ -96,8 +95,6 @@ namespace Stuff.Processing
                     TryDeleteDir(targetDir);
                     throw;
                 }
-
-                UpdateItemState(item);
             }
 
             // Recurse: Follow *.stuff files found in the downloads top directory
@@ -112,6 +109,29 @@ namespace Stuff.Processing
                 ZipFile.ExtractToDirectory(file, targetDir);
             else // Use system unzip command to preserve file permissions and links (That did not work as wanted in mono)
                 SystemCommands.unzip(file, "-d", targetDir);
+        }
+
+        bool IsItemUpToDate(string targetDir, string itemFile, string itemValue)
+        {
+            // Local override using .stuffignore file, if found then STUFF won't touch your stuff
+            if (File.Exists(Path.Combine(targetDir, ".stuffignore")))
+            {
+                Log.Verbose("skip " + targetDir.Relative() + " (.stuffignore found)");
+                return true;
+            }
+            if (Directory.Exists(targetDir) && File.Exists(itemFile) && File.ReadAllText(itemFile) == itemValue)
+            {
+                Log.Verbose("skip " + targetDir.Relative() + " (up-to-date)");
+                return true;
+            }
+
+            return false;
+        }
+
+        void UpdateItemState(string itemFile, string itemValue)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(itemFile));
+            File.WriteAllText(itemFile, itemValue);
         }
 
         void TryDeleteFile(string name)
@@ -138,19 +158,6 @@ namespace Stuff.Processing
             {
                 Log.Warning("Failed to delete " + name.Relative() + ": " + e.Message);
             }
-        }
-
-        bool IsItemUpToDate(KeyValuePair<string, string> item)
-        {
-            var itemFile = Path.Combine(_parentDirectory, ".stuff", item.Key.Replace('/', Path.DirectorySeparatorChar));
-            return File.Exists(itemFile) && File.ReadAllText(itemFile) == item.Value;
-        }
-
-        void UpdateItemState(KeyValuePair<string, string> item)
-        {
-            var itemFile = Path.Combine(_parentDirectory, ".stuff", item.Key.Replace('/', Path.DirectorySeparatorChar));
-            Directory.CreateDirectory(Path.GetDirectoryName(itemFile));
-            File.WriteAllText(itemFile, item.Value);
         }
     }
 }
