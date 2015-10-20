@@ -8,39 +8,23 @@ using Stuff.Format;
 
 namespace Stuff.Processing
 {
-    public class Installer : IDisposable
+    public class Installer
     {
-        readonly FileLock _lock;
         readonly string _stuffFile;
-        readonly string _stateFile;
         readonly string _parentDirectory;
-        readonly Dictionary<string, string> _state;
         readonly List<Task> _tasks = new List<Task>();
         bool _retval = true;
-        bool _dirty;
 
         public Installer(string filename)
         {
             _stuffFile = Path.GetFullPath(filename);
             _parentDirectory = Path.GetDirectoryName(_stuffFile);
-            _stateFile = Path.Combine(_parentDirectory, ".stuff", Path.GetFileName(_stuffFile) + "-state");
-            _lock = new FileLock(_stuffFile);
-            _state = LoadState(_stateFile);
-        }
-
-        public void Dispose()
-        {
-            _lock.Dispose();
         }
 
         public bool Install()
         {
             InstallAsync(_stuffFile);
             Task.WaitAll(_tasks.ToArray());
-
-            if (_dirty)
-                SaveState(_state, _stateFile);
-
             return _retval;
         }
 
@@ -72,12 +56,6 @@ namespace Stuff.Processing
         {
             var targetDir = Path.Combine(_parentDirectory, item.Key.Replace('/', Path.DirectorySeparatorChar));
 
-            if (IsItemUpToDate(item) && Directory.Exists(targetDir))
-            {
-                Log.Verbose("skip " + targetDir.Relative() + " (up-to-date)");
-                return;
-            }
-
             // Local override using .stuffignore file, if found then STUFF won't touch your stuff
             if (File.Exists(Path.Combine(targetDir, ".stuffignore")))
             {
@@ -91,6 +69,12 @@ namespace Stuff.Processing
 
             using (new FileLock(targetDir))
             {
+                if (Directory.Exists(targetDir) && IsItemUpToDate(item))
+                {
+                    Log.Verbose("skip " + targetDir.Relative() + " (up-to-date)");
+                    return;
+                }
+
                 Log.WriteLine("unpack " + targetDir.Relative());
 
                 TryDeleteDir(targetDir);
@@ -153,42 +137,15 @@ namespace Stuff.Processing
 
         bool IsItemUpToDate(KeyValuePair<string, string> item)
         {
-            string cachedUrl;
-            return _state.TryGetValue(item.Key, out cachedUrl) && cachedUrl == item.Value;
+            var itemFile = Path.Combine(_parentDirectory, ".stuff", item.Key.Replace('/', Path.DirectorySeparatorChar));
+            return File.Exists(itemFile) && File.ReadAllText(itemFile) == item.Value;
         }
 
         void UpdateItemState(KeyValuePair<string, string> item)
         {
-            _state[item.Key] = item.Value;
-            _dirty = true;
-        }
-
-        static Dictionary<string, string> LoadState(string filename)
-        {
-            try
-            {
-                if (File.Exists(filename))
-                    return StuffFile.Load(filename);
-            }
-            catch (Exception e)
-            {
-                Log.Warning("Failed to load " + filename.Relative() + ": " + e.Message);
-            }
-
-            return new Dictionary<string, string>();
-        }
-
-        static void SaveState(Dictionary<string, string> cache, string filename)
-        {
-            try
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(filename));
-                cache.SaveStuff(filename);
-            }
-            catch (Exception e)
-            {
-                Log.Error("Failed to save " + filename.Relative() + ": " + e.Message);
-            }
+            var itemFile = Path.Combine(_parentDirectory, ".stuff", item.Key.Replace('/', Path.DirectorySeparatorChar));
+            Directory.CreateDirectory(Path.GetDirectoryName(itemFile));
+            File.WriteAllText(itemFile, item.Value);
         }
     }
 }
