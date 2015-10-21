@@ -1164,6 +1164,7 @@ namespace Mono.Options
 			option.Invoke (c);
 		}
 
+#if DEADCODE
 		private const int OptionWidth = 29;
 		private const int Description_FirstWidth  = 80 - OptionWidth;
 		private const int Description_RemWidth    = 80 - OptionWidth - 2;
@@ -1360,6 +1361,7 @@ namespace Mono.Options
 		{
 			return StringCoda.WrappedLines (description, firstWidth, remWidth);
 		}
+#endif
 	}
 }
 
