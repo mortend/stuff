@@ -91,7 +91,9 @@ namespace Stuff.Processing
                 catch
                 {
                     // Delete everything on error
-                    TryDeleteFile(file);
+                    if (file != localFile)
+                        TryDeleteFile(file);
+                    TryDeleteFile(itemFile);
                     TryDeleteDir(targetDir);
                     throw;
                 }
