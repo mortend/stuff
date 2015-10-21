@@ -1,31 +1,32 @@
 using System;
+using System.IO;
 
 namespace Stuff
 {
     public static class Log
     {
         static readonly object _mutex = new object();
-        public static bool EnableVerbose = true;
+        public static bool EnableVerbose;
 
         public static void Fatal(string format, params object[] args)
         {
-            WriteLine(ConsoleColor.Red, "FATAL ERROR: " + format, args);
+            WriteLine(Console.Error, ConsoleColor.Red, "FATAL ERROR: " + format, args);
         }
 
         public static void Error(string format, params object[] args)
         {
-            WriteLine(ConsoleColor.Red, "ERROR: " + format, args);
+            WriteLine(Console.Error, ConsoleColor.Red, "ERROR: " + format, args);
         }
 
         public static void Warning(string format, params object[] args)
         {
-            WriteLine(ConsoleColor.Yellow, "WARNING: " + format, args);
+            WriteLine(Console.Error, ConsoleColor.Yellow, "WARNING: " + format, args);
         }
 
         public static void Verbose(string format, params object[] args)
         {
             if (EnableVerbose)
-                WriteLine(ConsoleColor.Gray, format, args);
+                WriteLine(Console.Out, ConsoleColor.Gray, format, args);
         }
 
         public static void WriteLine(string format, params object[] args)
@@ -37,13 +38,13 @@ namespace Stuff
                     Console.WriteLine(format, args);
         }
 
-        public static void WriteLine(ConsoleColor color, string format, params object[] args)
+        static void WriteLine(TextWriter writer, ConsoleColor color, string format, params object[] args)
         {
             lock (_mutex)
                 try
                 {
                     Console.ForegroundColor = color;
-                    WriteLine(format, args);
+                    writer.WriteLine(format, args);
                 }
                 finally
                 {
