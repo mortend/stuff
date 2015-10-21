@@ -39,18 +39,19 @@ namespace Stuff.Processing
             try
             {
                 foreach (var item in StuffFile.Load(filename))
-                    _tasks.Add(Task.Factory.StartNew(() =>
-                    {
-                        try
+                    _tasks.Add(Task.Factory.StartNew(
+                        () =>
                         {
-                            InstallItem(item);
-                        }
-                        catch (Exception e)
-                        {
-                            Log.Error(filename.Relative() + " (" + item.Key + "): " + e.Message);
-                            _retval = false;
-                        }
-                    }));
+                            try
+                            {
+                                InstallItem(item);
+                            }
+                            catch (Exception e)
+                            {
+                                Log.Error(filename.Relative() + " (" + item.Key + "): " + e.Message);
+                                _retval = false;
+                            }
+                        }));
             }
             catch (Exception e)
             {
@@ -78,7 +79,7 @@ namespace Stuff.Processing
                 if (IsItemUpToDate(targetDir, itemFile, item.Value))
                     return;
 
-                Log.WriteLine("unpack " + targetDir.Relative());
+                Log.WriteLine("extract " + targetDir.Relative());
 
                 TryDeleteDir(targetDir);
                 Directory.CreateDirectory(targetDir);
@@ -96,9 +97,10 @@ namespace Stuff.Processing
                     TryDeleteFile(itemFile);
                     TryDeleteDir(targetDir);
 
-                    if (!retry)
+                    if (!retry && file != localFile)
                     {
-                        // Try one more time
+                        // Redownload, and try just one more time to be sure
+                        // This fixes the problem if the cached zip was corrupt
                         try
                         {
                             InstallItem(item, true);

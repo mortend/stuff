@@ -24,19 +24,20 @@ namespace Stuff.Commands
             var tasks = new List<Task>();
 
             foreach (var file in args.ResolveFilenames())
-                tasks.Add(Task.Factory.StartNew(() =>
-                {
-                    try
+                tasks.Add(Task.Factory.StartNew(
+                    () =>
                     {
-                        if (!Installer.Install(file))
+                        try
+                        {
+                            if (!Installer.Install(file))
+                                failed = true;
+                        }
+                        catch (Exception e)
+                        {
+                            Log.Error(e.Message);
                             failed = true;
-                    }
-                    catch (Exception e)
-                    {
-                        Log.Error(e.Message);
-                        failed = true;
-                    }
-                }));
+                        }
+                    }));
 
             Task.WaitAll(tasks.ToArray());
             Cache.CollectGarbage(14.0); // Collect every 14th day
