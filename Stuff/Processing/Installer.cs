@@ -58,7 +58,7 @@ namespace Stuff.Processing
             }
         }
 
-        void InstallItem(KeyValuePair<string, string> item)
+        void InstallItem(KeyValuePair<string, string> item, bool retry = false)
         {
             var itemKey = item.Key.Replace('/', Path.DirectorySeparatorChar);
             var itemFile = Path.Combine(_parentDirectory, ".stuff", itemKey);
@@ -95,6 +95,20 @@ namespace Stuff.Processing
                         TryDeleteFile(file);
                     TryDeleteFile(itemFile);
                     TryDeleteDir(targetDir);
+
+                    if (!retry)
+                    {
+                        // Try one more time
+                        try
+                        {
+                            InstallItem(item, true);
+                            return;
+                        }
+                        catch
+                        {
+                        }
+                    }
+
                     throw;
                 }
             }
