@@ -29,11 +29,13 @@ namespace Stuff.Commands
         public override void Execute(IEnumerable<string> args)
         {
             string url = null;
+            string apiToken = null;
             string outputDir = null;
 
             var p = new OptionSet
             {
                 { "url=", x => url = x },
+                { "api-token=", x => apiToken = x },
                 { "output-dir=", x => outputDir = x },
             };
 
@@ -61,6 +63,9 @@ namespace Stuff.Commands
 
                         try
                         {
+                            if (apiToken != null)
+                                web.Headers.Add("X-API-Token: " + apiToken);
+
                             var bytes = web.UploadFile(url, uploadFile);
                             var logFile = Path.Combine(dir, item.Value + ".log");
                             File.WriteAllBytes(logFile, bytes);
