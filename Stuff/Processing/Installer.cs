@@ -39,7 +39,7 @@ namespace Stuff.Processing
         {
             try
             {
-                foreach (var item in StuffFile.Load(filename, _optionalVars))
+                foreach (var item in StuffFile.Load(filename, 0, _optionalVars))
                     _tasks.Add(Task.Factory.StartNew(
                         () =>
                         {

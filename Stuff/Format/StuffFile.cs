@@ -20,21 +20,24 @@ namespace Stuff.Format
             { "X64", IntPtr.Size == 8 },
         };
 
-        public static Dictionary<string, string> Load(string filename, IEnumerable<string> optionalVars = null, bool print = false)
+        public static Dictionary<string, string> Load(string filename, StuffFlags flags = 0, IEnumerable<string> optionalVars = null)
         {
-            return Parse(filename, File.ReadAllText(filename), optionalVars, print);
+            return Parse(filename, File.ReadAllText(filename), flags, optionalVars);
         }
 
-        public static Dictionary<string, string> Parse(string filename, string stuff, IEnumerable<string> optionalVars = null, bool print = false)
+        public static Dictionary<string, string> Parse(string filename, string stuff, StuffFlags flags = 0, IEnumerable<string> optionalVars = null)
         {
-            var result = new StuffFile(filename, stuff, optionalVars ?? Vars.Where(x => x.Value).Select(x => x.Key));
+            var result = new StuffFile(filename, stuff, 
+                flags.HasFlag(StuffFlags.AcceptAll)
+                    ? null
+                    : optionalVars ?? Vars.Where(x => x.Value).Select(x => x.Key));
 
-            if (print)
+            if (flags.HasFlag(StuffFlags.Print))
                 result.PrintTokens();
 
             result.Parse();
 
-            if (print)
+            if (flags.HasFlag(StuffFlags.Print))
                 result.PrintResult();
 
             return result;
@@ -50,7 +53,9 @@ namespace Stuff.Format
         {
             _filename = filename;
             _tokens = Lexer.Tokenize(stuff, out _unexpectedEOF);
-            _vars = new HashSet<string>(vars.Select(x => x.ToUpper()));
+            _vars = vars != null
+                ? new HashSet<string>(vars.Select(x => x.ToUpper()))
+                : null;
         }
 
         void PrintTokens()
@@ -128,13 +133,13 @@ namespace Stuff.Format
             }
 
             Parse('{', "Expected '{' after if expression");
-            ParseRoot(parentCond && cond);
+            ParseRoot(parentCond && cond || _vars == null);
             Parse('}', "Expected '}' to end if block");
 
             if (TryParse(TokenType.Else, out token))
             {
                 Parse('{', "Expected '{' after else");
-                ParseRoot(parentCond && !cond);
+                ParseRoot(parentCond && !cond || _vars == null);
                 Parse('}', "Expected '}' to end else block");
             }
 
@@ -213,7 +218,7 @@ namespace Stuff.Format
             if (!IsIdentifier(token.String))
                 throw SyntaxError(token, token.String.Quote() + " is not a valid identifier");
 
-            return _vars.Contains(token.String.ToUpper());
+            return _vars == null || _vars.Contains(token.String.ToUpper());
         }
 
         public static bool IsIdentifier(string s)

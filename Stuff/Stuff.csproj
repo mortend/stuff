@@ -57,6 +57,7 @@
     <Compile Include="Format\Lexer.cs" />
     <Compile Include="Format\Serializer.cs" />
     <Compile Include="Format\Strings.cs" />
+    <Compile Include="Format\StuffFlags.cs" />
     <Compile Include="Format\Token.cs" />
     <Compile Include="Format\TokenType.cs" />
     <Compile Include="PlatformDetection.cs" />
