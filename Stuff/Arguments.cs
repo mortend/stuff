@@ -71,7 +71,8 @@ namespace Stuff
         public static string Relative(this string filename)
         {
             var dir = Directory.GetCurrentDirectory();
-            if (filename.ToUpper().StartsWith(dir.ToUpper()))
+            if (filename.Length > dir.Length &&
+                filename.ToUpper().StartsWith(dir.ToUpper()))
                 filename = filename.Substring(dir.Length + 1);
 
             return filename;
@@ -79,7 +80,7 @@ namespace Stuff
 
         public static string Quote(this string str)
         {
-            return "'" + str + "'";
+            return "'" + (str ?? "<null>") + "'";
         }
     }
 }
