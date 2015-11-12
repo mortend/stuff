@@ -23,6 +23,7 @@ namespace Stuff.Commands
 
             WriteLine("\nAvailable options:");
             WriteItem("--url=URL", "Remote server for *.zip files");
+            WriteItem("--api-token=KEY", "Sets X-API-Token header [optional]");
             WriteItem("--output-dir=PATH", "Output directory for *.stuff file [optional]");
         }
 

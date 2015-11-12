@@ -31,7 +31,8 @@ A: Nope. But if hell breaks loose there are workarounds. Stuff™ uses a local c
 
 ##### $ stuff --version
 ```html
-Nazareth Stuff System
+Nazareth Stuff System version 1.0
+Copyright (C) 2015 Fusetools
 ```
 
 ##### $ stuff --help
@@ -82,6 +83,7 @@ Uploads stuff to remote server based on *.stuff-upload files
 
 Available options:
   --url=URL            Remote server for *.zip files
+  --api-token=KEY      Sets X-API-Token header [optional]
   --output-dir=PATH    Output directory for *.stuff file [optional]
 ```
 
@@ -165,9 +167,3 @@ DARWIN LINUX MAC OSX UNIX WIN32 WINDOWS X64 X86
 
 * [Parser](https://github.com/fusetools/Stuff/blob/master/Stuff/Format/StuffFile.cs)
 * [Lexer](https://github.com/fusetools/Stuff/blob/master/Stuff/Format/Lexer.cs)
-
-**Examples**
-
-* [.unoconfig](https://github.com/fusetools/Fuse/blob/feature-unolang-new/.unoconfig)
-* [Unolibs.stuff](https://github.com/fusetools/Fuse/blob/feature-fusetool-new/Stuff/Unolibs.stuff)
-* [Xli.stuff](https://github.com/fusetools/Fuse/blob/feature-unolang-new/StdLib/Core/UnoCore/Targets/CPlusPlus/Xli.stuff)

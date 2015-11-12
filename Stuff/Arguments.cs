@@ -24,7 +24,7 @@ namespace Stuff
                         result.Add(Path.GetFullPath(file));
 
             if (result.Count == 0)
-                throw new Exception("No input files");
+                throw new ArgumentException("No input files");
 
             return result;
         }
@@ -41,7 +41,7 @@ namespace Stuff
             if (array.Length == 0 && defValue != null)
                 return defValue;
 
-            throw new Exception("Expected one argument, but " + FlattenArgs(array) + " (" + array.Length + ") were given");
+            throw new ArgumentException("Expected one argument, but " + FlattenArgs(array) + " (" + array.Length + ") were given");
         }
 
         public static void VerifySwitchesOrThrow(this IEnumerable<string> args)
@@ -60,7 +60,7 @@ namespace Stuff
             }
 
             if (invalidSwitches != null)
-                throw new Exception("Invalid command line switch(es): " + FlattenArgs(invalidSwitches));
+                throw new ArgumentException("Invalid command line switch(es): " + FlattenArgs(invalidSwitches));
         }
 
         public static string FlattenArgs(this IEnumerable<string> args)
