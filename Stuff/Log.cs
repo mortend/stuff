@@ -10,7 +10,7 @@ namespace Stuff
 
         public static void Fatal(string format, params object[] args)
         {
-            WriteLine(Console.Error, ConsoleColor.Red, "FATAL ERROR: " + format, args);
+            Console.Error.WriteLine("FATAL ERROR: " + format, args);
         }
 
         public static void Error(string format, params object[] args)
