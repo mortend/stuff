@@ -68,51 +68,67 @@ namespace Stuff.Processing
             if (IsItemUpToDate(targetDir, itemFile, item.Value))
                 return;
 
-            // Support local files too (e.g.: from *.stuff-upload files)
-            var localFile = Path.Combine(_parentDirectory, item.Value);
-            var file = File.Exists(localFile)
-                ? localFile
-                : Cache.GetDownloadedFile(item.Value);
+            IDisposable cacheLock = null;
 
-            using (new FileLock(targetDir))
+            try
             {
-                if (IsItemUpToDate(targetDir, itemFile, item.Value))
-                    return;
+                // Support local files too (e.g.: from *.stuff-upload files)
+                var localFile = Path.Combine(_parentDirectory, item.Value);
+                var file = File.Exists(localFile)
+                    ? localFile
+                    : Cache.GetDownloadedFile(item.Value, out cacheLock);
 
-                Log.WriteLine("extract " + targetDir.Relative());
-
-                TryDeleteDir(targetDir);
-                Directory.CreateDirectory(targetDir);
-
-                try
+                using (new FileLock(targetDir))
                 {
-                    ExtractToDirectory(file, targetDir);
-                    UpdateItemState(itemFile, item.Value);
-                }
-                catch
-                {
-                    // Delete everything on error
-                    if (file != localFile)
-                        TryDeleteFile(file);
-                    TryDeleteFile(itemFile);
+                    if (IsItemUpToDate(targetDir, itemFile, item.Value))
+                        return;
+
+                    Log.WriteLine("extract " + targetDir.Relative());
+
                     TryDeleteDir(targetDir);
+                    Directory.CreateDirectory(targetDir);
 
-                    if (!retry && file != localFile)
+                    try
                     {
-                        // Redownload, and try just one more time to be sure
-                        // This fixes the problem if the cached zip was corrupt
-                        try
-                        {
-                            InstallItem(item, true);
-                            return;
-                        }
-                        catch
-                        {
-                        }
+                        ExtractToDirectory(file, targetDir);
+                        UpdateItemState(itemFile, item.Value);
                     }
+                    catch
+                    {
+                        // Delete everything on error
+                        if (file != localFile)
+                            TryDeleteFile(file);
+                        TryDeleteFile(itemFile);
+                        TryDeleteDir(targetDir);
 
-                    throw;
+                        if (!retry && file != localFile)
+                        {
+                            // Redownload, and try just one more time to be sure
+                            // This fixes the problem if the cached zip was corrupt
+                            try
+                            {
+                                if (cacheLock != null)
+                                {
+                                    cacheLock.Dispose();
+                                    cacheLock = null;
+                                }
+
+                                InstallItem(item, true);
+                                return;
+                            }
+                            catch
+                            {
+                            }
+                        }
+
+                        throw;
+                    }
                 }
+            }
+            finally
+            {
+                if (cacheLock != null)
+                    cacheLock.Dispose();
             }
 
             // Recurse: Follow *.stuff files found in the downloads top directory

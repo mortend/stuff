@@ -39,7 +39,7 @@ namespace Stuff.Caching
             }
         }
 
-        public static string GetDownloadedFile(string url)
+        public static string GetDownloadedFile(string url, out IDisposable cacheLock)
         {
             var cacheName = GetUrlCacheName(url);
             var timestampFile = Path.Combine(_timestampDir, cacheName.Replace('.', '-'));
@@ -48,27 +48,26 @@ namespace Stuff.Caching
             Directory.CreateDirectory(_downloadDir);
             Directory.CreateDirectory(_timestampDir);
 
-            using (new FileLock(downloadFile))
+            cacheLock = new FileLock(downloadFile);
+
+            // Update timestamp
+            File.WriteAllBytes(timestampFile, new byte[0]);
+
+            // Early out if cache exists
+            if (File.Exists(downloadFile))
+                return downloadFile;
+
+            Log.WriteLine("download " + url);
+
+            try
             {
-                // Update timestamp
-                File.WriteAllBytes(timestampFile, new byte[0]);
-
-                // Early out if cache exists
-                if (File.Exists(downloadFile))
-                    return downloadFile;
-
-                Log.WriteLine("download " + url);
-
-                try
-                {
-                    using (var client = new WebClient())
-                        client.DownloadFile(url, downloadFile);
-                }
-                catch
-                {
-                    TryDeleteFile(downloadFile);
-                    throw;
-                }
+                using (var client = new WebClient())
+                    client.DownloadFile(url, downloadFile);
+            }
+            catch
+            {
+                TryDeleteFile(downloadFile);
+                throw;
             }
 
             return downloadFile;
