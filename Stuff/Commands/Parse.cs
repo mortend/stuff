@@ -18,7 +18,7 @@ namespace Stuff.Commands
         public override void Execute(IEnumerable<string> args)
         {
             foreach (var file in args.ResolveFilenames())
-                StuffFile.Load(file, true);
+                StuffFile.Load(file, null, true);
         }
     }
 }

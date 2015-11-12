@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace Stuff.Format
 {
@@ -19,14 +20,14 @@ namespace Stuff.Format
             { "X64", IntPtr.Size == 8 },
         };
 
-        public static Dictionary<string, string> Load(string filename, bool print = false)
+        public static Dictionary<string, string> Load(string filename, IEnumerable<string> optionalVars = null, bool print = false)
         {
-            return Parse(filename, File.ReadAllText(filename), print);
+            return Parse(filename, File.ReadAllText(filename), optionalVars, print);
         }
 
-        public static Dictionary<string, string> Parse(string filename, string stuff, bool print = false)
+        public static Dictionary<string, string> Parse(string filename, string stuff, IEnumerable<string> optionalVars = null, bool print = false)
         {
-            var result = new StuffFile(filename, stuff);
+            var result = new StuffFile(filename, stuff, optionalVars ?? Vars.Where(x => x.Value).Select(x => x.Key));
 
             if (print)
                 result.PrintTokens();
@@ -41,13 +42,15 @@ namespace Stuff.Format
 
         readonly string _filename;
         readonly List<Token> _tokens;
+        readonly HashSet<string> _vars;
         readonly bool _unexpectedEOF;
         int _index;
 
-        StuffFile(string filename, string stuff)
+        StuffFile(string filename, string stuff, IEnumerable<string> vars)
         {
             _filename = filename;
             _tokens = Lexer.Tokenize(stuff, out _unexpectedEOF);
+            _vars = new HashSet<string>(vars.Select(x => x.ToUpper()));
         }
 
         void PrintTokens()
@@ -207,11 +210,22 @@ namespace Stuff.Format
 
         bool Eval(Token token)
         {
-            bool result;
-            if (token.String == null || !Vars.TryGetValue(token.String, out result))
-                throw SyntaxError(token, token.String.Quote() + " is not a valid constant");
+            if (!IsIdentifier(token.String))
+                throw SyntaxError(token, token.String.Quote() + " is not a valid identifier");
 
-            return result;
+            return _vars.Contains(token.String.ToUpper());
+        }
+
+        public static bool IsIdentifier(string s)
+        {
+            if (string.IsNullOrEmpty(s) || char.IsNumber(s[0]))
+                return false;
+
+            foreach (var c in s)
+                if (!char.IsLetterOrDigit(c) && c != '_')
+                    return false;
+
+            return true;
         }
 
         void ParseEndOfLine(string error)

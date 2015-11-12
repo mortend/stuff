@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.IO;
 using System.IO.Compression;
 using System.Threading.Tasks;
@@ -11,20 +10,22 @@ namespace Stuff.Processing
 {
     public class Installer
     {
-        public static bool Install(string filename)
+        public static bool Install(string filename, IEnumerable<string> optionalVars = null)
         {
-            return new Installer(filename).Install();
+            return new Installer(filename, optionalVars).Install();
         }
 
         readonly string _stuffFile;
         readonly string _parentDirectory;
+        readonly IEnumerable<string> _optionalVars;
         readonly List<Task> _tasks = new List<Task>();
         bool _retval = true;
 
-        Installer(string filename)
+        Installer(string filename, IEnumerable<string> optionalVars)
         {
             _stuffFile = Path.GetFullPath(filename);
             _parentDirectory = Path.GetDirectoryName(_stuffFile);
+            _optionalVars = optionalVars;
         }
 
         bool Install()
@@ -38,7 +39,7 @@ namespace Stuff.Processing
         {
             try
             {
-                foreach (var item in StuffFile.Load(filename))
+                foreach (var item in StuffFile.Load(filename, _optionalVars))
                     _tasks.Add(Task.Factory.StartNew(
                         () =>
                         {
