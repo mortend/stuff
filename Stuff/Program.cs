@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
+using System.Reflection;
 using Mono.Options;
 using Stuff.Commands;
 
@@ -48,7 +50,13 @@ namespace Stuff
 
             if (showVersion)
             {
-                WriteLine("Nazareth Stuff System");
+                var fileVersionInfo = FileVersionInfo.GetVersionInfo(Assembly.GetExecutingAssembly().Location);
+                var versionParts = new List<string>(fileVersionInfo.ProductVersion.Split('.'));
+
+                while (versionParts.Count > 2 && versionParts[versionParts.Count - 1] == "0")
+                    versionParts.RemoveAt(versionParts.Count - 1);
+
+                WriteLine("Nazareth Stuff System " + string.Join(".", versionParts));
             }
             else if (showCmdRef)
             {
