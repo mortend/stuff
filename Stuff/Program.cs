@@ -95,7 +95,7 @@ namespace Stuff
             WriteLine("");
         }
 
-        Program()
+        public Program()
             : base(null, null)
         {
         }
