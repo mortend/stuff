@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
 
 namespace Stuff
 {
@@ -46,7 +48,7 @@ namespace Stuff
             foreach (var args in usages)
             {
                 Write(first ? "Usage: " : "  or   ");
-                WriteLine("stuff " + (Name != null ? Name + " " : "") + args);
+                WriteLine(Root + " " + (Name != null ? Name + " " : "") + args);
                 first = false;
             }
 
@@ -62,6 +64,21 @@ namespace Stuff
         protected void Write(string line)
         {
             Console.Write(line);
+        }
+
+        public static string Root
+        {
+            get
+            {
+                try
+                {
+                    return Path.GetFileNameWithoutExtension(Assembly.GetExecutingAssembly().Location).Replace('-', ' ');
+                }
+                catch
+                {
+                    return "stuff";
+                }
+            }
         }
     }
 }

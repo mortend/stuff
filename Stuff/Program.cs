@@ -29,7 +29,7 @@ namespace Stuff
             foreach (var cmd in Commands.Where(x => x.Description != null))
                 WriteRow(cmd.Name, cmd.Description);
 
-            WriteLine("\nType 'stuff COMMAND --help' to get instructions for a command");
+            WriteLine("\nType '" + Root + " COMMAND --help' to get instructions for a command");
         }
 
         public override void Execute(IEnumerable<string> args)
@@ -77,7 +77,7 @@ namespace Stuff
                 var cmd = Commands.FirstOrDefault(x => x.Name == cmdName);
 
                 if (cmd == null)
-                    throw new Exception(cmdName.Quote() + " is not a valid command\n\nType 'stuff --help' to list available commands");
+                    throw new Exception(cmdName.Quote() + " is not a valid command\n\nType '" + Root + " --help' to list available commands");
 
                 if (showHelp)
                     cmd.Help(extra.Skip(1));
@@ -88,7 +88,7 @@ namespace Stuff
 
         void WriteReference(params string[] args)
         {
-            WriteLine("##### $ stuff " + string.Join(" ", args));
+            WriteLine("##### $ " + Root + " " + string.Join(" ", args));
             WriteLine("```html");
             Main(args);
             WriteLine("```");
