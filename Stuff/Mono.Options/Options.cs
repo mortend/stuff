@@ -149,7 +149,7 @@ using NDesk.Options;
 #if NDESK_OPTIONS
 namespace NDesk.Options
 #else
-namespace Mono.Options
+namespace Stuff.Options
 #endif
 {
 	static class StringCoda {
