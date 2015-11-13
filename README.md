@@ -16,7 +16,7 @@ duplicate binaries, and these binaries are quite large. File attributes are also
 
 Later we're likely to use Stuff™ for automatic updates of the compiler and libraries.
 
-The final executable is 57KB. :)
+The final executable is 58,5KB. :)
 
 ### Frequently Asked Questions
 ```
@@ -24,7 +24,7 @@ Q: What if CDN goes down? Do we support mirrors?
 A: Nope. But if hell breaks loose there are workarounds. Stuff™ uses a local cache
    located at %LOCALAPPDATA%\StuffCache that can be populated using another cache
    snatched from TeamCity or a colleague. We might implement a mirror feature in
-   the future if that should become neccessary.
+   the future if that should become necessary.
 ```
 
 ### Command Line Reference
@@ -41,10 +41,10 @@ Usage: stuff COMMAND [args]
   or   stuff --version
 
 Available commands:
-  install    Downloads and installs stuff defined by *.stuff files
-  pack       Packs stuff in zip file(s) and creates *.stuff-upload file
-  upload     Uploads stuff to remote server based on *.stuff-upload files
-  gc         Deletes files older than specified number of days from download cache
+  install     Downloads and installs stuff defined by *.stuff files
+  pack        Packs stuff in zip file(s) and creates *.stuff-upload file
+  upload      Uploads stuff to remote server based on *.stuff-upload files
+  gc          Deletes files older than specified number of days from download cache
 
 Type 'stuff COMMAND --help' to get instructions for a command
 ```
@@ -52,6 +52,9 @@ Type 'stuff COMMAND --help' to get instructions for a command
 ##### $ stuff parse --help
 ```html
 Usage: stuff parse <directory|file|glob> ...
+
+Available options:
+  -a, --all           Expand all if/else blocks (everything is true)
 ```
 
 ##### $ stuff install --help
@@ -59,6 +62,10 @@ Usage: stuff parse <directory|file|glob> ...
 Usage: stuff install <directory|file|glob> ...
 
 Downloads and installs stuff defined by *.stuff files
+
+Available options:
+  -a, --all           Expand all if/else blocks (everything is true)
+  -f, --force         Replace target directories, instead of early out
 ```
 
 ##### $ stuff pack --help
@@ -68,11 +75,11 @@ Usage: stuff pack [options] <input-directory>
 Packs stuff in zip file(s) and creates *.stuff-upload file
 
 Available options:
-  --name=VALUE         Specify *.stuff-upload name
-  --suffix=VALUE       Append suffix to zip filename(s) [optional]
-  --output-dir=PATH    Specify output directory [optional]
-  --install-dir=PATH   Specify installation directory [optional]
-  --modular            Enable modular mode (creates multiple zips based on *.stuff-pack files)
+  --name=VALUE        Specify *.stuff-upload name
+  --suffix=VALUE      Append suffix to zip filename(s) [optional]
+  --output-dir=PATH   Specify output directory [optional]
+  --install-dir=PATH  Specify installation directory [optional]
+  --modular           Enable modular mode (creates multiple zips based on *.stuff-pack files)
 ```
 
 ##### $ stuff upload --help
@@ -82,9 +89,9 @@ Usage: stuff upload [options] <directory|file|glob> ...
 Uploads stuff to remote server based on *.stuff-upload files
 
 Available options:
-  --url=URL            Remote server for *.zip files
-  --api-token=KEY      Sets X-API-Token header [optional]
-  --output-dir=PATH    Output directory for *.stuff file [optional]
+  --url=URL           Remote server for *.zip files
+  --api-token=KEY     Sets X-API-Token header [optional]
+  --output-dir=PATH   Output directory for *.stuff file [optional]
 ```
 
 ##### $ stuff gc --help
