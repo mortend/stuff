@@ -66,7 +66,14 @@ namespace Stuff
             Console.Write(line);
         }
 
+        private static string _root;
         public static string Root
+        {
+            get { return _root ?? (_root = ExeName); }
+            set { _root = value; }
+        }
+
+        static string ExeName
         {
             get
             {
