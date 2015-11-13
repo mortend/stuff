@@ -14,7 +14,7 @@ namespace Stuff.Commands
 
         public override void Help(IEnumerable<string> args)
         {
-            WriteIntro("<number-of-days>");
+            WriteUsage("<number-of-days>");
         }
 
         public override void Execute(IEnumerable<string> args)

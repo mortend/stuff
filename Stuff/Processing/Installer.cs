@@ -10,21 +10,23 @@ namespace Stuff.Processing
 {
     public class Installer
     {
-        public static bool Install(string filename, IEnumerable<string> optionalVars = null)
+        public static bool Install(string filename, StuffFlags flags = 0, IEnumerable<string> optionalVars = null)
         {
-            return new Installer(filename, optionalVars).Install();
+            return new Installer(filename, flags, optionalVars).Install();
         }
 
         readonly string _stuffFile;
         readonly string _parentDirectory;
+        readonly StuffFlags _flags;
         readonly IEnumerable<string> _optionalVars;
         readonly List<Task> _tasks = new List<Task>();
         bool _retval = true;
 
-        Installer(string filename, IEnumerable<string> optionalVars)
+        Installer(string filename, StuffFlags flags, IEnumerable<string> optionalVars)
         {
             _stuffFile = Path.GetFullPath(filename);
             _parentDirectory = Path.GetDirectoryName(_stuffFile);
+            _flags = flags;
             _optionalVars = optionalVars;
         }
 
@@ -39,7 +41,7 @@ namespace Stuff.Processing
         {
             try
             {
-                foreach (var item in StuffFile.Load(filename, 0, _optionalVars))
+                foreach (var item in StuffFile.Load(filename, _flags, _optionalVars))
                     _tasks.Add(Task.Factory.StartNew(
                         () =>
                         {
@@ -154,7 +156,10 @@ namespace Stuff.Processing
                 Log.Verbose("skip " + targetDir.Relative() + " (.stuffignore found)");
                 return true;
             }
-            if (Directory.Exists(targetDir) && File.Exists(itemFile) && File.ReadAllText(itemFile) == itemValue)
+            
+            if (!_flags.HasFlag(StuffFlags.Force) &&
+                Directory.Exists(targetDir) && File.Exists(itemFile) && 
+                File.ReadAllText(itemFile) == itemValue)
             {
                 Log.Verbose("skip " + targetDir.Relative() + " (up-to-date)");
                 return true;

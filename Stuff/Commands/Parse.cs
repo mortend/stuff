@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Mono.Options;
 using Stuff.Format;
 
 namespace Stuff.Commands
@@ -12,13 +13,26 @@ namespace Stuff.Commands
 
         public override void Help(IEnumerable<string> args)
         {
-            WriteIntro("<directory|file|glob> ...");
+            WriteUsage("<directory|file|glob> ...");
+
+            WriteLine("\nAvailable options:");
+            WriteRow("-a, --all", "Expand all if/else blocks (everything is true)");
         }
 
         public override void Execute(IEnumerable<string> args)
         {
-            foreach (var file in args.ResolveFilenames())
-                StuffFile.Load(file, StuffFlags.Print);
+            var all = false;
+
+            var p = new OptionSet
+            {
+                { "a|all", x => all = x != null },
+            };
+
+            var extra = p.Parse(args);
+            var flags = StuffFlags.Print | (all ? StuffFlags.AcceptAll : 0);
+
+            foreach (var file in extra.ResolveFilenames())
+                StuffFile.Load(file, flags);
         }
     }
 }

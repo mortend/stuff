@@ -21,13 +21,13 @@ namespace Stuff
 
         public override void Help(IEnumerable<string> args)
         {
-            WriteIntro("COMMAND [args]", "--version");
+            WriteUsage("COMMAND [args]", "--version");
 
             WriteLine("\nAvailable commands:");
 
-            ItemWidth = 10;
+            ColumnWidth = 10;
             foreach (var cmd in Commands.Where(x => x.Description != null))
-                WriteItem(cmd.Name, cmd.Description);
+                WriteRow(cmd.Name, cmd.Description);
 
             WriteLine("\nType 'stuff COMMAND --help' to get instructions for a command");
         }

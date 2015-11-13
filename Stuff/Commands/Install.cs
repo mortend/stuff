@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Mono.Options;
 using Stuff.Caching;
+using Stuff.Format;
 using Stuff.Processing;
 
 namespace Stuff.Commands
@@ -15,21 +17,41 @@ namespace Stuff.Commands
 
         public override void Help(IEnumerable<string> args)
         {
-            WriteIntro("<directory|file|glob> ...");
+            WriteUsage("<directory|file|glob> ...");
+            
+            WriteLine("\nAvailable options:");
+            WriteRow("-a, --all", "Expand all if/else blocks (everything is true)");
+            WriteRow("-f, --force", "Replace target directories, instead of early out");
         }
 
         public override void Execute(IEnumerable<string> args)
         {
-            var failed = false;
-            var tasks = new List<Task>();
+            var all = false;
+            var force = false;
 
-            foreach (var file in args.ResolveFilenames())
+            var p = new OptionSet
+            {
+                { "a|all", x => all = x != null },
+                { "f|force", x => force = x != null },
+            };
+
+            var extra = p.Parse(args);
+            var tasks = new List<Task>();
+            var failed = false;
+
+            StuffFlags flags = 0;
+            if (all)
+                flags |= StuffFlags.AcceptAll;
+            if (force)
+                flags |= StuffFlags.Force;
+
+            foreach (var file in extra.ResolveFilenames())
                 tasks.Add(Task.Factory.StartNew(
                     () =>
                     {
                         try
                         {
-                            if (!Installer.Install(file))
+                            if (!Installer.Install(file, flags))
                                 failed = true;
                         }
                         catch (Exception e)

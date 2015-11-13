@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Mono.Options;
 
 namespace Stuff.Format
 {
@@ -36,6 +37,11 @@ namespace Stuff.Format
                 result.PrintTokens();
 
             result.Parse();
+
+            // Workaround to avoid side-effect when StuffFlags.AcceptAll is set
+            if (flags.HasFlag(StuffFlags.AcceptAll))
+                foreach (var e in Parse(filename, stuff, 0, optionalVars ?? Vars.Where(x => x.Value).Select(x => x.Key)))
+                    result[e.Key] = e.Value;
 
             if (flags.HasFlag(StuffFlags.Print))
                 result.PrintResult();

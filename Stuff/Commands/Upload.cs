@@ -19,12 +19,12 @@ namespace Stuff.Commands
 
         public override void Help(IEnumerable<string> args)
         {
-            WriteIntro("[options] <directory|file|glob> ...");
+            WriteUsage("[options] <directory|file|glob> ...");
 
             WriteLine("\nAvailable options:");
-            WriteItem("--url=URL", "Remote server for *.zip files");
-            WriteItem("--api-token=KEY", "Sets X-API-Token header [optional]");
-            WriteItem("--output-dir=PATH", "Output directory for *.stuff file [optional]");
+            WriteRow("--url=URL", "Remote server for *.zip files");
+            WriteRow("--api-token=KEY", "Sets X-API-Token header [optional]");
+            WriteRow("--output-dir=PATH", "Output directory for *.stuff file [optional]");
         }
 
         public override void Execute(IEnumerable<string> args)

@@ -26,40 +26,42 @@ namespace Stuff
         public abstract void Help(IEnumerable<string> args);
         public abstract void Execute(IEnumerable<string> args);
 
-        protected void WriteLine(string line)
+        protected int ColumnWidth
         {
-            Console.WriteLine(line);
+            get; set;
         }
 
-        protected int ItemWidth
+        protected void WriteRow(string option, string description = null)
         {
-            get;
-            set;
+            var width = ColumnWidth > 0 ? ColumnWidth + 1 : 19;
+            WriteLine(string.IsNullOrEmpty(description)
+                ? "  " + option
+                : "  " + option.PadRight(width) + " " + description.Replace("\n", "\n   " + new string(' ', width)));
         }
 
-        protected void WriteItem(string option, string description = null)
-        {
-            if (string.IsNullOrEmpty(description))
-                Console.WriteLine("  " + option);
-            else
-                Console.WriteLine("  {0,-" + (ItemWidth > 0 ? ItemWidth : 20) + "} {1}", option, description);
-        }
-
-        protected void WriteIntro(params string[] usages)
+        protected void WriteUsage(params string[] usages)
         {
             var first = true;
 
             foreach (var args in usages)
             {
-                Console.Write(first
-                    ? "Usage: "
-                    : "  or   ");
+                Write(first ? "Usage: " : "  or   ");
                 WriteLine("stuff " + (Name != null ? Name + " " : "") + args);
                 first = false;
             }
 
             if (Description != null)
                 WriteLine("\n" + Description);
+        }
+
+        protected void WriteLine(string line)
+        {
+            Console.WriteLine(line);
+        }
+
+        protected void Write(string line)
+        {
+            Console.Write(line);
         }
     }
 }
