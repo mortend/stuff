@@ -10,7 +10,7 @@ namespace Stuff
 {
     public class Program : Command
     {
-        readonly Command[] Commands =
+        readonly Command[] _commands =
         {
             new Parse(),
             new Install(),
@@ -26,7 +26,7 @@ namespace Stuff
             WriteLine("\nAvailable commands:");
 
             ColumnWidth = 10;
-            foreach (var cmd in Commands.Where(x => x.Description != null))
+            foreach (var cmd in _commands.Where(x => x.Description != null))
                 WriteRow(cmd.Name, cmd.Description);
 
             WriteLine("\nType '" + Root + " COMMAND --help' to get instructions for a command");
@@ -64,7 +64,7 @@ namespace Stuff
                 WriteReference("--version");
                 WriteReference("--help");
 
-                foreach (var cmd in Commands)
+                foreach (var cmd in _commands)
                     WriteReference(cmd.Name, "--help");
             }
             else if (extra.Count == 0) // Implicit help on root command
@@ -74,7 +74,7 @@ namespace Stuff
             else
             {
                 var cmdName = extra.First();
-                var cmd = Commands.FirstOrDefault(x => x.Name == cmdName);
+                var cmd = _commands.FirstOrDefault(x => x.Name == cmdName);
 
                 if (cmd == null)
                     throw new Exception(cmdName.Quote() + " is not a valid command\n\nType '" + Root + " --help' to list available commands");
@@ -93,11 +93,6 @@ namespace Stuff
             Main(args);
             WriteLine("```");
             WriteLine("");
-        }
-
-        public Program()
-            : base(null, null)
-        {
         }
 
         public static int Main(params string[] args)

@@ -19,7 +19,7 @@ namespace Stuff
             private set;
         }
 
-        protected Command(string name, string desc)
+        protected Command(string name = null, string desc = null)
         {
             Name = name;
             Description = desc;
