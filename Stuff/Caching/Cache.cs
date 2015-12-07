@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Net;
+using System.Linq;
 
 namespace Stuff.Caching
 {
@@ -77,7 +78,10 @@ namespace Stuff.Caching
         {
             var ext = GetUrlExtension(url);
             var hash = url.GetHashCode();
-            return url.ShortenUrl(75).GenerateSlug(75) + hash + ext;
+            return new string(url.Skip(Math.Max(0, url.Length - 75)).ToArray())
+                .GenerateSlug(75)
+                + hash
+                + ext;
         }
 
         static string GetUrlExtension(string url)
