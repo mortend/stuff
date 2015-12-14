@@ -45,6 +45,9 @@ namespace Stuff.Commands
             if (force)
                 flags |= StuffFlags.Force;
 
+            if (extra.Count == 0)
+                extra.Add(".");
+
             foreach (var file in extra.ResolveFilenames())
                 tasks.Add(Task.Factory.StartNew(
                     () =>
