@@ -262,7 +262,7 @@ namespace Stuff.Format
             if (_index < _tokens.Count)
                 return _tokens[_index++];
 
-            return new Token(_tokens[_index - 1].LineNumber + 1, 1)
+            return new Token(_index > 0 ? _tokens[_index - 1].LineNumber + 1 : 1, 1)
             {
                 Type = 0,
                 String = "<EOF>",
