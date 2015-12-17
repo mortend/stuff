@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Threading.Tasks;
 using Stuff.Caching;
 using Stuff.Format;
@@ -67,9 +68,14 @@ namespace Stuff.Processing
             var itemKey = item.Key.Replace('/', Path.DirectorySeparatorChar);
             var itemFile = Path.Combine(_parentDirectory, ".stuff", itemKey);
             var targetDir = Path.Combine(_parentDirectory, itemKey);
-            
+
             if (IsItemUpToDate(targetDir, itemFile, item.Value))
                 return;
+
+            var components = itemKey.Split(Path.DirectorySeparatorChar);
+
+            if (components.Contains(".") || components.Contains(".."))
+                throw new FormatException(item.Key + ": '.' or '..' are not valid in directory names");
 
             IDisposable cacheLock = null;
 
