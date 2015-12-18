@@ -17,7 +17,7 @@ namespace Stuff
             for (int i = 0; i < _locks.Length; i++)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(filenames[i]));
-                _locks[i].Filename = filenames[i] + ".lock";
+                _locks[i] = new LockFile {Filename = filenames[i] + ".lock"};
             }
 
             for (int tries = 0; !TryAcquireAll(); )
@@ -67,35 +67,35 @@ namespace Stuff
             return false;
         }
 
-        struct LockFile
+        class LockFile
         {
             internal string Filename;
-            internal FileStream Stream;
+            FileStream _stream;
 
             internal bool TryAcquire()
             {
-                if (Stream != null)
+                if (_stream != null)
                     return true;
 
                 try
                 {
-                    Stream = File.Open(Filename, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+                    _stream = File.Open(Filename, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
                     return true;
                 }
                 catch (IOException)
                 {
-                    Stream = null;
+                    _stream = null;
                     return false;
                 }
             }
 
             internal void Release()
             {
-                if (Stream == null)
+                if (_stream == null)
                     return;
 
-                Stream.Dispose();
-                Stream = null;
+                _stream.Dispose();
+                _stream = null;
 
                 try
                 {
