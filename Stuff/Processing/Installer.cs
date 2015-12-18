@@ -139,11 +139,6 @@ namespace Stuff.Processing
                 if (cacheLock != null)
                     cacheLock.Dispose();
             }
-
-            // Recurse: Follow *.stuff files found in the downloads top directory
-            foreach (var f in Directory.EnumerateFiles(targetDir, "*.stuff", SearchOption.TopDirectoryOnly))
-                if (!File.Exists(Path.Combine(_parentDirectory, Path.GetFileName(f))))
-                    InstallAsync(f);
         }
 
         void ExtractToDirectory(string file, string targetDir)
