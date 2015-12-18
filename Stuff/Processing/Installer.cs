@@ -16,6 +16,25 @@ namespace Stuff.Processing
             return new Installer(filename, flags, optionalVars).Install();
         }
 
+        public static bool IsUpToDate(string filename, StuffFlags flags = 0, IEnumerable<string> optionalVars = null)
+        {
+            var parentDir = Path.GetDirectoryName(filename);
+
+            foreach (var item in StuffFile.Load(filename, flags, optionalVars))
+            {
+                var itemKey = item.Key.Replace('/', Path.DirectorySeparatorChar);
+                var itemFile = Path.Combine(parentDir, ".stuff", itemKey);
+                var targetDir = Path.Combine(parentDir, itemKey);
+
+                if (!File.Exists(Path.Combine(targetDir, ".stuffignore")) ||
+                    !Directory.Exists(targetDir) || !File.Exists(itemFile) ||
+                    File.ReadAllText(itemFile) != item.Value)
+                    return false;
+            }
+
+            return true;
+        }
+
         readonly string _stuffFile;
         readonly string _parentDirectory;
         readonly StuffFlags _flags;

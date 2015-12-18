@@ -17,7 +17,7 @@ namespace Stuff.Commands
 
         public override void Help(IEnumerable<string> args)
         {
-            WriteUsage("<directory|file|glob> ...");
+            WriteUsage("[<directory|file|glob> ...]");
             
             WriteLine("\nAvailable options:");
             WriteRow("-a, --all", "Expand all if/else blocks (everything is true)");
