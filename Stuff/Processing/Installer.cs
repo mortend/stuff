@@ -118,6 +118,7 @@ namespace Stuff.Processing
                     {
                         ExtractToDirectory(file, targetDir);
                         UpdateItemState(itemFile, item.Value);
+                        return;
                     }
                     catch
                     {
