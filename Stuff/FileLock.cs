@@ -7,6 +7,7 @@ namespace Stuff
 {
     public struct FileLock : IDisposable
     {
+        static readonly Random _rand = new Random();
         readonly LockFile[] _locks;
 
         public FileLock(params string[] filenames)
@@ -19,18 +20,17 @@ namespace Stuff
                 _locks[i].Filename = filenames[i] + ".lock";
             }
 
-            var rand = new Random();
-            for (int tries = 0; !TryAquireAll(); )
+            for (int tries = 0; !TryAcquireAll(); )
             {
                 tries++;
-                if (tries == 3000)
+                if (tries == 2000)
                     throw new TimeoutException("Failed to lock " + this + ", aborting after " + tries + " tries");
                 if (tries % 50 == 0)
                     Log.Warning("Failed to lock " + this + ", retrying...");
 
-                // Spin wait while another process owns the file,
+                // Spin wait while another process owns the file(s),
                 // Some randomness helps with race conditions
-                Thread.Sleep(rand.Next(200, 500));
+                Thread.Sleep(_rand.Next(200, 500));
             }
         }
 
@@ -51,14 +51,14 @@ namespace Stuff
                     );
         }
 
-        bool TryAquireAll()
+        bool TryAcquireAll()
         {
-            int aquired = 0;
-            for (int i = 0; i < _locks.Length; i++)
-                if (_locks[i].Stream != null || _locks[i].TryAquire())
-                    aquired++;
+            int acquired = 0;
+            foreach (var e in _locks)
+                if (e.TryAcquire())
+                    acquired++;
 
-            if (aquired == _locks.Length)
+            if (acquired == _locks.Length)
                 return true;
 
             foreach (var e in _locks)
@@ -72,8 +72,11 @@ namespace Stuff
             internal string Filename;
             internal FileStream Stream;
 
-            internal bool TryAquire()
+            internal bool TryAcquire()
             {
+                if (Stream != null)
+                    return true;
+
                 try
                 {
                     Stream = File.Open(Filename, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
@@ -92,6 +95,7 @@ namespace Stuff
                     return;
 
                 Stream.Dispose();
+                Stream = null;
 
                 try
                 {
