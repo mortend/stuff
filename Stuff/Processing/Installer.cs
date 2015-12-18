@@ -96,7 +96,7 @@ namespace Stuff.Processing
             if (components.Contains(".") || components.Contains(".."))
                 throw new FormatException(item.Key + ": '.' or '..' are not valid in directory names");
 
-            using (new FileLock(targetDir, Cache.GetDownloadedName(item.Value)))
+            using (new FileLock(itemFile, Cache.GetDownloadedName(item.Value)))
             {
                 if (IsItemUpToDate(targetDir, itemFile, item.Value))
                     return;
