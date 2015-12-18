@@ -63,7 +63,7 @@ namespace Stuff.Processing
             }
         }
 
-        void InstallItem(KeyValuePair<string, string> item, bool retry = false)
+        void InstallItem(KeyValuePair<string, string> item)
         {
             var itemKey = item.Key.Replace('/', Path.DirectorySeparatorChar);
             var itemFile = Path.Combine(_parentDirectory, ".stuff", itemKey);
@@ -77,20 +77,18 @@ namespace Stuff.Processing
             if (components.Contains(".") || components.Contains(".."))
                 throw new FormatException(item.Key + ": '.' or '..' are not valid in directory names");
 
-            IDisposable cacheLock = null;
-
-            try
+            using (new FileLock(targetDir, Cache.GetDownloadedName(item.Value)))
             {
-                // Support local files too (e.g.: from *.stuff-upload files)
-                var localFile = Path.Combine(_parentDirectory, item.Value);
-                var file = File.Exists(localFile)
-                    ? localFile
-                    : Cache.GetDownloadedFile(item.Value, out cacheLock);
+                if (IsItemUpToDate(targetDir, itemFile, item.Value))
+                    return;
 
-                using (new FileLock(targetDir))
+                for (int tries = 0; ; tries++)
                 {
-                    if (IsItemUpToDate(targetDir, itemFile, item.Value))
-                        return;
+                    // Support local files too (e.g.: from *.stuff-upload files)
+                    var localFile = Path.Combine(_parentDirectory, item.Value);
+                    var file = File.Exists(localFile)
+                        ? localFile
+                        : Cache.GetDownloadedFile(item.Value);
 
                     Log.WriteLine("extract " + targetDir.Relative());
 
@@ -110,34 +108,14 @@ namespace Stuff.Processing
                         TryDeleteFile(itemFile);
                         TryDeleteDir(targetDir);
 
-                        if (!retry && file != localFile)
-                        {
-                            // Redownload, and try just one more time to be sure
-                            // This fixes the problem if the cached zip was corrupt
-                            try
-                            {
-                                if (cacheLock != null)
-                                {
-                                    cacheLock.Dispose();
-                                    cacheLock = null;
-                                }
-
-                                InstallItem(item, true);
-                                return;
-                            }
-                            catch
-                            {
-                            }
-                        }
+                        // Redownload, and try just one more time to be sure
+                        // This fixes the problem if the cached zip was corrupt
+                        if (tries == 0 && file != localFile)
+                            continue;
 
                         throw;
                     }
                 }
-            }
-            finally
-            {
-                if (cacheLock != null)
-                    cacheLock.Dispose();
             }
         }
 

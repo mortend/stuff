@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 
@@ -6,47 +7,100 @@ namespace Stuff
 {
     public struct FileLock : IDisposable
     {
-        readonly string _lockName;
-        readonly FileStream _fileStream;
+        readonly LockFile[] _locks;
 
-        public FileLock(string filename)
+        public FileLock(params string[] filenames)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(filename));
+            _locks = new LockFile[filenames.Length];
 
-            _lockName = filename + ".lock";
-            _fileStream = null;
-            int tries = 0;
-
-            while (_fileStream == null)
+            for (int i = 0; i < _locks.Length; i++)
             {
-                try
-                {
-                    _fileStream = File.Open(_lockName, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-                }
-                catch (IOException)
-                {
-                    tries++;
-                    if (tries == 3000)
-                        throw new ArgumentException("Failed to lock " + _lockName.Relative().Quote() + ", aborting after 10 min");
-                    if (tries % 50 == 0)
-                        Log.Warning("Failed to lock " + _lockName.Relative().Quote() + ", retrying...");
+                Directory.CreateDirectory(Path.GetDirectoryName(filenames[i]));
+                _locks[i].Filename = filenames[i] + ".lock";
+            }
 
-                    // Spin wait while another process owns the file
-                    Thread.Sleep(200);
-                }
+            var rand = new Random();
+            for (int tries = 0; !TryAquireAll(); )
+            {
+                tries++;
+                if (tries == 3000)
+                    throw new TimeoutException("Failed to lock " + this + ", aborting after " + tries + " tries");
+                if (tries % 50 == 0)
+                    Log.Warning("Failed to lock " + this + ", retrying...");
+
+                // Spin wait while another process owns the file,
+                // Some randomness helps with race conditions
+                Thread.Sleep(rand.Next(200, 500));
             }
         }
 
         public void Dispose()
         {
-            _fileStream.Dispose();
-            try
+            foreach (var e in _locks)
+                e.Release();
+        }
+
+        public override string ToString()
+        {
+            return _locks.Length == 0
+                ? "(empty)"
+                : _locks[0].Filename.Relative().Quote() + (
+                        _locks.Length > 1
+                            ? " (+" + (_locks.Length - 1) + ")"
+                            : null
+                    );
+        }
+
+        bool TryAquireAll()
+        {
+            int aquired = 0;
+            for (int i = 0; i < _locks.Length; i++)
+                if (_locks[i].Stream != null || _locks[i].TryAquire())
+                    aquired++;
+
+            if (aquired == _locks.Length)
+                return true;
+
+            foreach (var e in _locks)
+                e.Release();
+
+            return false;
+        }
+
+        struct LockFile
+        {
+            internal string Filename;
+            internal FileStream Stream;
+
+            internal bool TryAquire()
             {
-                File.Delete(_lockName);
+                try
+                {
+                    Stream = File.Open(Filename, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+                    return true;
+                }
+                catch (IOException)
+                {
+                    Stream = null;
+                    return false;
+                }
             }
-            catch
-            { 
-                // ignore 
+
+            internal void Release()
+            {
+                if (Stream == null)
+                    return;
+
+                Stream.Dispose();
+
+                try
+                {
+                    File.Delete(Filename);
+                }
+                catch
+                {
+                    // ignore 
+                }
             }
         }
     }
