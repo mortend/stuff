@@ -1,7 +1,7 @@
 Nazareth Stuff™ System
 ======================
 
-A universal package manager that can handle all kinds of stuff from anywhere.
+A minimal package manager that can handle all kinds of stuff from anywhere.
 
 We use it for modularizing our git repositories and build pipelines in TeamCity. When someone
 triggers an upload build in TeamCity, Stuff™ packs it down into several zip files which are
@@ -11,18 +11,18 @@ Stuff™ to process the file and restore the stuff — prebuilt and ready for ac
 
 Stuff™ works with anything that has a URL and is stored in a zip. Previously, we've used Dropbox for
 storage. Stuff™ will do some packing optimizations where it finds duplicate files and replaces them
-with symbolic links. This saves roughly 120MB on our final OS X tool install because of some
+with symbolic links. This for example, saves roughly 120MB on one of our tools because of some
 duplicate binaries, and these binaries are quite large. File attributes are also properly preserved.
 
 Later we're likely to use Stuff™ for automatic updates of the compiler and libraries.
 
-The final executable is 58,5KB. :)
+The final executable is 60KB.
 
 ### Frequently Asked Questions
 ```
 Q: What if CDN goes down? Do we support mirrors?
 A: Nope. But if hell breaks loose there are workarounds. Stuff™ uses a local cache
-   located at %LOCALAPPDATA%\StuffCache that can be populated using another cache
+   located at %TEMP%\Stuff that can be populated using another cache
    snatched from TeamCity or a colleague. We might implement a mirror feature in
    the future if that should become necessary.
 ```
@@ -30,13 +30,13 @@ A: Nope. But if hell breaks loose there are workarounds. Stuff™ uses a local c
 ### Command Line Reference
 
 ##### $ stuff --version
-```html
-Nazareth Stuff System version 1.0
+```
+Nazareth Stuff System version 1.0.4
 Copyright (C) 2015 Fusetools
 ```
 
 ##### $ stuff --help
-```html
+```
 Usage: stuff COMMAND [args]
   or   stuff --version
 
@@ -50,53 +50,53 @@ Type 'stuff COMMAND --help' to get instructions for a command
 ```
 
 ##### $ stuff parse --help
-```html
-Usage: stuff parse <directory|file|glob> ...
+```
+Usage: stuff parse [directory|file|glob ...]
 
 Available options:
-  -a, --all           Expand all if/else blocks (everything is true)
+  -a, --all            Expand all if/else blocks (everything is true)
 ```
 
 ##### $ stuff install --help
-```html
-Usage: stuff install <directory|file|glob> ...
+```
+Usage: stuff install [directory|file|glob ...]
 
 Downloads and installs stuff defined by *.stuff files
 
 Available options:
-  -a, --all           Expand all if/else blocks (everything is true)
-  -f, --force         Replace target directories, instead of early out
+  -a, --all            Expand all if/else blocks (everything is true)
+  -f, --force          Replace target directories, instead of early out
 ```
 
 ##### $ stuff pack --help
-```html
-Usage: stuff pack [options] <input-directory>
+```
+Usage: stuff pack [options] [input-directory]
 
 Packs stuff in zip file(s) and creates *.stuff-upload file
 
 Available options:
-  --name=VALUE        Specify *.stuff-upload name
-  --suffix=VALUE      Append suffix to zip filename(s) [optional]
-  --output-dir=PATH   Specify output directory [optional]
-  --install-dir=PATH  Specify installation directory [optional]
-  --modular           Enable modular mode (creates multiple zips based on *.stuff-pack files)
+  --name=VALUE         Specify *.stuff-upload name
+  --suffix=VALUE       Append suffix to zip filename(s) [optional]
+  --output-dir=PATH    Specify output directory [optional]
+  --install-dir=PATH   Specify installation directory [optional]
+  --modular            Enable modular mode (creates multiple zips based on *.stuff-pack files)
 ```
 
 ##### $ stuff upload --help
-```html
-Usage: stuff upload [options] <directory|file|glob> ...
+```
+Usage: stuff upload [options] [directory|file|glob ...]
 
 Uploads stuff to remote server based on *.stuff-upload files
 
 Available options:
-  --url=URL           Remote server for *.zip files
-  --api-token=KEY     Sets X-API-Token header [optional]
-  --output-dir=PATH   Output directory for *.stuff file [optional]
+  --url=URL            Remote server for *.zip files
+  --api-token=KEY      Sets X-API-Token header [optional]
+  --output-dir=PATH    Output directory for *.stuff file [optional]
 ```
 
 ##### $ stuff gc --help
-```html
-Usage: stuff gc <number-of-days>
+```
+Usage: stuff gc [number-of-days]
 
 Deletes files older than specified number of days from download cache
 ```
@@ -104,6 +104,7 @@ Deletes files older than specified number of days from download cache
 ### Stuff™ File Format
 
 **Syntax**
+*(Serving suggestion)*
 ```javascript
 /* Booleans */
 True: true
