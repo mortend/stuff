@@ -4,11 +4,11 @@ using System.IO;
 using System.IO.Compression;
 using Stuff.Format;
 
-namespace Stuff.Processing
+namespace Stuff.Core
 {
     public class Packer
     {
-        Dictionary<string, string> _result = new Dictionary<string, string>();
+        readonly Dictionary<string, string> _result = new Dictionary<string, string>();
 
         public string Name;
         public string OptionalSuffix;
@@ -19,7 +19,7 @@ namespace Stuff.Processing
         public void Pack(string inputDirectory)
         {
             if (string.IsNullOrEmpty(inputDirectory) || !Directory.Exists(inputDirectory))
-                throw new Exception("Invalid input directory: " + inputDirectory);
+                throw new ArgumentException("Invalid directory: " + inputDirectory);
 
             inputDirectory = Path.GetFullPath(inputDirectory);
             OutputDirectory = !string.IsNullOrEmpty(OutputDirectory)
@@ -29,9 +29,7 @@ namespace Stuff.Processing
             Directory.CreateDirectory(OutputDirectory);
 
             if (!Modular)
-            {
                 Pack(Name, Name, inputDirectory);
-            }
             else
             {
                 foreach (var f in Directory.EnumerateFiles(inputDirectory, "*.stuff-pack", SearchOption.AllDirectories))
@@ -40,18 +38,18 @@ namespace Stuff.Processing
                     var dir = Path.GetDirectoryName(f);
 
                     if (dir == inputDirectory)
-                        throw new Exception("Invalid *.stuff-pack found in root directory");
+                        throw new ArgumentException("Invalid *.stuff-pack found in root directory");
 
                     File.Delete(f);
                     Pack(dir.Substring(inputDirectory.Length + 1), package, dir);
                 }
 
                 if (_result.Count == 0)
-                    throw new Exception("No *.stuff-pack files found in " + inputDirectory.Relative().Quote());
+                    throw new ArgumentException("No *.stuff-pack files found in " + inputDirectory.Relative().Quote());
             }
 
             var uploadFile = Path.Combine(OutputDirectory, Name + ".stuff-upload");
-            Log.WriteLine("write " + uploadFile.Relative());
+            Log.WriteLine("out " + uploadFile.Relative());
             _result.SaveStuff(uploadFile);
         }
 
@@ -68,16 +66,14 @@ namespace Stuff.Processing
             if (File.Exists(zipFile))
                 File.Delete(zipFile);
 
-            Log.WriteLine("pack " + zipFile.Relative());
+            Log.WriteLine("out " + zipFile.Relative());
             CreateFromDirectory(directory, zipFile);
         }
 
         void CreateFromDirectory(string directory, string zipFile)
         {
             if (PlatformDetection.IsWindows)
-            {
                 ZipFile.CreateFromDirectory(directory, zipFile);
-            }
             else
             {
                 // Find duplicate files and replace with symlinks to save space
@@ -109,10 +105,8 @@ namespace Stuff.Processing
                 {
                     var f = Path.GetFileName(e);
 
-                    if (Directory.Exists (f))
-                    {
+                    if (Directory.Exists(f))
                         ReplaceDuplicateFilesWithSymlinks(f, depth + 1);
-                    }
                     else if (depth > 0)
                     {
                         var p = f;

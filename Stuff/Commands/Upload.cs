@@ -12,19 +12,24 @@ namespace Stuff.Commands
 {
     class Upload : Command
     {
-        public Upload()
-            : base("upload", "Uploads stuff to remote server based on *.stuff-upload files")
+        public override string Name
         {
+            get { return "upload"; }
+        }
+
+        public override string Description
+        {
+            get { return "Uploads stuff to remote server based on *.stuff-upload files"; }
         }
 
         public override void Help(IEnumerable<string> args)
         {
-            WriteUsage("[options] <directory|file|glob> ...");
+            WriteUsage("[options] [directory|file|glob ...]");
 
             WriteLine("\nAvailable options:");
-            WriteRow("--url=URL", "Remote server for *.zip files");
-            WriteRow("--api-token=KEY", "Sets X-API-Token header [optional]");
-            WriteRow("--output-dir=PATH", "Output directory for *.stuff file [optional]");
+            WriteRow("--url=URL",          "Remote server for *.zip files");
+            WriteRow("--api-token=KEY",    "Sets X-API-Token header [optional]");
+            WriteRow("--output-dir=PATH",  "Output directory for *.stuff file [optional]");
         }
 
         public override void Execute(IEnumerable<string> args)
@@ -43,19 +48,18 @@ namespace Stuff.Commands
             var extra = p.Parse(args);
 
             if (string.IsNullOrEmpty(url))
-                throw new Exception("--url= not specified");
+                throw new Exception("--url was not specified");
 
             if (outputDir != null)
                 Directory.CreateDirectory(outputDir);
 
-            foreach (var f in extra.ResolveFilenames("*.stuff-upload"))
+            foreach (var f in extra.GetFiles("*.stuff-upload"))
             {
-                var stuff = StuffFile.Load(f);
                 var result = new Dictionary<string, string>();
                 var sizes = new Dictionary<string, long>();
-                var dir = outputDir ?? Path.GetDirectoryName(f);
+                var stuffDir = outputDir ?? Path.GetDirectoryName(f);
 
-                foreach (var item in stuff)
+                foreach (var item in StuffFile.Load(f))
                 {
                     using (var web = new WebClient())
                     {
@@ -68,9 +72,9 @@ namespace Stuff.Commands
                                 web.Headers.Add("X-API-Token: " + apiToken);
 
                             var bytes = web.UploadFile(url, uploadFile);
-                            var logFile = Path.Combine(dir, item.Value + ".log");
+                            var logFile = Path.Combine(stuffDir, item.Value + ".log");
                             File.WriteAllBytes(logFile, bytes);
-                            result.Add(item.Key, ResolveUrl(logFile, bytes));
+                            result.Add(item.Key, GetUrl(logFile, bytes));
                             sizes.Add(item.Key, new FileInfo(uploadFile).Length);
                         }
                         catch (Exception e)
@@ -80,8 +84,8 @@ namespace Stuff.Commands
                     }
                 }
 
-                var stuffFile = Path.Combine(dir, Path.GetFileNameWithoutExtension(f) + ".stuff");
-                Log.WriteLine("write " + stuffFile.Relative());
+                var stuffFile = Path.Combine(stuffDir, Path.GetFileNameWithoutExtension(f) + ".stuff");
+                Log.WriteLine("out " + stuffFile.Relative());
 
                 using (var w = new StreamWriter(stuffFile) { NewLine = "\n" })
                 {
@@ -97,7 +101,7 @@ namespace Stuff.Commands
             }
         }
 
-        string ResolveUrl(string logFile, byte[] bytes)
+        string GetUrl(string logFile, byte[] bytes)
         {
             var links = GetLinks(Encoding.UTF8.GetString(bytes));
 

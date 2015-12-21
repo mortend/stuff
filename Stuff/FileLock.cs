@@ -17,7 +17,7 @@ namespace Stuff
             for (int i = 0; i < _locks.Length; i++)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(filenames[i]));
-                _locks[i] = new LockFile {Filename = filenames[i] + ".lock"};
+                _locks[i] = new LockFile(filenames[i] + ".lock");
             }
 
             for (int tries = 0; !TryAcquireAll(); )
@@ -46,7 +46,7 @@ namespace Stuff
                 ? "(empty)"
                 : _locks[0].Filename.Relative().Quote() + (
                         _locks.Length > 1
-                            ? " (+" + (_locks.Length - 1) + ")"
+                            ? " (+ " + (_locks.Length - 1) + ")"
                             : null
                     );
         }
@@ -69,8 +69,13 @@ namespace Stuff
 
         class LockFile
         {
-            internal string Filename;
+            internal readonly string Filename;
             FileStream _stream;
+
+            internal LockFile(string filename)
+            {
+                Filename = filename;
+            }
 
             internal bool TryAcquire()
             {

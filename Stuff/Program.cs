@@ -25,7 +25,7 @@ namespace Stuff
 
             WriteLine("\nAvailable commands:");
 
-            ColumnWidth = 10;
+            ColumnWidth = 11;
             foreach (var cmd in _commands.Where(x => x.Description != null))
                 WriteRow(cmd.Name, cmd.Description);
 
@@ -89,7 +89,7 @@ namespace Stuff
         void WriteReference(params string[] args)
         {
             WriteLine("##### $ " + Root + " " + string.Join(" ", args));
-            WriteLine("```html");
+            WriteLine("```");
             Main(args);
             WriteLine("```");
             WriteLine("");

@@ -7,22 +7,14 @@ namespace Stuff
 {
     public abstract class Command
     {
-        public string Name
+        public virtual string Name
         {
-            get;
-            private set;
+            get { return null; }
         }
 
-        public string Description
+        public virtual string Description
         {
-            get;
-            private set;
-        }
-
-        protected Command(string name = null, string desc = null)
-        {
-            Name = name;
-            Description = desc;
+            get { return null; }
         }
 
         public abstract void Help(IEnumerable<string> args);
@@ -35,7 +27,7 @@ namespace Stuff
 
         protected void WriteRow(string option, string description = null)
         {
-            var width = ColumnWidth > 0 ? ColumnWidth + 1 : 19;
+            var width = ColumnWidth > 0 ? ColumnWidth : 20;
             WriteLine(string.IsNullOrEmpty(description)
                 ? "  " + option
                 : "  " + option.PadRight(width) + " " + description.Replace("\n", "\n   " + new string(' ', width)));

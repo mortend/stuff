@@ -6,32 +6,30 @@ namespace Stuff.Commands
 {
     class Parse : Command
     {
-        public Parse()
-            : base("parse", null)
+        public override string Name
         {
+            get { return "parse"; }
         }
 
         public override void Help(IEnumerable<string> args)
         {
-            WriteUsage("<directory|file|glob> ...");
+            WriteUsage("[directory|file|glob ...]");
 
             WriteLine("\nAvailable options:");
-            WriteRow("-a, --all", "Expand all if/else blocks (everything is true)");
+            WriteRow("-a, --all",  "Expand all if/else blocks (everything is true)");
         }
 
         public override void Execute(IEnumerable<string> args)
         {
-            var all = false;
-
+            var flags = StuffFlags.Print;
             var p = new OptionSet
             {
-                { "a|all", x => all = x != null },
+                { "a|all", x => flags |= StuffFlags.AcceptAll },
             };
 
             var extra = p.Parse(args);
-            var flags = StuffFlags.Print | (all ? StuffFlags.AcceptAll : 0);
 
-            foreach (var file in extra.ResolveFilenames())
+            foreach (var file in extra.GetFiles())
                 StuffFile.Load(file, flags);
         }
     }
