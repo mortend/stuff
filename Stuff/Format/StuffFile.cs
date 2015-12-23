@@ -133,6 +133,9 @@ namespace Stuff.Format
 
             if (TryParse(TokenType.Else, out token))
             {
+                if (TryParseIfElse(parentCond && !cond))
+                    return true;
+
                 Parse('{', "Expected '{' after else");
                 ParseRoot(parentCond && !cond || _vars == null);
                 Parse('}', "Expected '}' to end else block");
@@ -152,7 +155,7 @@ namespace Stuff.Format
         {
             var result = ParsePrimary();
 
-            for (; ;)
+            for (; ; )
             {
                 switch (Peek().Type)
                 {
@@ -183,7 +186,7 @@ namespace Stuff.Format
                 case TokenType.String:
                 {
                     if (!IsIdentifier(token.String))
-                        throw SyntaxError(token, token.String.Quote() + " is not a valid identifier");
+                        throw SyntaxError(token, "Expected identifier");
 
                     return _vars == null || _vars.Contains(token.String.ToUpper());
                 }
