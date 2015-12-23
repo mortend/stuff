@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using System.Threading;
 
@@ -44,11 +45,7 @@ namespace Stuff
         {
             return _locks.Length == 0
                 ? "(empty)"
-                : _locks[0].Filename.Relative().Quote() + (
-                        _locks.Length > 1
-                            ? " (+ " + (_locks.Length - 1) + ")"
-                            : null
-                    );
+                : _locks.Select(x => x.Filename.Relative()).FlattenArgs();
         }
 
         bool TryAcquireAll()
@@ -108,7 +105,7 @@ namespace Stuff
                 }
                 catch
                 {
-                    // ignore 
+                    // ignore
                 }
             }
         }
