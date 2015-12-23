@@ -76,6 +76,7 @@ namespace Stuff.Format
                 case '-':
                 case '.':
                 case '/':
+                case '@':
                 case '$':
                 case '%':
                 case '(':
