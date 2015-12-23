@@ -57,11 +57,13 @@ namespace Stuff.Core
                 var itemFile = Path.Combine(parentDir, ".stuff", itemKey);
                 var targetDir = Path.Combine(parentDir, itemKey);
 
-                if (!File.Exists(Path.Combine(targetDir, ".stuffignore")) ||
-                    !Directory.Exists(targetDir) || !File.Exists(itemFile) ||
-                    File.ReadAllText(itemFile) != item.Value)
+                if (File.Exists(Path.Combine(targetDir, ".stuffignore")))
+                    continue;
+
+                if (flags.HasFlag(StuffFlags.Force) || !Directory.Exists(targetDir) ||
+                    !File.Exists(itemFile) || File.ReadAllText(itemFile) != item.Value)
                     return false;
-                
+
                 Cache.UpdateTimestamp(item.Value);
             }
 
@@ -182,9 +184,9 @@ namespace Stuff.Core
                 Log.Verbose("skip " + targetDir.Relative() + " (.stuffignore found)");
                 return true;
             }
-            
+
             if (!_flags.HasFlag(StuffFlags.Force) &&
-                Directory.Exists(targetDir) && File.Exists(itemFile) && 
+                Directory.Exists(targetDir) && File.Exists(itemFile) &&
                 File.ReadAllText(itemFile) == itemValue)
             {
                 Log.Verbose("skip " + targetDir.Relative() + " (up-to-date)");
