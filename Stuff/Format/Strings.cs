@@ -9,7 +9,7 @@ namespace Stuff.Format
             if (s == null)
                 return "null";
 
-            if (s != "if" && 
+            if (s != "if" &&
                 s != "else" &&
                 s != "null" &&
                 IsKey(s))
@@ -66,20 +66,21 @@ namespace Stuff.Format
             return s.Length > 0;
         }
 
-        public static bool IsKey(this char c)
+        public static bool IsKey(this char c, bool isConditional = false)
         {
             switch (c)
             {
+                case '_':
+                    return true;
                 case '+':
                 case '-':
-                case '_':
                 case '.':
                 case '/':
                 case '$':
                 case '%':
                 case '(':
                 case ')':
-                    return true;
+                    return !isConditional;
                 default:
                     return char.IsLetterOrDigit(c);
             }

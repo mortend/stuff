@@ -28,7 +28,7 @@ namespace Stuff.Format
 
         public static Dictionary<string, string> Parse(string filename, string stuff, StuffFlags flags = 0, IEnumerable<string> optionalVars = null)
         {
-            var result = new StuffFile(filename, stuff, 
+            var result = new StuffFile(filename, stuff,
                 flags.HasFlag(StuffFlags.AcceptAll)
                     ? null
                     : optionalVars ?? Vars.Where(x => x.Value).Select(x => x.Key));
@@ -130,7 +130,7 @@ namespace Stuff.Format
                 throw SyntaxError(token, "Expected identifier after 'if'");
 
             var cond = Eval(token);
-            while (TryParse(TokenType.BinaryOperator, out token))
+            while (TryParse(TokenType.Operator, out token))
             {
                 if (!TryParse(TokenType.String, out token))
                     throw SyntaxError(token, "Expected identifier after '&&'");

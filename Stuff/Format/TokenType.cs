@@ -8,6 +8,6 @@
         Null,
         String,
         Punctuation,
-        BinaryOperator,
+        Operator,
     }
 }

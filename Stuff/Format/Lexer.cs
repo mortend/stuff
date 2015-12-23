@@ -20,6 +20,7 @@ namespace Stuff.Format
 
         const char EOF = (char)0xffff;
         readonly string _source;
+        bool _isConditional;
         bool _unexpectedEOF;
         int _lineNumber = 1;
         int _linePosition;
@@ -57,7 +58,6 @@ namespace Stuff.Format
                             result.Type = TokenType.String;
                             result.String = sb.ToString();
                             return true;
-
                         case '\\':
                             sb.Append(Read().Unescape());
                             break;
@@ -67,20 +67,22 @@ namespace Stuff.Format
                     }
                 }
             }
-            else if (c.IsKey())
+
+            if (c.IsKey(_isConditional))
             {
                 var start = _index - 1;
 
                 // Key string: + - _ . / $ % ( ) LETTER DIGIT
-                while (Peek().IsKey())
+                while (Peek().IsKey(_isConditional))
                     Read();
 
-                 result.String = _source.Substring(start, _index - start);
+                result.String = _source.Substring(start, _index - start);
 
                 // Keyword
                 switch (result.String)
                 {
                     case "if":
+                        _isConditional = true;
                         result.Type = TokenType.If;
                         return true;
                     case "else":
@@ -94,19 +96,31 @@ namespace Stuff.Format
                         return true;
                 }
             }
-            else if (c == '&' && Peek() == '&')
+
+            switch (c)
             {
-                Read();
-                result.Type = TokenType.BinaryOperator;
-                result.String = "&&";
-                return true;
+                case '&':
+                case '|':
+                    if (Peek() == c)
+                    {
+                        Read();
+                        result.Type = TokenType.Operator;
+                        result.String = new string(c, 2);
+                    }
+                    else
+                    {
+                        result.Type = TokenType.Punctuation;
+                        result.Punctuation = c;
+                    }
+                    return true;
             }
-            else
-            {
-                result.Type = TokenType.Punctuation;
-                result.Punctuation = c;
-                return true;
-            }
+
+            if (_isConditional)
+                _isConditional = c != '{';
+
+            result.Type = TokenType.Punctuation;
+            result.Punctuation = c;
+            return true;
         }
 
         void FindToken(ref char c)
@@ -171,8 +185,8 @@ namespace Stuff.Format
 
         char Peek()
         {
-            return _index < _source.Length 
-                ? _source[_index] 
+            return _index < _source.Length
+                ? _source[_index]
                 : EOF;
         }
 
