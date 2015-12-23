@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Runtime.InteropServices;
 
 namespace Stuff
 {
@@ -7,40 +8,52 @@ namespace Stuff
     {
         public readonly static bool IsWindows;
         public readonly static bool IsMac;
+        public readonly static bool IsArm;
 
         static PlatformDetection()
         {
             IsWindows = Path.DirectorySeparatorChar == '\\';
-            IsMac = !IsWindows && IsRunningOnMac();
-        }
 
-        static bool IsRunningOnMac()
-        {
-            IntPtr buf = IntPtr.Zero;
-            try
+            if (!IsWindows)
             {
-                buf = System.Runtime.InteropServices.Marshal.AllocHGlobal(8192);
-                // This is a hacktastic way of getting sysname from uname ()
-                if (uname(buf) == 0)
+                try
                 {
-                    string os = System.Runtime.InteropServices.Marshal.PtrToStringAnsi(buf);
-                    if (os == "Darwin")
-                        return true;
+                    var utsname = new _Utsname();
+                    if (Mono_Posix_Syscall_uname(out utsname) == 0)
+                    {
+                        try
+                        {
+                            IsMac = Marshal.PtrToStringAnsi(utsname.sysname) == "Darwin";
+                            IsArm = Marshal.PtrToStringAnsi(utsname.machine).StartsWith("arm");
+                        }
+                        finally
+                        {
+                            free(utsname._buf_);
+                        }
+                    }
+                }
+                catch
+                {
                 }
             }
-            catch
-            {
-            }
-            finally
-            {
-                if (buf != IntPtr.Zero)
-                    System.Runtime.InteropServices.Marshal.FreeHGlobal(buf);
-            }
-            return false;
         }
+            
+        struct _Utsname
+        {
+            public IntPtr sysname;
+            public IntPtr nodename;
+            public IntPtr release;
+            public IntPtr version;
+            public IntPtr machine;
+            public IntPtr domainname;
+            public IntPtr _buf_;
+        }
+            
+        [DllImport ("MonoPosixHelper", SetLastError=true)]
+        static extern int Mono_Posix_Syscall_uname(out _Utsname buf);
 
-        [System.Runtime.InteropServices.DllImport("libc")]
-        static extern int uname(IntPtr buf);
+        [DllImport ("msvcrt", CallingConvention=CallingConvention.Cdecl)]
+        public static extern void free(IntPtr ptr);
     }
 }
 

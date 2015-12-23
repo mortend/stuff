@@ -17,8 +17,9 @@ namespace Stuff.Format
             { "MAC", PlatformDetection.IsMac },
             { "LINUX", !PlatformDetection.IsWindows && !PlatformDetection.IsMac },
             { "UNIX", !PlatformDetection.IsWindows },
-            { "X86", IntPtr.Size == 4 },
-            { "X64", IntPtr.Size == 8 },
+            { "ARM", PlatformDetection.IsArm },
+            { "X86", !PlatformDetection.IsArm && IntPtr.Size == 4 },
+            { "X64", !PlatformDetection.IsArm && IntPtr.Size == 8 },
         };
 
         public static Dictionary<string, string> Load(string filename, StuffFlags flags = 0, IEnumerable<string> optionalVars = null)
