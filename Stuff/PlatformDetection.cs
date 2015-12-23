@@ -32,8 +32,9 @@ namespace Stuff
                         }
                     }
                 }
-                catch
+                catch (Exception e)
                 {
+                    Log.Warning("uname() failed: " + e.Message);
                 }
             }
         }
