@@ -10,7 +10,11 @@ namespace Stuff
 
         public static void Fatal(string format, params object[] args)
         {
-            Console.Error.WriteLine("FATAL ERROR: " + format, args);
+            lock (_mutex)
+                if (args == null || args.Length == 0)
+                    Console.Error.WriteLine("FATAL ERROR: " + format);
+                else
+                    Console.Error.WriteLine("FATAL ERROR: " + format, args);
         }
 
         public static void Error(string format, params object[] args)

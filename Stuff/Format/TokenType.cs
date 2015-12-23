@@ -8,6 +8,7 @@
         Null,
         String,
         Punctuation,
-        Operator,
+        And,
+        Or
     }
 }

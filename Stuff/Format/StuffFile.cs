@@ -126,19 +126,8 @@ namespace Stuff.Format
             if (!TryParse(TokenType.If, out token))
                 return false;
 
-            if (!TryParse(TokenType.String, out token))
-                throw SyntaxError(token, "Expected identifier after 'if'");
-
-            var cond = Eval(token);
-            while (TryParse(TokenType.Operator, out token))
-            {
-                if (!TryParse(TokenType.String, out token))
-                    throw SyntaxError(token, "Expected identifier after '&&'");
-
-                cond = Eval(token) && cond;
-            }
-
-            Parse('{', "Expected '{' after if expression");
+            var cond = ParseExpression();
+            Parse('{', "Expected '{' after if EXPRESSION");
             ParseRoot(parentCond && cond || _vars == null);
             Parse('}', "Expected '}' to end if block");
 
@@ -150,6 +139,72 @@ namespace Stuff.Format
             }
 
             return true;
+        }
+
+        enum Precedence
+        {
+            Or = 1,
+            And,
+            Not
+        }
+
+        bool ParseExpression(Precedence prec = 0)
+        {
+            var result = ParsePrimary();
+
+            for (; ;)
+            {
+                switch (Peek().Type)
+                {
+                    case TokenType.And:
+                        if (prec > Precedence.And)
+                            return result;
+                        Read();
+                        result = ParseExpression(Precedence.And) && result;
+                        continue;
+                    case TokenType.Or:
+                        if (prec > Precedence.Or)
+                            return result;
+                        Read();
+                        result = ParseExpression(Precedence.Or) || result;
+                        continue;
+                }
+
+                return result;
+            }
+        }
+
+        bool ParsePrimary()
+        {
+            var token = Read();
+
+            switch (token.Type)
+            {
+                case TokenType.String:
+                {
+                    if (!IsIdentifier(token.String))
+                        throw SyntaxError(token, token.String.Quote() + " is not a valid identifier");
+
+                    return _vars == null || _vars.Contains(token.String.ToUpper());
+                }
+                case TokenType.Punctuation:
+                {
+                    switch (token.Punctuation)
+                    {
+                        case '!':
+                            return !ParseExpression(Precedence.Not);
+                        case '(':
+                        {
+                            var result = ParseExpression();
+                            Parse(')', "Expected ')' to end sub expression");
+                            return result;
+                        }
+                    }
+                    break;
+                }
+            }
+
+            throw SyntaxError(token, "Expected conditional expression");
         }
 
         string ParseValue()
@@ -217,14 +272,6 @@ namespace Stuff.Format
 
             _index++;
             return true;
-        }
-
-        bool Eval(Token token)
-        {
-            if (!IsIdentifier(token.String))
-                throw SyntaxError(token, token.String.Quote() + " is not a valid identifier");
-
-            return _vars == null || _vars.Contains(token.String.ToUpper());
         }
 
         public static bool IsIdentifier(string s)

@@ -81,9 +81,9 @@ namespace Stuff.Format
                         sb.Append(Read());
                     else if (!_isConditional && d == '\\' && Peek(1) == ' ')
                     {
-                        // Escape space
-                        Read();
-                        sb.Append(Read());
+                        // Escaped space
+                        sb.Append(' ');
+                        _index += 2;
                     }
                     else
                         break;
@@ -113,19 +113,9 @@ namespace Stuff.Format
             switch (c)
             {
                 case '&':
+                    return ReadOperator(TokenType.And, c, ref result);
                 case '|':
-                    if (Peek() == c)
-                    {
-                        Read();
-                        result.Type = TokenType.Operator;
-                        result.String = new string(c, 2);
-                    }
-                    else
-                    {
-                        result.Type = TokenType.Punctuation;
-                        result.Punctuation = c;
-                    }
-                    return true;
+                    return ReadOperator(TokenType.Or, c, ref result);
             }
 
             if (_isConditional)
@@ -133,6 +123,23 @@ namespace Stuff.Format
 
             result.Type = TokenType.Punctuation;
             result.Punctuation = c;
+            return true;
+        }
+
+        bool ReadOperator(TokenType op, char c, ref Token result)
+        {
+            if (Peek() == c)
+            {
+                Read();
+                result.Type = op;
+                result.String = new string(c, 2);
+            }
+            else
+            {
+                result.Type = TokenType.Punctuation;
+                result.Punctuation = c;
+            }
+
             return true;
         }
 
