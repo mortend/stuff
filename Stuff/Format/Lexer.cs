@@ -70,13 +70,26 @@ namespace Stuff.Format
 
             if (c.IsKey(_isConditional))
             {
-                var start = _index - 1;
+                var sb = new StringBuilder();
+                sb.Append(c);
 
                 // Key string: + - _ . / $ % ( ) LETTER DIGIT
-                while (Peek().IsKey(_isConditional))
-                    Read();
+                for (; ;)
+                {
+                    var d = Peek();
+                    if (d.IsKey(_isConditional))
+                        sb.Append(Read());
+                    else if (!_isConditional && d == '\\' && Peek(1) == ' ')
+                    {
+                        // Escape space
+                        Read();
+                        sb.Append(Read());
+                    }
+                    else
+                        break;
+                }
 
-                result.String = _source.Substring(start, _index - start);
+                result.String = sb.ToString();
 
                 // Keyword
                 switch (result.String)
@@ -183,10 +196,11 @@ namespace Stuff.Format
             }
         }
 
-        char Peek()
+        char Peek(int offset = 0)
         {
-            return _index < _source.Length
-                ? _source[_index]
+            var index = _index + offset;
+            return index < _source.Length
+                ? _source[index]
                 : EOF;
         }
 
@@ -203,9 +217,7 @@ namespace Stuff.Format
                 _linePosition = 1;
             }
             else
-            {
                 _linePosition++;
-            }
 
             return retval;
         }
