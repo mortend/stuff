@@ -15,7 +15,7 @@ namespace Stuff.Format
             { "OSX", PlatformDetection.IsMac },
             { "DARWIN", PlatformDetection.IsMac },
             { "MAC", PlatformDetection.IsMac },
-            { "LINUX", !PlatformDetection.IsWindows && !PlatformDetection.IsMac },
+            { "LINUX", PlatformDetection.IsLinux },
             { "UNIX", !PlatformDetection.IsWindows },
             { "ARM", PlatformDetection.IsArm },
             { "X86", !PlatformDetection.IsArm && IntPtr.Size == 4 },

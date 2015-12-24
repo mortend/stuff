@@ -7,6 +7,7 @@ namespace Stuff
     public static class PlatformDetection
     {
         public readonly static bool IsWindows;
+        public readonly static bool IsLinux;
         public readonly static bool IsMac;
         public readonly static bool IsArm;
 
@@ -23,8 +24,11 @@ namespace Stuff
                     {
                         try
                         {
-                            IsMac = Marshal.PtrToStringAnsi(utsname.sysname) == "Darwin";
-                            IsArm = Marshal.PtrToStringAnsi(utsname.machine).StartsWith("arm");
+                            var sysname = Marshal.PtrToStringAnsi(utsname.sysname);
+                            var machine = Marshal.PtrToStringAnsi(utsname.machine);
+                            IsLinux = sysname == "Linux";
+                            IsMac = sysname == "Darwin";
+                            IsArm = machine.StartsWith("arm");
                         }
                         finally
                         {
@@ -38,7 +42,7 @@ namespace Stuff
                 }
             }
         }
-            
+
         struct _Utsname
         {
             public IntPtr sysname;
@@ -49,7 +53,7 @@ namespace Stuff
             public IntPtr domainname;
             public IntPtr _buf_;
         }
-            
+
         [DllImport ("MonoPosixHelper", SetLastError=true)]
         static extern int Mono_Posix_Syscall_uname(out _Utsname buf);
 
@@ -57,4 +61,3 @@ namespace Stuff
         public static extern void free(IntPtr ptr);
     }
 }
-
