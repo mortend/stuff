@@ -67,6 +67,8 @@ namespace Stuff.Format
 
         void PrintTokens()
         {
+            Console.WriteLine(string.Join(" ", _vars));
+
             foreach (var token in _tokens)
                 Console.WriteLine(_filename + "(" + token.LineNumber + "." + token.LinePosition + ") <" + token.Type + "> " + token);
         }
