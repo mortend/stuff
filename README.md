@@ -1,37 +1,40 @@
 Nazareth Stuff™ System
 ======================
 
-A minimal package manager that can handle all kinds of stuff from anywhere.
+The minimal package manager that can handle all kinds of stuff from anywhere.
 
-We use it for modularizing our git repositories and build pipelines in TeamCity. When someone
-triggers an upload build in TeamCity, Stuff™ packs it down into several zip files which are
-transmitted to Cortex. Cortex sends zip URLs back to Stuff™ who stores them in a file called
-`RepoName.stuff`. This file can then be put on other repositories where a build script can use
-Stuff™ to process the file and restore the stuff — prebuilt and ready for action.
+* Designed for cross-platform: Platform specific stuff is supported off the shelf.
+* Very small footprint: 60KB single-file .NET executable.
 
-Stuff™ works with anything that has a URL and is stored in a zip. Previously, we've used Dropbox for
-storage. Stuff™ will do some packing optimizations where it finds duplicate files and replaces them
-with symbolic links. This for example, saves roughly 120MB on one of our tools because of some
-duplicate binaries, and these binaries are quite large. File attributes are also properly preserved.
+At Fuse, we use Stuff™ for modularizing code repositories and CI build pipelines. When a "Upload"
+build is triggered, Stuff™ packs build artifacts in zip files and uploads to our CDN. The CDN
+returns URLs back to Stuff™ who stores them in a *.stuff* file, along with some meta data that makes
+it possible to download different stuff on different platforms if desirable. This simple text file
+is added to repositories where the artifacts are needed, and a build script invokes Stuff™ to process
+the file and restore the stuff — prebuilt and ready for action. This is both faster and simpler than
+using submodules in git and building the same code over and over again, and much better than adding
+huge binaries to your source code repositories (yuck). In addition, Stuff™ is designed for
+cross-platform which was the main motivation behind the project, as we couldn't find any existing
+tools able to handle our platform specific stuff in a satisfying way.
 
-Later we're likely to use Stuff™ for automatic updates of the compiler and libraries.
-
-The final executable is 60KB.
+Stuff™ works with anything that's stored in a zip on a web server. We've used Dropbox for storage
+in the past. Stuff™ will do some packing optimizations where it replaces duplicate files with
+symbolic links. This saves roughly 120MB on one of our tool builds because of duplicated binaries,
+and these binaries are quite large. File attributes are also properly preserved.
 
 ### Frequently Asked Questions
 ```
 Q: What if CDN goes down? Do we support mirrors?
 A: Nope. But if hell breaks loose there are workarounds. Stuff™ uses a local cache
-   located at %TEMP%\Stuff that can be populated using another cache
-   snatched from TeamCity or a colleague. We might implement a mirror feature in
-   the future if that should become necessary.
+   located at %TEMP%\Stuff that can be populated using another cache snatched from
+   the build server or a colleague.
 ```
 
 ### Command Line Reference
 
 ##### $ stuff --version
 ```
-Nazareth Stuff System version 1.0.4
+Nazareth Stuff System version 1.0.5
 Copyright (C) 2015 Fusetools
 ```
 
@@ -168,7 +171,7 @@ if LINUX && X64 {
 
 **Constants**
 ```
-DARWIN LINUX MAC OSX UNIX WIN32 WINDOWS X64 X86
+ARM DARWIN LINUX MAC OSX UNIX WIN32 WINDOWS X64 X86
 ```
 
 **Specification**
