@@ -4,7 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Threading.Tasks;
-using Stuff.Caching;
+using Stuff.Http;
 using Stuff.Format;
 
 namespace Stuff.Core

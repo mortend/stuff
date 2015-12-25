@@ -12,11 +12,11 @@ namespace Stuff
     {
         readonly Command[] _commands =
         {
-            new Parse(),
             new Install(),
             new Pack(),
             new Upload(),
-            new Collect()
+            new Collect(),
+            new Parse(),
         };
 
         public override void Help(IEnumerable<string> args)

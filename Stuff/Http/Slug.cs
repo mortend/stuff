@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Text.RegularExpressions;
 
-namespace Stuff.Caching
+namespace Stuff.Http
 {
     public static class Slug
     {

@@ -4,7 +4,7 @@ using System.IO;
 using System.Net;
 using System.Linq;
 
-namespace Stuff.Caching
+namespace Stuff.Http
 {
     public static class Cache
     {
@@ -98,7 +98,7 @@ namespace Stuff.Caching
                     if (Directory.EnumerateFileSystemEntries(timestampDir).Count() == 0)
                         DeleteDirectory(timestampDir);
                 }
-                
+
                 if (Directory.EnumerateDirectories(dir).Count() == 0)
                     DeleteDirectory(dir);
             }

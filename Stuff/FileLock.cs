@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.IO;
 using System.Threading;
@@ -21,9 +20,8 @@ namespace Stuff
                 _locks[i] = new LockFile(filenames[i] + ".lock");
             }
 
-            for (int tries = 0; !TryAcquireAll(); )
+            for (int tries = 1; !TryAcquireAll(); tries++)
             {
-                tries++;
                 if (tries == 2000)
                     throw new TimeoutException("Failed to lock " + this + ", aborting after " + tries + " tries");
                 if (tries % 50 == 0)

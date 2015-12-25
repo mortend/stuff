@@ -52,14 +52,6 @@ Available commands:
 Type 'stuff COMMAND --help' to get instructions for a command
 ```
 
-##### $ stuff parse --help
-```
-Usage: stuff parse [directory|file|glob ...]
-
-Available options:
-  -a, --all            Expand all if/else blocks (everything is true)
-```
-
 ##### $ stuff install --help
 ```
 Usage: stuff install [directory|file|glob ...]
@@ -104,7 +96,20 @@ Usage: stuff gc [number-of-days]
 Deletes files older than specified number of days from download cache
 ```
 
+##### $ stuff parse --help
+```
+Usage: stuff parse [directory|file|glob ...]
+
+Available options:
+  -a, --all            Expand all if/else blocks (everything is true)
+```
+
 ### Stuff™ File Format
+
+**Constants**
+```
+ARM DARWIN LINUX MAC OSX UNIX WIN32 WINDOWS X64 X86
+```
 
 **Syntax**
 *(Serving suggestion)*
@@ -167,11 +172,6 @@ if LINUX && X86 {
 if LINUX && X64 {
     Packages/Baz: "http://cdn.stuff.net/packages/baz-0.1.108-linux-x64.zip"
 }
-```
-
-**Constants**
-```
-ARM DARWIN LINUX MAC OSX UNIX WIN32 WINDOWS X64 X86
 ```
 
 **Specification**
