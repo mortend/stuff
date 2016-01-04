@@ -35,7 +35,7 @@ A: Nope. But if hell breaks loose there are workarounds. Stuff™ uses a local c
 ##### $ stuff --version
 ```
 Nazareth Stuff System version 1.0.5
-Copyright (C) 2015 Fusetools
+Copyright (C) 2015-16 Fusetools
 ```
 
 ##### $ stuff --help
@@ -60,7 +60,8 @@ Downloads and installs stuff defined by *.stuff files
 
 Available options:
   -a, --all            Expand all if/else blocks (everything is true)
-  -f, --force          Replace target directories, instead of early out
+  -f, --force          Don't early out if up-to-date, replace all directories
+  -D<NAME>             Add define
 ```
 
 ##### $ stuff pack --help
@@ -91,7 +92,7 @@ Available options:
 
 ##### $ stuff gc --help
 ```
-Usage: stuff gc [number-of-days]
+Usage: stuff gc [number-of-days]   (default: 14)
 
 Deletes files older than specified number of days from download cache
 ```
@@ -102,6 +103,12 @@ Usage: stuff parse [directory|file|glob ...]
 
 Available options:
   -a, --all            Expand all if/else blocks (everything is true)
+  -D<NAME>             Add define
+```
+
+##### $ stuff symlink --help
+```
+Usage: stuff symlink directory
 ```
 
 ### Stuff™ File Format
