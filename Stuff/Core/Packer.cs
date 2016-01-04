@@ -85,7 +85,7 @@ namespace Stuff.Core
                 try
                 {
                     // Use system zip command to preserve file permissions and links
-                    SystemCommands.zip("-r", "--symlinks", zipFile, ".");
+                    Shell.zip("-r", "--symlinks", zipFile, ".");
                 }
                 finally
                 {
@@ -94,7 +94,7 @@ namespace Stuff.Core
             }
         }
 
-        void ReplaceDuplicateFilesWithSymlinks(string dir, int depth = 0)
+        public static void ReplaceDuplicateFilesWithSymlinks(string dir, int depth = 0)
         {
             var oldDir = Directory.GetCurrentDirectory();
             Directory.SetCurrentDirectory(dir);
@@ -114,13 +114,14 @@ namespace Stuff.Core
 
                         for (int i = 0; i < depth; i++)
                         {
-                            p = Path.Combine ("..", p);
+                            p = Path.Combine("..", p);
                             var pi = new FileInfo(p);
 
-                            if (pi.Exists && pi.Length == fi.Length)
+                            if (pi.Exists && pi.Length == fi.Length &&
+                                !Shell.readlink(p) && CompareFiles(pi, fi))
                             {
-                                Log.WriteLine("link " + Path.GetFullPath(f) + " -> " + p);
-                                SystemCommands.ln("-sf", p, f);
+                                Log.WriteLine("symlink " + Path.GetFullPath(f) + " -> " + p);
+                                Shell.ln("-sf", p, f);
                                 break;
                             }
                         }
@@ -130,6 +131,33 @@ namespace Stuff.Core
             finally
             {
                 Directory.SetCurrentDirectory(oldDir);
+            }
+        }
+
+        static bool CompareFiles(FileInfo a, FileInfo b)
+        {
+            using (var aStream = a.OpenRead())
+            using (var bStream = a.OpenRead())
+            {
+                // 512KB
+                const int bufSize = 512 * 1024;
+                var aBuf = new byte[bufSize];
+                var bBuf = new byte[bufSize];
+
+                for (; ;)
+                {
+                    var aBytes = aStream.Read(aBuf, 0, bufSize);
+                    var bBytes = bStream.Read(bBuf, 0, bufSize);
+
+                    if (aBytes != bBytes)
+                        return false;
+                    if (aBytes == 0)
+                        return true;
+
+                    for (int i = 0; i < aBytes; i++)
+                        if (aBuf[i] != bBuf[i])
+                            return false;
+                }
             }
         }
     }
