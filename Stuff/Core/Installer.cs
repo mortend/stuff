@@ -56,15 +56,8 @@ namespace Stuff.Core
                 var itemKey = item.Key.Replace('/', Path.DirectorySeparatorChar);
                 var itemFile = Path.Combine(parentDir, ".stuff", itemKey);
                 var targetDir = Path.Combine(parentDir, itemKey);
-
-                if (File.Exists(Path.Combine(targetDir, ".stuffignore")))
-                    continue;
-
-                if (flags.HasFlag(StuffFlags.Force) || !Directory.Exists(targetDir) ||
-                    !File.Exists(itemFile) || File.ReadAllText(itemFile) != item.Value)
+                if (!IsItemUpToDate(targetDir, itemFile, item.Value, flags))
                     return false;
-
-                Cache.UpdateTimestamp(item.Value);
             }
 
             return true;
@@ -124,12 +117,12 @@ namespace Stuff.Core
             var itemFile = Path.Combine(_parentDirectory, ".stuff", itemKey);
             var targetDir = Path.Combine(_parentDirectory, itemKey);
 
-            if (IsItemUpToDate(targetDir, itemFile, item.Value))
+            if (IsItemUpToDate(targetDir, itemFile, item.Value, _flags))
                 return;
 
             using (new FileLock(itemFile, Cache.GetDownloadedName(item.Value)))
             {
-                if (IsItemUpToDate(targetDir, itemFile, item.Value))
+                if (IsItemUpToDate(targetDir, itemFile, item.Value, _flags))
                     return;
 
                 for (int tries = 0; ; tries++)
@@ -150,7 +143,7 @@ namespace Stuff.Core
                         if (PlatformDetection.IsWindows)
                             ZipFile.ExtractToDirectory(file, targetDir);
                         else // Use system unzip command to preserve file permissions and links (That did not work as wanted in mono)
-                            SystemCommands.unzip(file, "-d", targetDir);
+                            Shell.unzip(file, "-d", targetDir);
 
                         Directory.CreateDirectory(Path.GetDirectoryName(itemFile));
                         File.WriteAllText(itemFile, item.Value);
@@ -176,20 +169,15 @@ namespace Stuff.Core
             }
         }
 
-        bool IsItemUpToDate(string targetDir, string itemFile, string itemValue)
+        static bool IsItemUpToDate(string targetDir, string itemFile, string itemValue, StuffFlags flags)
         {
-            // Local override using .stuffignore file, if found then Stuff™ won't touch your stuff
-            if (File.Exists(Path.Combine(targetDir, ".stuffignore")))
+            if (!(flags.HasFlag(StuffFlags.Force) || !Directory.Exists(targetDir) ||
+                    !File.Exists(itemFile) || File.ReadAllText(itemFile) != itemValue
+                ) ||
+                File.Exists(Path.Combine(targetDir, ".stuffignore")) ||
+                Directory.Exists(Path.Combine(targetDir, ".git")) ||
+                File.Exists(Path.Combine(targetDir, ".git")))
             {
-                Log.Verbose("skip " + targetDir.Relative() + " (.stuffignore found)");
-                return true;
-            }
-
-            if (!_flags.HasFlag(StuffFlags.Force) &&
-                Directory.Exists(targetDir) && File.Exists(itemFile) &&
-                File.ReadAllText(itemFile) == itemValue)
-            {
-                Log.Verbose("skip " + targetDir.Relative() + " (up-to-date)");
                 Cache.UpdateTimestamp(itemValue);
                 return true;
             }
