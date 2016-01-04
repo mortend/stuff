@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("Fusetools")]
 [assembly: AssemblyProduct("Nazareth Stuff™ System")]
-[assembly: AssemblyCopyright("Copyright © 2015 Fusetools")]
+[assembly: AssemblyCopyright("Copyright © 2015-16 Fusetools")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 

@@ -17,6 +17,7 @@ namespace Stuff
             new Upload(),
             new Collect(),
             new Parse(),
+            new Symlink(),
         };
 
         public override void Help(IEnumerable<string> args)
@@ -57,7 +58,7 @@ namespace Stuff
                     versionParts.RemoveAt(versionParts.Count - 1);
 
                 WriteLine("Nazareth Stuff System version " + string.Join(".", versionParts));
-                WriteLine("Copyright (C) 2015 Fusetools");
+                WriteLine("Copyright (C) 2015-16 Fusetools");
             }
             else if (showCmdRef)
             {

@@ -17,20 +17,26 @@ namespace Stuff.Commands
 
             WriteLine("\nAvailable options:");
             WriteRow("-a, --all",  "Expand all if/else blocks (everything is true)");
+            WriteRow("-D<NAME>",   "Add define");
         }
 
         public override void Execute(IEnumerable<string> args)
         {
             var flags = StuffFlags.Print;
+            var defines = new List<string>();
             var p = new OptionSet
             {
                 { "a|all", x => flags |= StuffFlags.AcceptAll },
+                { "D=", x => defines.Add(x) }
             };
 
-            var extra = p.Parse(args);
-
-            foreach (var file in extra.GetFiles())
-                StuffFile.Load(file, flags);
+            foreach (var file in p.Parse(args).GetFiles())
+                StuffFile.Load(
+                    file,
+                    flags,
+                    defines.Count == 0
+                        ? null
+                        : defines);
         }
     }
 }

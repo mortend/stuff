@@ -51,6 +51,7 @@
     <Compile Include="Commands\Install.cs" />
     <Compile Include="Commands\Pack.cs" />
     <Compile Include="Commands\Parse.cs" />
+    <Compile Include="Commands\Symlink.cs" />
     <Compile Include="Commands\Upload.cs" />
     <Compile Include="FileLock.cs" />
     <Compile Include="Format\StuffFile.cs" />
@@ -70,7 +71,7 @@
     <Compile Include="Http\Cache.cs" />
     <Compile Include="Core\Installer.cs" />
     <Compile Include="Command.cs" />
-    <Compile Include="SystemCommands.cs" />
+    <Compile Include="Shell.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />

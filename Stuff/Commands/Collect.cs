@@ -19,24 +19,12 @@ namespace Stuff.Commands
 
         public override void Help(IEnumerable<string> args)
         {
-            WriteUsage("[number-of-days]");
+            WriteUsage("[number-of-days]   (default: 14)");
         }
 
         public override void Execute(IEnumerable<string> args)
         {
-            var argsArray = args.ToArray();
-
-            switch (argsArray.Length)
-            {
-                case 0:
-                    Cache.CollectGarbage();
-                    break;
-                case 1:
-                    Cache.CollectGarbage(double.Parse(argsArray[0]));
-                    break;
-                default:
-                    throw new ArgumentException("Invalid number of arguments");
-            }
+            Cache.CollectGarbage(double.Parse(args.FirstOrDefault() ?? "14"));
         }
     }
 }

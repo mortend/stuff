@@ -23,22 +23,30 @@ namespace Stuff.Commands
         public override void Help(IEnumerable<string> args)
         {
             WriteUsage("[directory|file|glob ...]");
-            
+
             WriteLine("\nAvailable options:");
             WriteRow("-a, --all",    "Expand all if/else blocks (everything is true)");
-            WriteRow("-f, --force",  "Replace target directories, instead of early out");
+            WriteRow("-f, --force",  "Don't early out if up-to-date, replace all directories");
+            WriteRow("-D<NAME>",     "Add define");
         }
 
         public override void Execute(IEnumerable<string> args)
         {
             var flags = StuffFlags.None;
+            var defines = new List<string>();
             var p = new OptionSet
             {
                 { "a|all", x => flags |= StuffFlags.AcceptAll },
                 { "f|force", x => flags |= StuffFlags.Force },
+                { "D=", x => defines.Add(x) }
             };
 
-            if (!Installer.InstallAll(p.Parse(args).GetFiles()))
+            if (!Installer.InstallAll(
+                    p.Parse(args).GetFiles(),
+                    flags,
+                    defines.Count == 0
+                        ? null
+                        : defines))
                 throw new Exception("Install failed");
         }
     }
