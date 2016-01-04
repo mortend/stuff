@@ -68,7 +68,14 @@ namespace Stuff.Format
                 }
             }
 
-            if (c.IsKey(_isConditional))
+            var cWasEscaped = false;
+            if (c == '\\' && Peek() == ' ')
+            {
+                c = Read();
+                cWasEscaped = true;
+            }
+
+            if (cWasEscaped || c.IsKey(_isConditional))
             {
                 var sb = new StringBuilder();
                 sb.Append(c);
@@ -83,7 +90,8 @@ namespace Stuff.Format
                     {
                         // Escaped space
                         sb.Append(' ');
-                        _index += 2;
+                        Read();
+                        Read();
                     }
                     else
                         break;
@@ -130,9 +138,8 @@ namespace Stuff.Format
         {
             if (Peek() == c)
             {
-                Read();
                 result.Type = op;
-                result.String = new string(c, 2);
+                result.String = new string(Read(), 2);
             }
             else
             {
