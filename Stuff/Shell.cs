@@ -4,11 +4,16 @@ using System.Text;
 
 namespace Stuff
 {
-    public static class SystemCommands
+    public static class Shell
     {
         public static void ln(params string[] arguments)
         {
             Run("ln", arguments);
+        }
+
+        public static bool readlink(params string[] arguments)
+        {
+            return Run("readlink", arguments, 1) == 0;
         }
 
         public static void unzip(params string[] arguments)
@@ -21,7 +26,7 @@ namespace Stuff
             Run("zip", arguments);
         }
 
-        public static void Run(string command, string[] arguments, int acceptAdditionalCode = 0)
+        public static int Run(string command, string[] arguments, int acceptAdditionalCode = 0)
         {
             for (int i = 0; i < arguments.Length; i++)
                 if (arguments[i].IndexOf(' ') != -1)
@@ -52,7 +57,8 @@ namespace Stuff
                 Console.WriteLine(sb);
                 throw new InvalidOperationException(command.Quote() + " failed with exit code " + proc.ExitCode);
             }
+
+            return proc.ExitCode;
         }
     }
 }
-
