@@ -11,6 +11,7 @@ namespace Stuff
         readonly Command[] _commands =
         {
             new Install(),
+            new Clean(),
             new Pack(),
             new Upload(),
             new Collect(),

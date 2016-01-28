@@ -48,6 +48,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Arguments.cs" />
+    <Compile Include="Commands\Clean.cs" />
     <Compile Include="Commands\Collect.cs" />
     <Compile Include="Commands\Install.cs" />
     <Compile Include="Commands\Pack.cs" />

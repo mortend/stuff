@@ -36,7 +36,7 @@ namespace Stuff.Core
                         }
                         catch (Exception e)
                         {
-                            Log.Error(e.Message);
+                            Log.Error(file.Relative() + ": " + e.Message);
                             retval = false;
                         }
                     }));
@@ -61,6 +61,31 @@ namespace Stuff.Core
             }
 
             return true;
+        }
+
+        public static void CleanAll(IEnumerable<string> files)
+        {
+            // Collect garbage from download cache
+            Cache.AutoCollect();
+
+            foreach (var file in files)
+            {
+                try
+                {
+                    var parentDirectory = Path.GetDirectoryName(file);
+                    Cache.DeleteDirectory(Path.Combine(parentDirectory, ".stuff"));
+
+                    foreach (var item in StuffFile.Load(file, StuffFlags.AcceptAll))
+                        Cache.DeleteDirectory(
+                            Path.Combine(
+                                parentDirectory,
+                                item.Key.Replace('/', Path.DirectorySeparatorChar)));
+                }
+                catch (Exception e)
+                {
+                    Log.Error(file.Relative() + ": " + e.Message);
+                }
+            }
         }
 
         readonly string _stuffFile;

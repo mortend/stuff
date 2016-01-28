@@ -15,6 +15,11 @@ namespace Stuff.Commands
             get { return "sln"; }
         }
 
+        public override string Description
+        {
+            get { return "Generates C# solution file(s)"; }
+        }
+
         public override void Help(IEnumerable<string> args)
         {
             WriteUsage("[directory|file|glob ...]");
