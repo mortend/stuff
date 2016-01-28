@@ -17,6 +17,7 @@ namespace Stuff
             new Upload(),
             new Collect(),
             new Parse(),
+            new Sln(),
             new Symlink(),
         };
 

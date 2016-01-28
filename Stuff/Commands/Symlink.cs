@@ -14,7 +14,7 @@ namespace Stuff.Commands
 
         public override void Help(IEnumerable<string> args)
         {
-            WriteUsage("directory");
+            WriteUsage("<directory>");
         }
 
         public override void Execute(IEnumerable<string> args)

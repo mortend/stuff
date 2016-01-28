@@ -23,6 +23,7 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
     <Prefer32Bit>false</Prefer32Bit>
+    <Commandlineparameters>parse /Users/morten/Uno/Uno.stuff-sln</Commandlineparameters>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -72,6 +73,7 @@
     <Compile Include="Core\Installer.cs" />
     <Compile Include="Command.cs" />
     <Compile Include="Shell.cs" />
+    <Compile Include="Commands\Sln.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
