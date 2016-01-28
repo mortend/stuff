@@ -52,13 +52,7 @@ namespace Stuff
 
             if (showVersion)
             {
-                var fileVersionInfo = FileVersionInfo.GetVersionInfo(Assembly.GetExecutingAssembly().Location);
-                var versionParts = new List<string>(fileVersionInfo.ProductVersion.Split('.'));
-
-                while (versionParts.Count > 2 && versionParts[versionParts.Count - 1] == "0")
-                    versionParts.RemoveAt(versionParts.Count - 1);
-
-                WriteLine("Nazareth Stuff System version " + string.Join(".", versionParts));
+                WriteLine("Nazareth Stuff System version " + ExeVersion);
                 WriteLine("Copyright (C) 2015-16 Fusetools");
             }
             else if (showCmdRef)

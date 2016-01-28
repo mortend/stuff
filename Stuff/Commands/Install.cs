@@ -24,29 +24,30 @@ namespace Stuff.Commands
         {
             WriteUsage("[directory|file|glob ...]");
 
+            ColumnWidth = 22;
             WriteLine("\nAvailable options:");
-            WriteRow("-a, --all",    "Expand all if/else blocks (everything is true)");
-            WriteRow("-f, --force",  "Don't early out if up-to-date, replace all directories");
-            WriteRow("-D<NAME>",     "Add define");
+            WriteRow("-a, --all",             "Expand all if/else blocks (everything is true)");
+            WriteRow("-f, --force",           "Don't early out if up-to-date, replace all directories");
+            WriteRow("-D, --define=<NAME>",   "Add define");
+            WriteRow("-U, --undefine=<NAME>", "Remove define");
         }
 
         public override void Execute(IEnumerable<string> args)
         {
             var flags = StuffFlags.None;
-            var defines = new List<string>();
+            var defines = new List<string>(StuffFile.DefaultDefines);
             var p = new OptionSet
             {
                 { "a|all", x => flags |= StuffFlags.AcceptAll },
                 { "f|force", x => flags |= StuffFlags.Force },
-                { "D=", x => defines.Add(x) }
+                { "D=", defines.Add },
+                { "U=", x => defines.Remove(x) }
             };
 
             if (!Installer.InstallAll(
-                    p.Parse(args).GetFiles(),
+                    p.Parse(args).GetFiles("*.stuff"),
                     flags,
-                    defines.Count == 0
-                        ? null
-                        : defines))
+                    defines))
                 throw new Exception("Install failed");
         }
     }

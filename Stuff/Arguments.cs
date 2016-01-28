@@ -7,11 +7,11 @@ namespace Stuff
 {
     public static class Arguments
     {
-        public static List<string> GetFiles(this IEnumerable<string> args, string pattern = "*.stuff")
+        public static List<string> GetFiles(this IEnumerable<string> args, string pattern)
         {
             VerifySwitchesOrThrow(args);
 
-            if (args.Count() == 0)
+            if (!args.Any())
                 args = new[] { "." };
 
             var result = new List<string>();

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 
@@ -22,7 +23,8 @@ namespace Stuff
 
         protected int ColumnWidth
         {
-            get; set;
+            get;
+            set;
         }
 
         protected void WriteRow(string option, string description = null)
@@ -65,18 +67,22 @@ namespace Stuff
             set { _root = value; }
         }
 
-        static string ExeName
+        public static string ExeName
+        {
+            get { return Path.GetFileNameWithoutExtension(Assembly.GetExecutingAssembly().Location).Replace('-', ' '); }
+        }
+
+        public static string ExeVersion
         {
             get
             {
-                try
-                {
-                    return Path.GetFileNameWithoutExtension(Assembly.GetExecutingAssembly().Location).Replace('-', ' ');
-                }
-                catch
-                {
-                    return "stuff";
-                }
+                var fileVersionInfo = FileVersionInfo.GetVersionInfo(Assembly.GetExecutingAssembly().Location);
+                var versionParts = new List<string>(fileVersionInfo.ProductVersion.Split('.'));
+
+                while (versionParts.Count > 2 && versionParts[versionParts.Count - 1] == "0")
+                    versionParts.RemoveAt(versionParts.Count - 1);
+
+                return string.Join(".", versionParts);
             }
         }
     }

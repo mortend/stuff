@@ -8,7 +8,7 @@ namespace Stuff.Format
 {
     public class StuffFile : Dictionary<string, string>
     {
-        public static readonly Dictionary<string, bool> Vars = new Dictionary<string, bool>
+        public static readonly Dictionary<string, bool> DefaultConstants = new Dictionary<string, bool>
         {
             { "WINDOWS", PlatformDetection.IsWindows },
             { "WIN32", PlatformDetection.IsWindows },
@@ -22,17 +22,22 @@ namespace Stuff.Format
             { "X64", !PlatformDetection.IsArm && IntPtr.Size == 8 },
         };
 
-        public static Dictionary<string, string> Load(string filename, StuffFlags flags = 0, IEnumerable<string> optionalVars = null)
+        public static IEnumerable<string> DefaultDefines
         {
-            return Parse(filename, File.ReadAllText(filename), flags, optionalVars);
+            get { return DefaultConstants.Where(x => x.Value).Select(x => x.Key); }
         }
 
-        public static Dictionary<string, string> Parse(string filename, string stuff, StuffFlags flags = 0, IEnumerable<string> optionalVars = null)
+        public static Dictionary<string, string> Load(string filename, StuffFlags flags = 0, IEnumerable<string> optionalDefines = null)
+        {
+            return Parse(filename, File.ReadAllText(filename), flags, optionalDefines);
+        }
+
+        public static Dictionary<string, string> Parse(string filename, string stuff, StuffFlags flags = 0, IEnumerable<string> optionalDefines = null)
         {
             var result = new StuffFile(filename, stuff,
                 flags.HasFlag(StuffFlags.AcceptAll)
                     ? null
-                    : optionalVars ?? Vars.Where(x => x.Value).Select(x => x.Key));
+                    : optionalDefines ?? DefaultDefines);
 
             if (flags.HasFlag(StuffFlags.Print))
                 result.PrintTokens();
@@ -41,7 +46,7 @@ namespace Stuff.Format
 
             // Workaround to avoid side-effect when StuffFlags.AcceptAll is set
             if (flags.HasFlag(StuffFlags.AcceptAll))
-                foreach (var e in Parse(filename, stuff, 0, optionalVars ?? Vars.Where(x => x.Value).Select(x => x.Key)))
+                foreach (var e in Parse(filename, stuff, 0, optionalDefines ?? DefaultConstants.Where(x => x.Value).Select(x => x.Key)))
                     result[e.Key] = e.Value;
 
             if (flags.HasFlag(StuffFlags.Print))

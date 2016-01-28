@@ -19,7 +19,7 @@ namespace Stuff
             {
                 try
                 {
-                    var utsname = new _Utsname();
+                    _Utsname utsname;
                     if (Mono_Posix_Syscall_uname(out utsname) == 0)
                     {
                         try
@@ -58,6 +58,6 @@ namespace Stuff
         static extern int Mono_Posix_Syscall_uname(out _Utsname buf);
 
         [DllImport ("msvcrt", CallingConvention=CallingConvention.Cdecl)]
-        public static extern void free(IntPtr ptr);
+        static extern void free(IntPtr ptr);
     }
 }

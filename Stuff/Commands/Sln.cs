@@ -18,9 +18,11 @@ namespace Stuff.Commands
         {
             WriteUsage("[directory|file|glob ...]");
 
+            ColumnWidth = 22;
             WriteLine("\nAvailable options:");
-            WriteRow("-a, --all",  "Expand all if/else blocks (everything is true)");
-            WriteRow("-D<NAME>",   "Add define");
+            WriteRow("-a, --all",             "Expand all if/else blocks (everything is true)");
+            WriteRow("-D, --define=<NAME>",   "Add define");
+            WriteRow("-U, --undefine=<NAME>", "Remove define");
         }
 
         public override void Execute(IEnumerable<string> args)
@@ -30,7 +32,8 @@ namespace Stuff.Commands
             var p = new OptionSet
             {
                 { "a|all", x => flags |= StuffFlags.AcceptAll },
-                { "D=", x => defines.Add(x) }
+                { "D=", defines.Add },
+                { "U=", x => defines.Remove(x) }
             };
 
             foreach (var file in p.Parse(args).GetFiles("*.stuff-sln"))
@@ -79,29 +82,29 @@ namespace Stuff.Commands
 
         string GetGuid(string projectFile)
         {
-            const string BEGIN = "<ProjectGuid>";
-            const string END = "</ProjectGuid>";
+            const string begin = "<ProjectGuid>";
+            const string end = "</ProjectGuid>";
 
             var xml = File.ReadAllText(projectFile);
-            var a = xml.IndexOf(BEGIN);
+            var a = xml.IndexOf(begin, StringComparison.Ordinal);
 
             if (a == -1)
-                throw new Exception(BEGIN + " not found");
+                throw new Exception(begin + " not found");
 
-            var b = xml.IndexOf(END, a + BEGIN.Length);
+            var b = xml.IndexOf(end, a + begin.Length, StringComparison.Ordinal);
 
             if (b == -1)
-                throw new Exception(END + " not found");
+                throw new Exception(end + " not found");
 
-            return xml.Substring(a + BEGIN.Length, b - a - BEGIN.Length);
+            return xml.Substring(a + begin.Length, b - a - begin.Length);
         }
 
         byte _guids;
         string GenerateGuid()
         {
             var bytes = new byte[] {
-                1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-                11, 12, 13, 14, 15, _guids++
+                12, 34, 56, 78, 91, 111, 112, 123, 134, 145,
+                156, 178, 191, 211, 212, _guids++
             };
             return ("{" + new Guid(bytes) + "}").ToUpper();
         }
