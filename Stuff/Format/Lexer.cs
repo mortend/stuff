@@ -127,7 +127,7 @@ namespace Stuff.Format
             }
 
             if (_isConditional)
-                _isConditional = c != '{';
+                _isConditional = c != '{' && c != ',';
 
             result.Type = TokenType.Punctuation;
             result.Punctuation = c;
@@ -157,13 +157,15 @@ namespace Stuff.Format
                 switch (c)
                 {
                     case ' ':
-                    case '\n':
                     case '\r':
                     case '\t':
                         // Skip whitespace
                         c = Read();
                         continue;
-
+                    case '\n':
+                        _isConditional = false;
+                        c = Read();
+                        continue;
                     case '/':
                         switch (Peek())
                         {

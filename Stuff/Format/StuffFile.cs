@@ -75,8 +75,7 @@ namespace Stuff.Format
 
         void PrintResult()
         {
-            foreach (var item in this)
-                Console.WriteLine(item.Key.CreateLiteral() + ": " + item.Value.CreateLiteral());
+            Console.WriteLine(this.StringifyStuff());
         }
 
         void Parse()
@@ -240,7 +239,9 @@ namespace Stuff.Format
                 var items = new List<string>();
                 while (TryParseValue(out result))
                 {
-                    items.Add(result);
+                    if (!TryParse(TokenType.If, out token) ||
+                        ParseExpression())
+                        items.Add(result);
                     // Optional comma in arrays
                     TryParse(',');
                 }
