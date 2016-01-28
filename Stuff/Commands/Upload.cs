@@ -48,7 +48,7 @@ namespace Stuff.Commands
             var extra = p.Parse(args);
 
             if (string.IsNullOrEmpty(url))
-                throw new Exception("--url was not specified");
+                throw new ArgumentException("--url was not specified");
 
             if (outputDir != null)
                 Directory.CreateDirectory(outputDir);
@@ -85,7 +85,7 @@ namespace Stuff.Commands
                 }
 
                 var stuffFile = Path.Combine(stuffDir, Path.GetFileNameWithoutExtension(f) + ".stuff");
-                Log.WriteLine("out " + stuffFile.Relative());
+                Log.Verbose("out " + stuffFile.Relative());
 
                 using (var w = new StreamWriter(stuffFile) { NewLine = "\n" })
                 {

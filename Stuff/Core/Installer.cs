@@ -160,7 +160,7 @@ namespace Stuff.Core
 
                     Cache.DeleteDirectory(targetDir);
 
-                    Log.WriteLine("extract " + targetDir.Relative());
+                    Log.Verbose("extract " + targetDir.Relative());
                     Directory.CreateDirectory(targetDir);
 
                     try

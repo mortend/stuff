@@ -138,7 +138,7 @@ namespace Stuff.Commands
                 _sln.AppendLine("\tEndGlobalSection");
                 _sln.AppendLine("EndGlobal");
 
-                Log.WriteLine("out " + outName.Relative());
+                Log.Verbose("out " + outName.Relative());
                 File.WriteAllText(outName, _sln.ToString());
 
                 Directory.CreateDirectory(cacheDirectory);
@@ -159,11 +159,11 @@ namespace Stuff.Commands
 
                     _projectGuids.Add(guid);
                     _nestedProjects.Add(guid, folderGuid);
-                    
+
                     _sln.AppendLine("Project(\"{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}\") = \"" +
                                     name + "\", \"" + relativeName.Replace('/', '\\') + "\", \"" + guid + "\"");
                     _sln.AppendLine("EndProject");
-                    
+
                     Log.Verbose("add " + relativeName);
                 }
                 catch (Exception e)
@@ -180,7 +180,7 @@ namespace Stuff.Commands
                     guid = GenerateGuid();
                     var parent = Path.GetDirectoryName(path);
                     var name = Path.GetFileName(path);
-                    
+
                     if (!string.IsNullOrEmpty(parent))
                         _nestedProjects.Add(guid, GetFolderGuid(parent));
 
@@ -202,12 +202,12 @@ namespace Stuff.Commands
                 var a = xml.IndexOf(begin, StringComparison.Ordinal);
 
                 if (a == -1)
-                    throw new Exception(begin + " not found");
+                    throw new FormatException(begin + " not found");
 
                 var b = xml.IndexOf(end, a + begin.Length, StringComparison.Ordinal);
 
                 if (b == -1)
-                    throw new Exception(end + " not found");
+                    throw new FormatException(end + " not found");
 
                 return xml.Substring(a + begin.Length, b - a - begin.Length);
             }
@@ -215,7 +215,7 @@ namespace Stuff.Commands
             byte _guids;
             string GenerateGuid()
             {
-                var bytes = new byte[] 
+                var bytes = new byte[]
                 {
                     12, 34, 56, 78, 91, 111, 112, 123, 134, 145,
                     156, 178, 191, 211, 212, _guids++

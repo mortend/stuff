@@ -49,7 +49,7 @@ namespace Stuff.Core
             }
 
             var uploadFile = Path.Combine(OutputDirectory, Name + ".stuff-upload");
-            Log.WriteLine("out " + uploadFile.Relative());
+            Log.Verbose("out " + uploadFile.Relative());
             _result.SaveStuff(uploadFile);
         }
 
@@ -66,7 +66,7 @@ namespace Stuff.Core
             if (File.Exists(zipFile))
                 File.Delete(zipFile);
 
-            Log.WriteLine("out " + zipFile.Relative());
+            Log.WriteLine("pack " + zipFile.Relative());
             CreateFromDirectory(directory, zipFile);
         }
 
