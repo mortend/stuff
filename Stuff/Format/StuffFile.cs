@@ -57,13 +57,13 @@ namespace Stuff.Format
         readonly string _filename;
         readonly List<Token> _tokens;
         readonly HashSet<string> _vars;
-        readonly bool _unexpectedEOF;
+        readonly bool _unexpectedEof;
         int _index;
 
         StuffFile(string filename, string stuff, IEnumerable<string> vars)
         {
             _filename = filename;
-            _tokens = Lexer.Tokenize(stuff, out _unexpectedEOF);
+            _tokens = Lexer.Tokenize(stuff, out _unexpectedEof);
             _vars = vars != null
                 ? new HashSet<string>(vars.Select(x => x.ToUpper()))
                 : null;
@@ -94,7 +94,7 @@ namespace Stuff.Format
             if (!IsEndOfFile)
                 throw SyntaxError(Peek(), "Expected string or 'if'");
 
-            if (_unexpectedEOF)
+            if (_unexpectedEof)
                 throw SyntaxError(Peek(), "Unexpected <EOF>");
         }
 
@@ -288,7 +288,7 @@ namespace Stuff.Format
             return true;
         }
 
-        public static bool IsIdentifier(string s)
+        static bool IsIdentifier(string s)
         {
             if (string.IsNullOrEmpty(s) || char.IsNumber(s[0]))
                 return false;

@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using Stuff.Options;
 using Stuff.Format;
+using Stuff.Options;
 
 namespace Stuff.Commands
 {

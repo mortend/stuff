@@ -5,8 +5,8 @@ using System.IO;
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
-using Stuff.Options;
 using Stuff.Format;
+using Stuff.Options;
 
 namespace Stuff.Commands
 {

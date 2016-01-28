@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
-using Stuff.Options;
 using Stuff.Format;
+using Stuff.Options;
 
 namespace Stuff.Commands
 {

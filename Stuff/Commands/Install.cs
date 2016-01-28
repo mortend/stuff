@@ -1,10 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
-using Stuff.Options;
-using Stuff.Http;
-using Stuff.Format;
 using Stuff.Core;
+using Stuff.Format;
+using Stuff.Options;
 
 namespace Stuff.Commands
 {

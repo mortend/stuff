@@ -1,10 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
-using System.Reflection;
-using Stuff.Options;
 using Stuff.Commands;
+using Stuff.Options;
 
 namespace Stuff
 {

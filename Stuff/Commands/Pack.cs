@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using Stuff.Options;
 using Stuff.Core;
+using Stuff.Options;
 
 namespace Stuff.Commands
 {

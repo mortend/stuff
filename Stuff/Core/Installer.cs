@@ -4,8 +4,8 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Threading.Tasks;
-using Stuff.Http;
 using Stuff.Format;
+using Stuff.Http;
 
 namespace Stuff.Core
 {
