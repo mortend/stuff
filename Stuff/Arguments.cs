@@ -22,9 +22,11 @@ namespace Stuff
                 else if (Directory.Exists(arg))
                     foreach (var file in Directory.EnumerateFiles(arg, pattern, SearchOption.TopDirectoryOnly))
                         result.Add(Path.GetFullPath(file));
-                else
+                else if (arg.IndexOf('*') != -1)
                     foreach (var file in Directory.EnumerateFiles(Directory.GetCurrentDirectory(), arg, SearchOption.TopDirectoryOnly))
                         result.Add(Path.GetFullPath(file));
+                else
+                    throw new FileNotFoundException("No such file or directory: " + arg);
 
             if (result.Count == 0)
                 throw new ArgumentException("No input files");
