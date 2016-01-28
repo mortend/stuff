@@ -118,9 +118,7 @@ namespace Stuff.Format
                 Parse(':', "Expected ':' after key");
 
                 var value = ParseValue();
-                if ((!TryParse(TokenType.If, out token) ||
-                        ParseExpression()) && 
-                    cond)
+                if (!TryParseSameLineIf() || ParseExpression())
                     this[key] = value;
 
                 // Newline, comma or right curly brace
@@ -246,8 +244,7 @@ namespace Stuff.Format
                 var items = new List<string>();
                 while (TryParseValue(out result))
                 {
-                    if (!TryParse(TokenType.If, out token) ||
-                        ParseExpression())
+                    if (!TryParseSameLineIf() || ParseExpression())
                         items.Add(result);
                     // Optional comma in arrays
                     TryParse(',');
@@ -298,6 +295,14 @@ namespace Stuff.Format
                     return false;
 
             return true;
+        }
+
+        bool TryParseSameLineIf()
+        {
+            Token token;
+            return !IsEndOfFile &&
+                _tokens[_index].LineNumber == _tokens[_index - 1].LineNumber &&
+                TryParse(TokenType.If, out token);
         }
 
         void ParseEndOfLine(string error)
