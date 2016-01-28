@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Stuff.Options;
 
 namespace Stuff.Format
 {
@@ -119,7 +118,10 @@ namespace Stuff.Format
                 Parse(':', "Expected ':' after key");
 
                 var value = ParseValue();
-                if (cond) this[key] = value;
+                if ((!TryParse(TokenType.If, out token) ||
+                        ParseExpression()) && 
+                    cond)
+                    this[key] = value;
 
                 // Newline, comma or right curly brace
                 if (!TryParse(',') && Peek().Punctuation != '}')
