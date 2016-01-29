@@ -192,7 +192,7 @@ namespace Stuff.Format
             {
                 case TokenType.String:
                 {
-                    if (!IsIdentifier(token.String))
+                    if (!token.String.IsIdentifier())
                         throw SyntaxError(token, "Expected identifier");
 
                     return _vars == null || _vars.Contains(token.String.ToUpper());
@@ -282,18 +282,6 @@ namespace Stuff.Format
                 return false;
 
             _index++;
-            return true;
-        }
-
-        static bool IsIdentifier(string s)
-        {
-            if (string.IsNullOrEmpty(s) || char.IsNumber(s[0]))
-                return false;
-
-            foreach (var c in s)
-                if (!char.IsLetterOrDigit(c) && c != '_')
-                    return false;
-
             return true;
         }
 

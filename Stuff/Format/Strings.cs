@@ -42,6 +42,18 @@ namespace Stuff.Format
             return sb.ToString();
         }
 
+        public static bool IsIdentifier(this string s)
+        {
+            if (string.IsNullOrEmpty(s) || char.IsNumber(s[0]))
+                return false;
+
+            foreach (var c in s)
+                if (!char.IsLetterOrDigit(c) && c != '_')
+                    return false;
+
+            return true;
+        }
+
         public static char Unescape(this char c)
         {
             switch (c)
