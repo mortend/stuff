@@ -40,68 +40,59 @@ namespace Stuff.Http
 
         public static void CollectGarbage(double days = 14.0)
         {
-            var hasLog = false;
-            foreach (var dir in new[] {
-                _rootDir,
-                // Old cache directory below
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StuffCache")
-            })
+            if (!Directory.Exists(_rootDir))
+                return;
+
+            var timestamps = new HashSet<string>();
+
+            if (Directory.Exists(_downloadDir))
             {
-                if (!Directory.Exists(dir))
-                    continue;
-
-                var downloadDir = Path.Combine(dir, "Downloads");
-                var timestampDir = Path.Combine(dir, "Timestamps");
-                var timestamps = new HashSet<string>();
-
-                if (Directory.Exists(downloadDir))
+                var hasLog = false;
+                foreach (var f in Directory.EnumerateFiles(_downloadDir))
                 {
-                    foreach (var f in Directory.EnumerateFiles(downloadDir))
+                    var cacheName = Path.GetFileName(f);
+                    var timestampFile = Path.Combine(_timestampDir, cacheName.Replace('.', '-'));
+                    var downloadFile = Path.Combine(_downloadDir, cacheName);
+
+                    using (new FileLock(downloadFile))
                     {
-                        var cacheName = Path.GetFileName(f);
-                        var timestampFile = Path.Combine(timestampDir, cacheName.Replace('.', '-'));
-                        var downloadFile = Path.Combine(downloadDir, cacheName);
-
-                        using (new FileLock(downloadFile))
+                        if (File.Exists(timestampFile))
                         {
-                            if (File.Exists(timestampFile))
-                            {
-                                timestamps.Add(timestampFile);
-                                var timeWrite = File.GetLastWriteTimeUtc(timestampFile);
-                                var timeNow = DateTime.UtcNow;
+                            timestamps.Add(timestampFile);
+                            var timeWrite = File.GetLastWriteTimeUtc(timestampFile);
+                            var timeNow = DateTime.UtcNow;
 
-                                if ((timeNow - timeWrite).TotalDays < days)
-                                    continue;
-                            }
-
-                            if (!hasLog)
-                            {
-                                Log.WriteLine("stuff: Collecting garbage");
-                                hasLog = true;
-                            }
-
-                            DeleteFile(timestampFile);
-                            DeleteFile(downloadFile);
+                            if ((timeNow - timeWrite).TotalDays < days)
+                                continue;
                         }
+
+                        if (!hasLog)
+                        {
+                            Log.WriteLine("stuff: Collecting garbage");
+                            hasLog = true;
+                        }
+
+                        DeleteFile(timestampFile);
+                        DeleteFile(downloadFile);
                     }
-
-                    if (Directory.EnumerateFileSystemEntries(downloadDir).Count() == 0)
-                        DeleteDirectory(downloadDir);
                 }
 
-                if (Directory.Exists(timestampDir))
-                {
-                    foreach (var f in Directory.EnumerateFiles(timestampDir))
-                        if (!timestamps.Contains(f))
-                            DeleteFile(f);
-
-                    if (Directory.EnumerateFileSystemEntries(timestampDir).Count() == 0)
-                        DeleteDirectory(timestampDir);
-                }
-
-                if (Directory.EnumerateDirectories(dir).Count() == 0)
-                    DeleteDirectory(dir);
+                if (!Directory.EnumerateFileSystemEntries(_downloadDir).Any())
+                    DeleteDirectory(_downloadDir);
             }
+
+            if (Directory.Exists(_timestampDir))
+            {
+                foreach (var f in Directory.EnumerateFiles(_timestampDir))
+                    if (!timestamps.Contains(f))
+                        DeleteFile(f);
+
+                if (!Directory.EnumerateFileSystemEntries(_timestampDir).Any())
+                    DeleteDirectory(_timestampDir);
+            }
+
+            if (!Directory.EnumerateDirectories(_rootDir).Any())
+                DeleteDirectory(_rootDir);
         }
 
         public static string GetDownloadedName(string url)

@@ -12,16 +12,16 @@ namespace Stuff.Format
 
             foreach (var item in stuff)
             {
-                sb.Append(item.Key.CreateLiteral());
+                sb.Append(item.Key.Literal());
                 sb.Append(": ");
                 if (string.IsNullOrEmpty(item.Value) ||
                     item.Value.IndexOf('\n') == -1)
-                    sb.Append(item.Value.CreateLiteral());
+                    sb.Append(item.Value.Literal());
                 else
                 {
                     sb.Append("[\n");
                     foreach (var e in item.Value.Split('\n'))
-                        sb.Append("    " + e.CreateLiteral() + "\n");
+                        sb.Append("    " + e.Literal() + "\n");
                     sb.Append(']');
                 }
                 sb.Append('\n');

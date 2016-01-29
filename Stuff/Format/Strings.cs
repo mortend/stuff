@@ -4,7 +4,7 @@ namespace Stuff.Format
 {
     public static class Strings
     {
-        public static string CreateLiteral(this string s)
+        public static string Literal(this string s)
         {
             if (s == null)
                 return "null";
@@ -12,6 +12,7 @@ namespace Stuff.Format
             if (s != "if" &&
                 s != "else" &&
                 s != "null" &&
+                s != "include" &&
                 IsKey(s))
                 return s;
 
@@ -72,7 +73,6 @@ namespace Stuff.Format
             {
                 case '_':
                     return true;
-                case '+':
                 case '-':
                 case '.':
                 case '/':

@@ -5,7 +5,7 @@ namespace Stuff.Format
 {
     public class Lexer
     {
-        public static List<Token> Tokenize(string source, out bool unexpectedEOF)
+        public static List<Token> Tokenize(string source, out bool unexpectedEof)
         {
             var lexer = new Lexer(source);
             var result = new List<Token>();
@@ -14,14 +14,14 @@ namespace Stuff.Format
             while (lexer.ReadToken(out token))
                 result.Add(token);
 
-            unexpectedEOF = lexer._unexpectedEOF;
+            unexpectedEof = lexer._unexpectedEof;
             return result;
         }
 
-        const char EOF = (char)0xffff;
+        const char Eof = (char)0xffff;
         readonly string _source;
         bool _isConditional;
-        bool _unexpectedEOF;
+        bool _unexpectedEof;
         int _lineNumber = 1;
         int _linePosition;
         int _index;
@@ -37,7 +37,7 @@ namespace Stuff.Format
             FindToken(ref c);
             result = new Token(_lineNumber, _linePosition);
 
-            if (c == EOF)
+            if (c == Eof)
                 return false;
 
             if (c == '"')
@@ -49,8 +49,8 @@ namespace Stuff.Format
                 {
                     switch (c = Read())
                     {
-                        case EOF:
-                            _unexpectedEOF = true;
+                        case Eof:
+                            _unexpectedEof = true;
                             result.Type = TokenType.String;
                             result.String = sb.ToString();
                             return true;
@@ -80,7 +80,7 @@ namespace Stuff.Format
                 var sb = new StringBuilder();
                 sb.Append(c);
 
-                // Unquoted string: + - _ . / @ $ % ( ) LETTER DIGIT
+                // Unquoted string: - _ . / @ $ % ( ) LETTER DIGIT
                 for (; ;)
                 {
                     var d = Peek();
@@ -102,6 +102,9 @@ namespace Stuff.Format
                 // Keyword
                 switch (result.String)
                 {
+                    case "include":
+                        result.Type = TokenType.Include;
+                        return true;
                     case "if":
                         _isConditional = true;
                         result.Type = TokenType.If;
@@ -120,14 +123,19 @@ namespace Stuff.Format
 
             switch (c)
             {
+                case '+':
+                    return ReadOperator(TokenType.Append, '=', ref result);
                 case '&':
                     return ReadOperator(TokenType.And, c, ref result);
                 case '|':
                     return ReadOperator(TokenType.Or, c, ref result);
+                case '{':
+                    _isConditional = false;
+                    break;
+                case ',':
+                    _isConditional = false;
+                    break;
             }
-
-            if (_isConditional)
-                _isConditional = c != '{' && c != ',';
 
             result.Type = TokenType.Punctuation;
             result.Punctuation = c;
@@ -139,7 +147,7 @@ namespace Stuff.Format
             if (Peek() == c)
             {
                 result.Type = op;
-                result.String = new string(Read(), 2);
+                result.String = new string(new[] { Peek(-1), Read() });
             }
             else
             {
@@ -179,7 +187,7 @@ namespace Stuff.Format
                                             c = Read();
                                             FindToken(ref c);
                                             return;
-                                        case EOF:
+                                        case Eof:
                                             return;
                                     }
                                 }
@@ -197,8 +205,8 @@ namespace Stuff.Format
                                             c = Read();
                                             FindToken(ref c);
                                             return;
-                                        case EOF:
-                                            _unexpectedEOF = true;
+                                        case Eof:
+                                            _unexpectedEof = true;
                                             return;
                                     }
                                 }
@@ -217,13 +225,13 @@ namespace Stuff.Format
             var index = _index + offset;
             return index < _source.Length
                 ? _source[index]
-                : EOF;
+                : Eof;
         }
 
         char Read()
         {
             if (_index >= _source.Length)
-                return EOF;
+                return Eof;
 
             var retval = _source[_index++];
 

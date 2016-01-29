@@ -93,7 +93,7 @@ namespace Stuff.Commands
                     {
                         var line = "/* " +
                                    ConvertBytesToMegabytes(sizes[item.Key]).ToString("0.00", CultureInfo.InvariantCulture) +
-                                   "MB */ " + item.Key.CreateLiteral() + ": " + item.Value.CreateLiteral();
+                                   "MB */ " + item.Key.Literal() + ": " + item.Value.Literal();
                         Console.WriteLine(line);
                         w.WriteLine(line);
                     }
