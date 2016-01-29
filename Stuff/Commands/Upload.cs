@@ -27,22 +27,21 @@ namespace Stuff.Commands
             WriteUsage("[options] [directory|file|glob ...]");
 
             WriteLine("\nAvailable options:");
-            WriteRow("--url=URL",          "Remote server for *.zip files");
-            WriteRow("--api-token=KEY",    "Sets X-API-Token header [optional]");
-            WriteRow("--output-dir=PATH",  "Output directory for *.stuff file [optional]");
+            WriteRow("-u, --url=URL",          "Remote server for *.zip files");
+            WriteRow("-t, --api-token=KEY",    "Sets X-API-Token header [optional]");
+            WriteRow("-o, --out-dir=PATH",     "Output directory for *.stuff file [optional]");
         }
 
         public override void Execute(IEnumerable<string> args)
         {
             string url = null;
             string apiToken = null;
-            string outputDir = null;
-
+            string outDir = null;
             var p = new OptionSet
             {
-                { "url=", x => url = x },
-                { "api-token=", x => apiToken = x },
-                { "output-dir=", x => outputDir = x },
+                { "u=|url=", x => url = x },
+                { "a=|api-token=", x => apiToken = x },
+                { "o=|out-dir=|output-dir=", x => outDir = x },
             };
 
             var extra = p.Parse(args);
@@ -50,14 +49,14 @@ namespace Stuff.Commands
             if (string.IsNullOrEmpty(url))
                 throw new ArgumentException("--url was not specified");
 
-            if (outputDir != null)
-                Directory.CreateDirectory(outputDir);
+            if (outDir != null)
+                Directory.CreateDirectory(outDir);
 
             foreach (var f in extra.GetFiles("*.stuff-upload"))
             {
                 var result = new Dictionary<string, string>();
                 var sizes = new Dictionary<string, long>();
-                var stuffDir = outputDir ?? Path.GetDirectoryName(f);
+                var stuffDir = outDir ?? Path.GetDirectoryName(f);
 
                 foreach (var item in StuffFile.Load(f))
                 {
@@ -120,16 +119,14 @@ namespace Stuff.Commands
         // http://stackoverflow.com/questions/9125016/get-url-from-a-text
         List<string> GetLinks(string message)
         {
-            List<string> list = new List<string>();
-            Regex urlRx = new Regex(@"((https?|ftp|file)\://|www.)[A-Za-z0-9\.\-]+(/[A-Za-z0-9\?\&\=;\+!'\(\)\*\-\._~%]*)*", RegexOptions.IgnoreCase);
+            var list = new List<string>();
+            var urlRx = new Regex(@"((https?|ftp|file)\://|www.)[A-Za-z0-9\.\-]+(/[A-Za-z0-9\?\&\=;\+!'\(\)\*\-\._~%]*)*", RegexOptions.IgnoreCase);
 
             MatchCollection matches = urlRx.Matches(message);
             foreach (Match match in matches)
-            {
-                // Workaround: verify that result contains "://"
-                if (match.Value != null && match.Value.Contains("://"))
+                if (match.Value.Contains("://"))
                     list.Add(match.Value);
-            }
+
             return list;
         }
 

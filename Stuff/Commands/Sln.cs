@@ -17,7 +17,7 @@ namespace Stuff.Commands
 
         public override string Description
         {
-            get { return "Generates C# solution file(s)"; }
+            get { return "Generates C# solution(s)"; }
         }
 
         public override void Help(IEnumerable<string> args)
@@ -27,6 +27,8 @@ namespace Stuff.Commands
             ColumnWidth = 22;
             WriteLine("\nAvailable options:");
             WriteRow("-a, --all",             "Expand all if/else blocks (everything is true)");
+            WriteRow("-f, --force",           "Don't early out if up-to-date, replace solution");
+            WriteRow("-o, --out=<PATH>",      "Specify output filename for *.sln");
             WriteRow("-D, --define=<NAME>",   "Add define");
             WriteRow("-U, --undefine=<NAME>", "Remove define");
         }
@@ -57,7 +59,7 @@ namespace Stuff.Commands
             readonly List<string> _projectGuids = new List<string>();
             string _relativeHead;
 
-            public void Generate(string filename, StuffFlags flags, List<string> defines, string outName = null)
+            public void Generate(string filename, StuffFlags flags, IEnumerable<string> defines, string outName = null)
             {
                 filename = Path.GetFullPath(filename);
                 var solutionDir = Path.GetDirectoryName(filename);
