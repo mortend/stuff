@@ -55,30 +55,23 @@ namespace Stuff.Commands
             readonly Dictionary<string, string> _solutionFolders = new Dictionary<string, string>();
             readonly Dictionary<string, string> _nestedProjects = new Dictionary<string, string>();
             readonly List<string> _projectGuids = new List<string>();
-            string _outDir;
+            string _relativeHead;
 
             public void Generate(string filename, StuffFlags flags, List<string> defines, string outName = null)
             {
+                filename = Path.GetFullPath(filename);
                 var solutionDir = Path.GetDirectoryName(filename);
                 outName = outName != null
                     ? Path.GetFullPath(outName)
                     : Path.Combine(solutionDir, Path.GetFileNameWithoutExtension(filename) + ".sln");
-                _outDir = Path.GetDirectoryName(outName);
-
-                var cacheDirectory = Path.Combine(_outDir, ".stuff");
-                var cacheName = Path.Combine(cacheDirectory, Path.GetFileName(outName));
-                var cacheString = string.Join(" ", defines) + (
-                        flags.HasFlag(StuffFlags.AcceptAll)
-                            ? " --all"
-                            : null
-                    );
+                _relativeHead = Path.GetDirectoryName(outName) + Path.DirectorySeparatorChar;
 
                 try
                 {
                     if (!flags.HasFlag(StuffFlags.Force) &&
-                        File.Exists(cacheName) &&
-                        File.GetLastWriteTimeUtc(filename) <= File.GetLastWriteTimeUtc(cacheName) &&
-                        File.ReadAllText(cacheName) == cacheString)
+                        File.Exists(outName) &&
+                        File.GetLastWriteTimeUtc(filename) <=
+                            File.GetLastWriteTimeUtc(outName))
                     {
                         Log.Verbose(filename.Relative() + ": Up-to-date");
                         return;
@@ -86,7 +79,7 @@ namespace Stuff.Commands
                 }
                 catch (Exception e)
                 {
-                    Log.Warning(cacheName.Relative() + ": " + e.Message);
+                    Log.Warning(filename.Relative() + ": " + e.Message);
                 }
 
                 _sln.AppendLine();
@@ -140,9 +133,6 @@ namespace Stuff.Commands
 
                 Log.Verbose("out " + outName.Relative());
                 File.WriteAllText(outName, _sln.ToString());
-
-                Directory.CreateDirectory(cacheDirectory);
-                File.WriteAllText(cacheName, cacheString);
             }
 
             void AddProjectFile(string path, string folderGuid)
@@ -154,8 +144,8 @@ namespace Stuff.Commands
                     var name = Path.GetFileNameWithoutExtension(path);
                     var relativeName = path;
 
-                    if (relativeName.StartsWith(_outDir))
-                        relativeName = relativeName.Substring(_outDir.Length + 1);
+                    if (relativeName.StartsWith(_relativeHead))
+                        relativeName = relativeName.Substring(_relativeHead.Length);
 
                     _projectGuids.Add(guid);
                     _nestedProjects.Add(guid, folderGuid);
@@ -174,6 +164,8 @@ namespace Stuff.Commands
 
             string GetFolderGuid(string path)
             {
+                path = path.Replace('/', '\\');
+
                 string guid;
                 if (!_solutionFolders.TryGetValue(path, out guid))
                 {
