@@ -5,17 +5,15 @@ namespace Stuff.Format
 {
     public class Lexer
     {
-        public static List<Token> Tokenize(string source, out bool unexpectedEof)
+        public static void Tokenize(string source, List<Token> result, out bool unexpectedEof)
         {
             var lexer = new Lexer(source);
-            var result = new List<Token>();
 
             Token token;
             while (lexer.ReadToken(out token))
                 result.Add(token);
 
             unexpectedEof = lexer._unexpectedEof;
-            return result;
         }
 
         const char Eof = (char)0xffff;
