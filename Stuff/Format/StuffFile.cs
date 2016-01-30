@@ -227,7 +227,7 @@ namespace Stuff.Format
         internal void Parse()
         {
             var isObject = TryParse('{');
-            ParseRoot(true);
+            ParseRoot(true, "");
 
             if (isObject)
                 Parse('}', "Expected '}' to end object");
@@ -237,16 +237,16 @@ namespace Stuff.Format
                 throw SyntaxError(Peek(), "Unexpected <EOF>");
         }
 
-        void ParseRoot(bool cond)
+        void ParseRoot(bool cond, string prefix)
         {
             while (_index < Count)
-                if (!TryParseKeyValues(cond) &&
-                    !TryParseIfElse(cond) &&
-                    !TryParseInclude(cond))
+                if (!TryParseKeyValues(cond, prefix) &&
+                    !TryParseIfElse(cond, prefix) &&
+                    !TryParseInclude(cond, prefix))
                     break;
         }
 
-        bool TryParseKeyValues(bool cond)
+        bool TryParseKeyValues(bool cond, string prefix)
         {
             for (; ; )
             {
@@ -254,7 +254,7 @@ namespace Stuff.Format
                 if (!TryParse(TokenType.String, out token))
                     return false;
 
-                var key = token.String;
+                var key = prefix + token.String;
                 var type = StuffItemType.None;
 
                 if (TryParse(TokenType.Append, out token))
@@ -262,11 +262,19 @@ namespace Stuff.Format
                 else
                     Parse(':', "Expected ':' or '+=' after key");
 
-                var line = Peek().LineNumber;
-                var value = ParseValue();
+                if (type == StuffItemType.None && TryParse('{'))
+                {
+                    ParseRoot(cond, key + ".");
+                    Parse('}', "Expected '}' to end object");
+                }
+                else
+                {
+                    var line = Peek().LineNumber;
+                    var value = ParseValue();
 
-                if (!TryParseSameLineIf() || ParseExpression())
-                    _file.Add(key, value, line, type);
+                    if (!TryParseSameLineIf() || ParseExpression())
+                        _file.Add(key, value, line, type);
+                }
 
                 // Newline, comma or right curly brace
                 if (!TryParse(',') && Peek().Punctuation != '}')
@@ -274,7 +282,7 @@ namespace Stuff.Format
             }
         }
 
-        bool TryParseIfElse(bool parentCond)
+        bool TryParseIfElse(bool parentCond, string prefix)
         {
             Token token;
             if (!TryParse(TokenType.If, out token))
@@ -282,27 +290,31 @@ namespace Stuff.Format
 
             var cond = ParseExpression();
             Parse('{', "Expected '{' after if EXPRESSION");
-            ParseRoot(parentCond && cond || _file.Defines == null);
+            ParseRoot(parentCond && cond || _file.Defines == null, prefix);
             Parse('}', "Expected '}' to end if block");
 
             if (TryParse(TokenType.Else, out token))
             {
-                if (TryParseIfElse(parentCond && !cond))
+                if (TryParseIfElse(parentCond && !cond, prefix))
                     return true;
 
                 Parse('{', "Expected '{' after else");
-                ParseRoot(parentCond && !cond || _file.Defines == null);
+                ParseRoot(parentCond && !cond || _file.Defines == null, prefix);
                 Parse('}', "Expected '}' to end else block");
             }
 
             return true;
         }
 
-        bool TryParseInclude(bool parentCond)
+        bool TryParseInclude(bool parentCond, string prefix)
         {
             Token token;
             if (!TryParse(TokenType.Include, out token))
                 return false;
+
+            if (!string.IsNullOrEmpty(prefix))
+                throw SyntaxError(token, "Include not supported in object");
+
             if (!TryParse(TokenType.String, out token))
                 throw SyntaxError(token, "Expected a filename to include");
 
