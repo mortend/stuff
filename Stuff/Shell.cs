@@ -6,27 +6,27 @@ namespace Stuff
 {
     public static class Shell
     {
-        public static void ln(params string[] arguments)
+        public static void Ln(params string[] arguments)
         {
             Run("ln", arguments);
         }
 
-        public static bool readlink(params string[] arguments)
+        public static bool Readlink(params string[] arguments)
         {
             return Run("readlink", arguments, 1) == 0;
         }
 
-        public static void unzip(params string[] arguments)
+        public static void Unzip(params string[] arguments)
         {
             Run("unzip", arguments, 1); // 1 means a warning was given, no problem
         }
 
-        public static void zip(params string[] arguments)
+        public static void Zip(params string[] arguments)
         {
             Run("zip", arguments);
         }
 
-        public static int Run(string command, string[] arguments, int acceptAdditionalCode = 0)
+        public static int Run(string command, string[] arguments, int acceptCode = 0)
         {
             for (int i = 0; i < arguments.Length; i++)
                 if (arguments[i].IndexOf(' ') != -1)
@@ -51,7 +51,7 @@ namespace Stuff
             proc.BeginErrorReadLine();
             proc.WaitForExit();
 
-            if (proc.ExitCode != 0 && proc.ExitCode != acceptAdditionalCode)
+            if (proc.ExitCode != 0 && proc.ExitCode != acceptCode)
             {
                 // Print log on error
                 Console.WriteLine(sb);

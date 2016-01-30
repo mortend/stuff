@@ -9,14 +9,14 @@ namespace Stuff
     {
         public static List<string> GetFiles(this IEnumerable<string> args, string pattern)
         {
-            VerifySwitchesOrThrow(args);
-
-            if (!args.Any())
-                args = new[] { "." };
-
+            var array = args.ToArray();
             var result = new List<string>();
+            VerifySwitchesOrThrow(array);
 
-            foreach (var arg in args)
+            if (!array.Any())
+                array = new[] { "." };
+
+            foreach (var arg in array)
                 if (File.Exists(arg))
                     result.Add(Path.GetFullPath(arg));
                 else if (Directory.Exists(arg))
@@ -36,9 +36,8 @@ namespace Stuff
 
         public static string GetSingleArgumentOrThrow(this IEnumerable<string> args, string defValue = null)
         {
-            VerifySwitchesOrThrow(args);
-
             var array = args.ToArray();
+            VerifySwitchesOrThrow(array);
 
             if (array.Length == 1)
                 return array[0];

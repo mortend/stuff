@@ -38,7 +38,7 @@ namespace Stuff.Format
             if (c == Eof)
                 return false;
 
-            if (c == '"')
+            if (!_isConditional && c == '"')
             {
                 var sb = new StringBuilder();
 
@@ -67,7 +67,7 @@ namespace Stuff.Format
             }
 
             var cWasEscaped = false;
-            if (c == '\\' && Peek() == ' ')
+            if (!_isConditional && c == '\\' && Peek() == ' ')
             {
                 c = Read();
                 cWasEscaped = true;
@@ -78,7 +78,7 @@ namespace Stuff.Format
                 var sb = new StringBuilder();
                 sb.Append(c);
 
-                // Unquoted string: - _ . / @ $ % ( ) LETTER DIGIT
+                // Unquoted string: - _ . * / @ $ % ( ) LETTER DIGIT
                 for (; ;)
                 {
                     var d = Peek();
@@ -128,8 +128,6 @@ namespace Stuff.Format
                 case '|':
                     return ReadOperator(TokenType.Or, c, ref result);
                 case '{':
-                    _isConditional = false;
-                    break;
                 case ',':
                     _isConditional = false;
                     break;

@@ -87,6 +87,7 @@ namespace Stuff.Format
                     return true;
                 case '-':
                 case '.':
+                case '*':
                 case '/':
                 case '@':
                 case '$':

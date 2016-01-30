@@ -7,7 +7,7 @@ namespace Stuff
 {
     public struct FileLock : IDisposable
     {
-        static readonly Random _rand = new Random();
+        static readonly Random Rand = new Random();
         readonly LockFile[] _locks;
 
         public FileLock(params string[] filenames)
@@ -29,7 +29,7 @@ namespace Stuff
 
                 // Spin wait while another process owns the file(s),
                 // Some randomness helps with race conditions
-                Thread.Sleep(_rand.Next(200, 500));
+                Thread.Sleep(Rand.Next(200, 500));
             }
         }
 

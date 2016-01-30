@@ -5,16 +5,12 @@ namespace Stuff
 {
     public static class Log
     {
-        static readonly object _mutex = new object();
+        static readonly object Mutex = new object();
         public static bool EnableVerbose;
 
         public static void Fatal(string format, params object[] args)
         {
-            lock (_mutex)
-                if (args == null || args.Length == 0)
-                    Console.Error.WriteLine("FATAL ERROR: " + format);
-                else
-                    Console.Error.WriteLine("FATAL ERROR: " + format, args);
+            WriteLine(Console.Error, "FATAL ERROR: " + format, args);
         }
 
         public static void Error(string format, params object[] args)
@@ -35,25 +31,29 @@ namespace Stuff
 
         public static void WriteLine(string format, params object[] args)
         {
-            lock (_mutex)
+            WriteLine(Console.Out, format, args);
+        }
+
+        public static void WriteLine(TextWriter writer, string format, params object[] args)
+        {
+            lock (Mutex)
                 if (args == null || args.Length == 0)
-                    Console.WriteLine(format);
+                    writer.WriteLine(format);
                 else
-                    Console.WriteLine(format, args);
+                    writer.WriteLine(format, args);
         }
 
         static void WriteLine(TextWriter writer, ConsoleColor color, string format, params object[] args)
         {
-            lock (_mutex)
-                try
-                {
-                    Console.ForegroundColor = color;
-                    writer.WriteLine(format, args);
-                }
-                finally
-                {
-                    Console.ResetColor();
-                }
+            try
+            {
+                Console.ForegroundColor = color;
+                WriteLine(writer, format, args);
+            }
+            finally
+            {
+                Console.ResetColor();
+            }
         }
     }
 }

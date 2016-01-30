@@ -85,7 +85,7 @@ namespace Stuff.Core
                 try
                 {
                     // Use system zip command to preserve file permissions and links
-                    Shell.zip("-r", "--symlinks", zipFile, ".");
+                    Shell.Zip("-r", "--symlinks", zipFile, ".");
                 }
                 finally
                 {
@@ -118,10 +118,10 @@ namespace Stuff.Core
                             var pi = new FileInfo(p);
 
                             if (pi.Exists && pi.Length == fi.Length &&
-                                !Shell.readlink(p) && CompareFiles(pi, fi))
+                                !Shell.Readlink(p) && CompareFiles(pi, fi))
                             {
                                 Log.WriteLine("symlink " + Path.GetFullPath(f) + " -> " + p);
-                                Shell.ln("-sf", p, f);
+                                Shell.Ln("-sf", p, f);
                                 break;
                             }
                         }

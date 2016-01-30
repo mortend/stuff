@@ -56,11 +56,15 @@
     <Compile Include="Commands\Symlink.cs" />
     <Compile Include="Commands\Upload.cs" />
     <Compile Include="FileLock.cs" />
+    <Compile Include="Format\Parser.cs" />
     <Compile Include="Format\StuffFile.cs" />
     <Compile Include="Format\Lexer.cs" />
     <Compile Include="Format\Serializer.cs" />
     <Compile Include="Format\Strings.cs" />
     <Compile Include="Format\StuffFlags.cs" />
+    <Compile Include="Format\StuffItem.cs" />
+    <Compile Include="Format\StuffItemType.cs" />
+    <Compile Include="Format\StuffMap.cs" />
     <Compile Include="Format\Token.cs" />
     <Compile Include="Format\TokenType.cs" />
     <Compile Include="PlatformDetection.cs" />

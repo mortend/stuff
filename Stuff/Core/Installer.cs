@@ -11,14 +11,14 @@ namespace Stuff.Core
 {
     public class Installer
     {
-        public static bool Install(string filename, StuffFlags flags = 0, IEnumerable<string> optionalVars = null)
+        public static bool Install(string filename, StuffFlags flags = 0, IEnumerable<string> optionalDefines = null)
         {
             // Collect garbage from download cache
             Cache.AutoCollect();
-            return new Installer(filename, flags, optionalVars).Install();
+            return new Installer(filename, flags, optionalDefines).Install();
         }
 
-        public static bool InstallAll(IEnumerable<string> files, StuffFlags flags = 0, IEnumerable<string> optionalVars = null)
+        public static bool InstallAll(IEnumerable<string> files, StuffFlags flags = 0, IEnumerable<string> optionalDefines = null)
         {
             // Collect garbage from download cache
             Cache.AutoCollect();
@@ -31,7 +31,7 @@ namespace Stuff.Core
                     {
                         try
                         {
-                            if (!Install(file, flags, optionalVars))
+                            if (!Install(file, flags, optionalDefines))
                                 retval = false;
                         }
                         catch (Exception e)
@@ -45,13 +45,13 @@ namespace Stuff.Core
             return retval;
         }
 
-        public static bool IsUpToDate(string filename, StuffFlags flags = 0, IEnumerable<string> optionalVars = null)
+        public static bool IsUpToDate(string filename, StuffFlags flags = 0, IEnumerable<string> optionalDefines = null)
         {
             // Collect garbage from download cache
             Cache.AutoCollect();
             var parentDir = Path.GetDirectoryName(filename);
 
-            foreach (var item in StuffFile.Load(filename, flags, optionalVars))
+            foreach (var item in StuffFile.Load(filename, flags, optionalDefines))
             {
                 var itemKey = item.Key.Replace('/', Path.DirectorySeparatorChar);
                 var itemFile = Path.Combine(parentDir, ".stuff", itemKey);
@@ -95,12 +95,12 @@ namespace Stuff.Core
         readonly List<Task> _tasks = new List<Task>();
         bool _retval = true;
 
-        Installer(string filename, StuffFlags flags, IEnumerable<string> optionalVars)
+        Installer(string filename, StuffFlags flags, IEnumerable<string> optionalDefines)
         {
             _stuffFile = Path.GetFullPath(filename);
             _parentDirectory = Path.GetDirectoryName(_stuffFile);
             _flags = flags;
-            _optionalVars = optionalVars;
+            _optionalVars = optionalDefines;
         }
 
         bool Install()
@@ -168,7 +168,7 @@ namespace Stuff.Core
                         if (PlatformDetection.IsWindows)
                             ZipFile.ExtractToDirectory(file, targetDir);
                         else // Use system unzip command to preserve file permissions and links (That did not work as wanted in mono)
-                            Shell.unzip(file, "-d", targetDir);
+                            Shell.Unzip(file, "-d", targetDir);
 
                         Directory.CreateDirectory(Path.GetDirectoryName(itemFile));
                         File.WriteAllText(itemFile, item.Value);

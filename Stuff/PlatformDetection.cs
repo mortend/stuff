@@ -6,40 +6,40 @@ namespace Stuff
 {
     public static class PlatformDetection
     {
-        public readonly static bool IsWindows;
-        public readonly static bool IsLinux;
-        public readonly static bool IsMac;
-        public readonly static bool IsArm;
+        public static readonly bool IsWindows;
+        public static readonly bool IsLinux;
+        public static readonly bool IsMac;
+        public static readonly bool IsArm;
 
         static PlatformDetection()
         {
             IsWindows = Path.DirectorySeparatorChar == '\\';
 
-            if (!IsWindows)
+            if (IsWindows)
+                return;
+
+            try
             {
-                try
+                _Utsname utsname;
+                if (Mono_Posix_Syscall_uname(out utsname) == 0)
                 {
-                    _Utsname utsname;
-                    if (Mono_Posix_Syscall_uname(out utsname) == 0)
+                    try
                     {
-                        try
-                        {
-                            var sysname = Marshal.PtrToStringAnsi(utsname.sysname);
-                            var machine = Marshal.PtrToStringAnsi(utsname.machine);
-                            IsLinux = sysname == "Linux";
-                            IsMac = sysname == "Darwin";
-                            IsArm = machine.StartsWith("arm");
-                        }
-                        finally
-                        {
-                            free(utsname._buf_);
-                        }
+                        var sysname = Marshal.PtrToStringAnsi(utsname.sysname);
+                        var machine = Marshal.PtrToStringAnsi(utsname.machine);
+                        IsLinux = sysname == "Linux";
+                        IsMac = sysname == "Darwin";
+                        IsArm = machine.StartsWith("arm");
+                    }
+                    finally
+                    {
+                        free(utsname._buf_);
                     }
                 }
-                catch (Exception e)
-                {
-                    Log.Warning("uname() failed: " + e.Message);
-                }
+            }
+            catch (Exception e)
+            {
+                Log.Warning("uname() failed: " + e.Message);
             }
         }
 
