@@ -2,16 +2,50 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 
 namespace Stuff
 {
     public static class Arguments
     {
+        static readonly bool[] Invalid;
+
+        static Arguments()
+        {
+            var list = new List<bool>();
+            foreach (var c in Path.GetInvalidPathChars().Concat(new [] { '*' }))
+            {
+                int i = c;
+                while (i >= list.Count)
+                    list.Add(false);
+                list[i] = true;
+            }
+
+            Invalid = list.ToArray();
+        }
+
+        public static bool IsValidPath(this string path)
+        {
+            if (string.IsNullOrEmpty(path))
+                return false;
+
+            for (int i = 0; i < path.Length; i++)
+                if (path[i] < Invalid.Length && Invalid[path[i]])
+                    return false;
+
+            return true;
+        }
+
+        public static bool IsFullPath(this string path)
+        {
+            return path.IsValidPath() && Path.IsPathRooted(path);
+        }
+
         public static List<string> GetFiles(this IEnumerable<string> args, string pattern)
         {
             var array = args.ToArray();
             var result = new List<string>();
-            VerifySwitchesOrThrow(array);
+            VerifySwitches(array);
 
             if (!array.Any())
                 array = new[] { "." };
@@ -34,10 +68,10 @@ namespace Stuff
             return result;
         }
 
-        public static string GetSingleArgumentOrThrow(this IEnumerable<string> args, string defValue = null)
+        public static string GetSingleArgument(this IEnumerable<string> args, string defValue = null)
         {
             var array = args.ToArray();
-            VerifySwitchesOrThrow(array);
+            VerifySwitches(array);
 
             if (array.Length == 1)
                 return array[0];
@@ -45,10 +79,10 @@ namespace Stuff
             if (array.Length == 0 && defValue != null)
                 return defValue;
 
-            throw new ArgumentException("Expected one argument, but " + FlattenArgs(array) + " (" + array.Length + ") were given");
+            throw new ArgumentException("Expected one argument, but " + array.JoinQuoted() + " (" + array.Length + ") were given");
         }
 
-        public static void VerifySwitchesOrThrow(this IEnumerable<string> args)
+        public static void VerifySwitches(this IEnumerable<string> args)
         {
             List<string> invalidSwitches = null;
 
@@ -64,23 +98,55 @@ namespace Stuff
             }
 
             if (invalidSwitches != null)
-                throw new ArgumentException("Invalid command line switch(es): " + FlattenArgs(invalidSwitches));
+                throw new ArgumentException("Invalid command line switch(es): " + invalidSwitches.JoinQuoted());
         }
 
-        public static string FlattenArgs(this IEnumerable<string> args)
+        public static string JoinQuoted(this IEnumerable<string> args)
         {
             return string.Join("', '", args).Quote();
         }
 
         public static string Relative(this string filename)
         {
-            var dir = Directory.GetCurrentDirectory();
+            return filename.Relative(Directory.GetCurrentDirectory());
+        }
+
+        public static string Relative(this string filename, string dir)
+        {
+            if (filename == dir)
+                return "";
+
+            dir = dir.TrimEnd(Path.DirectorySeparatorChar);
             if (dir.Length > 1 &&
                 filename.Length > dir.Length &&
                 filename.ToUpper().StartsWith(dir.ToUpper()))
-                filename = filename.Substring(dir.Length + 1);
+                return filename.Substring(dir.Length + 1);
 
-            return filename;
+            if (dir.IndexOf(Path.DirectorySeparatorChar) == -1 ||
+                filename.IndexOf(Path.DirectorySeparatorChar) == -1)
+                return filename;
+
+            var dirParts = dir.Split(Path.DirectorySeparatorChar);
+            var fileParts = filename.Split(Path.DirectorySeparatorChar);
+
+            int s = 0;
+            while (s < Math.Min(dirParts.Length, fileParts.Length - 1) && dirParts[s] == fileParts[s])
+                s++;
+
+            var sb = new StringBuilder();
+
+            for (int i = s; i < dirParts.Length; i++)
+                sb.Append(".." + Path.DirectorySeparatorChar);
+
+            for (int i = s; i < fileParts.Length - 1; i++)
+                sb.Append(fileParts[i] + Path.DirectorySeparatorChar);
+
+            if (!string.IsNullOrEmpty(fileParts.Last()))
+                sb.Append(fileParts.Last());
+            else if (sb.Length > 0)
+                sb.Remove(sb.Length - 1, 1);
+
+            return sb.ToString();
         }
 
         public static string Quote(this string str)

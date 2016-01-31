@@ -46,7 +46,7 @@ namespace Stuff.Commands
             if (packer.Name == null)
                 throw new ArgumentException("--name was not specified");
 
-            packer.Pack(input.GetSingleArgumentOrThrow("."));
+            packer.Pack(input.GetSingleArgument("."));
         }
     }
 }

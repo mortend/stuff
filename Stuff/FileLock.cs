@@ -43,7 +43,7 @@ namespace Stuff
         {
             return _locks.Length == 0
                 ? "(empty)"
-                : _locks.Select(x => x.Filename.Relative()).FlattenArgs();
+                : _locks.Select(x => x.Filename.Relative()).JoinQuoted();
         }
 
         bool TryAcquireAll()
