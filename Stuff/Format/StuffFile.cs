@@ -105,36 +105,25 @@ namespace Stuff.Format
                     {
                         case StuffItemType.Include:
                         {
-                            var filename = Path.GetFullPath(
-                                            Path.Combine(file.ParentDirectory,
-                                                item.Value.Replace('/', Path.DirectorySeparatorChar)));
+                            var filename = item.Value.Replace('/', Path.DirectorySeparatorChar);
 
-                            if (map.Files.Contains(filename))
-                                throw new InvalidOperationException("Circular include");
-
-                            if (includeResolver == null)
-                                throw new NotSupportedException("'include' is not supported because an 'includeResolver' was not provided");
-
-                            if (File.Exists(filename))
+                            if (filename.IsValidPath())
                             {
-                                var includeFile = new StuffFile(filename, file.Defines);
-                                includeFile.Parse(includeResolver(filename));
-                                Flatten(map, includeFile, includeResolver);
-                                break;
+                                filename = Path.GetFullPath(Path.Combine(file.ParentDirectory, filename));
+
+                                if (File.Exists(filename))
+                                {
+                                    Include(filename, map, file, includeResolver);
+                                    break;
+                                }
                             }
 
                             if (filename.IndexOf('*') == -1)
-                            {
                                 Log.Verbose(file.Filename.Relative() + "(" + item.LineNumber + "): File not found");
-                                break;
-                            }
-
-                            foreach (var foundFile in Directory.EnumerateFiles(file.ParentDirectory, filename))
-                            {
-                                var includeFile = new StuffFile(foundFile, file.Defines);
-                                includeFile.Parse(includeResolver(foundFile));
-                                Flatten(map, includeFile, includeResolver);
-                            }
+                            else
+                                foreach (var foundFile in Directory.EnumerateFiles(file.ParentDirectory, filename))
+                                    if (!map.Files.Contains(foundFile))
+                                        Include(foundFile, map, file, includeResolver);
                             break;
                         }
                         case StuffItemType.Append:
@@ -156,6 +145,19 @@ namespace Stuff.Format
                     throw new FormatException(file.Filename.Relative() + "(" + item.LineNumber + "): " + e.Message, e);
                 }
             }
+        }
+
+        static void Include(string filename, StuffMap map, StuffFile file, Func<string, string> includeResolver = null)
+        {
+            if (map.Files.Contains(filename))
+                throw new InvalidOperationException("Circular include");
+
+            if (includeResolver == null)
+                throw new NotSupportedException("'include' is not supported because an 'includeResolver' was not provided");
+
+            var includeFile = new StuffFile(filename, file.Defines);
+            includeFile.Parse(includeResolver(filename));
+            Flatten(map, includeFile, includeResolver);
         }
 
         public void Add(string key, string value, int lineNumber, StuffItemType type)
