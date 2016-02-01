@@ -1,38 +1,116 @@
-﻿using System.Collections.Generic;
+using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 
 namespace Stuff.Format
 {
     public static class Serializer
     {
-        public static string StringifyStuff(this Dictionary<string, string> stuff)
+        public static IEnumerable<T> GetArray<T>(this Dictionary<string, string> file, string name, Func<string, T> converter)
+        {
+            foreach (var e in file.GetArray(name))
+                yield return converter(e);
+        }
+
+        public static IEnumerable<string> GetArray(this Dictionary<string, string> file, string name)
+        {
+            string array;
+            return file.TryGetValue(name, out array)
+                ? array.Lines()
+                : new string[0];
+        }
+
+        public static IEnumerable<string> Lines(this string array)
+        {
+            foreach (var line in array.Split('\n'))
+                    if (!string.IsNullOrWhiteSpace(line))
+                        yield return line;
+        }
+
+        public static string StringifyStuff(
+            this IEnumerable<KeyValuePair<string, string>> stuff,
+            bool skipEmpty = false,
+            string indent = "  ")
+        {
+            return StringifyStuff(
+                stuff.Select(x => new KeyValuePair<string, object>(x.Key,
+                    x.Value != null ? x.Value.Split('\n') : null)),
+                skipEmpty, indent);
+        }
+
+        public static string StringifyStuff(
+            this IEnumerable<KeyValuePair<string, object>> stuff,
+            bool skipEmpty = false,
+            string indent = "  ")
         {
             var sb = new StringBuilder();
 
             foreach (var item in stuff)
             {
-                sb.Append(item.Key.Literal());
-                sb.Append(": ");
-                if (string.IsNullOrEmpty(item.Value) ||
-                    item.Value.IndexOf('\n') == -1)
-                    sb.Append(item.Value.Literal());
-                else
+                if (!(item.Value is string) &&
+                    item.Value is IEnumerable)
                 {
-                    sb.Append("[\n");
-                    foreach (var e in item.Value.Split('\n'))
-                        sb.Append("    " + e.Literal() + "\n");
+                    var list = item.Value as IReadOnlyList<object>;
+                    if (list == null)
+                    {
+                        list = new List<object>();
+                        foreach (var e in (IEnumerable)item.Value)
+                            ((List<object>)list).Add(e);
+                    }
+
+                    if (skipEmpty && list.Count == 0)
+                        continue;
+
+                    sb.Append(item.Key.Literal());
+                    sb.Append(": [\n");
+
+                    foreach (var e in list)
+                    {
+                        sb.Append(indent);
+                        sb.Append(e.Literal());
+                        sb.AppendLine();
+                    }
+
                     sb.Append(']');
                 }
-                sb.Append('\n');
+                else
+                {
+                    var value = item.Value != null
+                        ? item.Value.ToString()
+                        : null;
+                    if (skipEmpty && string.IsNullOrEmpty(value))
+                        continue;
+
+                    sb.Append(item.Key.Literal());
+                    sb.Append(": ");
+                    sb.Append(value.Literal());
+                }
+
+                sb.AppendLine();
             }
 
             return sb.ToString().Trim();
         }
 
-        public static void SaveStuff(this Dictionary<string, string> stuff, string filename)
+        public static void SaveStuff(
+            this IEnumerable<KeyValuePair<string, string>> stuff,
+            string filename,
+            bool skipEmpty = false,
+            string indent = "  ")
         {
-            File.WriteAllText(filename, stuff.StringifyStuff());
+            File.WriteAllText(filename, stuff.StringifyStuff(skipEmpty, indent));
+        }
+
+        public static void SaveStuff(
+            this IEnumerable<KeyValuePair<string, object>> stuff,
+            string filename,
+            bool skipEmpty = false,
+            string indent = "  ")
+        {
+            File.WriteAllText(filename, stuff.StringifyStuff(skipEmpty, indent));
         }
     }
 }

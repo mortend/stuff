@@ -4,11 +4,12 @@ namespace Stuff.Format
 {
     public static class Strings
     {
-        public static string Literal(this string s)
+        public static string Literal(this object o)
         {
-            if (s == null)
+            if (o == null)
                 return "null";
 
+            var s = o.ToString();
             if (s != "if" &&
                 s != "else" &&
                 s != "null" &&
