@@ -72,6 +72,7 @@ namespace Stuff.Commands
 
                             var bytes = web.UploadFile(url, uploadFile);
                             var logFile = Path.Combine(stuffDir, item.Value + ".log");
+                            Log.Verbose("out " + logFile.Relative());
                             File.WriteAllBytes(logFile, bytes);
                             result.Add(item.Key, GetUrl(logFile, bytes));
                             sizes.Add(item.Key, new FileInfo(uploadFile).Length);
