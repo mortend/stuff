@@ -113,6 +113,15 @@ namespace Stuff
 
         public static string Relative(this string filename, string dir)
         {
+            if (PlatformDetection.IsWindows)
+            {
+                // Convert drive letters to uppercase to avoid bugs:
+                if (filename.Length > 1 && filename[1] == ':' && char.IsLower(filename[0]))
+                    filename = char.ToUpper(filename[0]) + filename.Substring(1);
+                if (dir.Length > 1 && dir[1] == ':' && char.IsLower(dir[0]))
+                    dir = char.ToUpper(dir[0]) + dir.Substring(1);
+            }
+
             if (filename == dir)
                 return "";
 
