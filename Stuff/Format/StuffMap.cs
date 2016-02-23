@@ -4,7 +4,7 @@ namespace Stuff.Format
 {
     public class StuffMap : Dictionary<string, StuffItem>
     {
-        public readonly HashSet<string> Files = new HashSet<string>();
+        public readonly HashSet<string> FilesUpper = new HashSet<string>();
 
         public Dictionary<string, string> Flatten()
         {

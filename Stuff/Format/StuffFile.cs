@@ -95,7 +95,7 @@ namespace Stuff.Format
 
         static void Flatten(StuffMap map, StuffFile file, Func<string, string> includeResolver = null)
         {
-            map.Files.Add(file.Filename);
+            map.FilesUpper.Add(file.Filename.ToUpperInvariant());
 
             foreach (var item in file)
             {
@@ -122,7 +122,7 @@ namespace Stuff.Format
                                 Log.Verbose(file.Filename.Relative() + "(" + item.LineNumber + "): File not found");
                             else
                                 foreach (var foundFile in Directory.EnumerateFiles(file.ParentDirectory, filename))
-                                    if (!map.Files.Contains(foundFile))
+                                    if (!map.FilesUpper.Contains(foundFile.ToUpperInvariant()))
                                         Include(foundFile, map, file, includeResolver);
                             break;
                         }
@@ -149,8 +149,9 @@ namespace Stuff.Format
 
         static void Include(string filename, StuffMap map, StuffFile file, Func<string, string> includeResolver = null)
         {
-            if (map.Files.Contains(filename))
-                throw new InvalidOperationException("Circular include");
+            // Early out on circular include
+            if (map.FilesUpper.Contains(filename.ToUpperInvariant()))
+                return;
 
             if (includeResolver == null)
                 throw new NotSupportedException("'include' is not supported because an 'includeResolver' was not provided");
