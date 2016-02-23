@@ -176,7 +176,7 @@ namespace Stuff.Commands
 
             string GetFolderGuid(string path)
             {
-                path = path.Replace('/', '\\');
+                path = path.Replace('/', Path.DirectorySeparatorChar);
 
                 string guid;
                 if (!_solutionFolders.TryGetValue(path, out guid))
