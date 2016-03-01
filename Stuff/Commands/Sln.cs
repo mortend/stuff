@@ -70,7 +70,7 @@ namespace Stuff.Commands
 
                 try
                 {
-                    if (!flags.HasFlag(StuffFlags.Force) &&
+                    if (flags == 0 &&
                         File.Exists(outName) &&
                         File.GetLastWriteTimeUtc(filename) <=
                             File.GetLastWriteTimeUtc(outName))
