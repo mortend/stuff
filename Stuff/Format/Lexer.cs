@@ -101,7 +101,8 @@ namespace Stuff.Format
                 switch (result.String)
                 {
                     case "include":
-                        result.Type = TokenType.Include;
+                    case "require":
+                        result.Type = TokenType.Require;
                         return true;
                     case "if":
                         _isConditional = true;

@@ -101,7 +101,7 @@ namespace Stuff.Format
         bool TryParseInclude(bool parentCond, string prefix)
         {
             Token token;
-            if (!TryParse(TokenType.Include, out token))
+            if (!TryParse(TokenType.Require, out token))
                 return false;
 
             if (!string.IsNullOrEmpty(prefix))

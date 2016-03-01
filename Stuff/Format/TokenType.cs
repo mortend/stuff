@@ -3,7 +3,7 @@
     public enum TokenType
     {
         None,
-        Include,
+        Require,
         If,
         Else,
         Null,
