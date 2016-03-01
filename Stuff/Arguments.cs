@@ -108,7 +108,16 @@ namespace Stuff
 
         public static string Relative(this string filename)
         {
-            return filename.Relative(Directory.GetCurrentDirectory());
+            try
+            {
+                return filename.Relative(Directory.GetCurrentDirectory());
+            }
+            catch
+            {
+                // GetCurrentDirectory() can throw on OS X if there's no current directory.
+                // If that happens just return the original filename
+                return filename;
+            }
         }
 
         public static string Relative(this string filename, string dir)
@@ -150,10 +159,9 @@ namespace Stuff
             for (int i = s; i < fileParts.Length - 1; i++)
                 sb.Append(fileParts[i] + Path.DirectorySeparatorChar);
 
+            // Keep trailing slash if specified
             if (!string.IsNullOrEmpty(fileParts.Last()))
                 sb.Append(fileParts.Last());
-            else if (sb.Length > 0)
-                sb.Remove(sb.Length - 1, 1);
 
             return sb.ToString();
         }
