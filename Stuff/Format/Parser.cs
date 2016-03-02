@@ -33,7 +33,7 @@ namespace Stuff.Format
             while (_index < Count)
                 if (!TryParseKeyValues(cond, prefix) &&
                     !TryParseIfElse(cond, prefix) &&
-                    !TryParseInclude(cond, prefix))
+                    !TryParseRequire(cond, prefix))
                     break;
         }
 
@@ -98,22 +98,22 @@ namespace Stuff.Format
             return true;
         }
 
-        bool TryParseInclude(bool parentCond, string prefix)
+        bool TryParseRequire(bool parentCond, string prefix)
         {
             Token token;
             if (!TryParse(TokenType.Require, out token))
                 return false;
 
             if (!string.IsNullOrEmpty(prefix))
-                throw SyntaxError(token, "Include not supported in object");
+                throw SyntaxError(token, "'require' is not supported inside an object");
 
             if (!TryParse(TokenType.String, out token))
-                throw SyntaxError(token, "Expected a filename to include");
+                throw SyntaxError(token, "Expected a filename to 'require'");
 
             if (parentCond || _file.Defines == null)
-                _file.Add(null, token.String, token.LineNumber, StuffItemType.Include);
+                _file.Add(null, token.String, token.LineNumber, StuffItemType.Require);
 
-            ParseEndOfLine("Expected newline to end include");
+            ParseEndOfLine("Expected newline to end 'require'");
             return true;
         }
 

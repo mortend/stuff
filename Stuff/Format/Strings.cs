@@ -14,6 +14,7 @@ namespace Stuff.Format
                 s != "else" &&
                 s != "null" &&
                 s != "include" &&
+                s != "require" &&
                 IsKey(s))
                 return s;
 

@@ -31,7 +31,7 @@ namespace Stuff.Format
             return Parse(filename, File.ReadAllText(filename), File.ReadAllText, flags, optionalDefines);
         }
 
-        public static Dictionary<string, string> Parse(string filename, string stuff, Func<string, string> includeResolver = null, StuffFlags flags = 0, IEnumerable<string> optionalDefines = null)
+        public static Dictionary<string, string> Parse(string filename, string stuff, Func<string, string> requireResolver = null, StuffFlags flags = 0, IEnumerable<string> optionalDefines = null)
         {
             var file = new StuffFile(
                 filename,
@@ -42,11 +42,11 @@ namespace Stuff.Format
                             .Select(x => x.ToUpper())));
 
             file.Parse(stuff, flags.HasFlag(StuffFlags.Print));
-            var result = file.Flatten(includeResolver).Flatten();
+            var result = file.Flatten(requireResolver).Flatten();
 
             // Workaround to avoid side-effect when StuffFlags.AcceptAll is set
             if (flags.HasFlag(StuffFlags.AcceptAll))
-                foreach (var e in Parse(filename, stuff, includeResolver, 0, optionalDefines))
+                foreach (var e in Parse(filename, stuff, requireResolver, 0, optionalDefines))
                     result[e.Key] = e.Value;
 
             if (flags.HasFlag(StuffFlags.Print))
@@ -86,14 +86,14 @@ namespace Stuff.Format
             parser.Parse();
         }
 
-        public StuffMap Flatten(Func<string, string> includeResolver = null)
+        public StuffMap Flatten(Func<string, string> requireResolver = null)
         {
             var map = new StuffMap();
-            Flatten(map, this, includeResolver);
+            Flatten(map, this, requireResolver);
             return map;
         }
 
-        static void Flatten(StuffMap map, StuffFile file, Func<string, string> includeResolver = null)
+        static void Flatten(StuffMap map, StuffFile file, Func<string, string> requireResolver = null)
         {
             map.AddFile(file.Filename);
 
@@ -103,7 +103,7 @@ namespace Stuff.Format
                 {
                     switch (item.Type)
                     {
-                        case StuffItemType.Include:
+                        case StuffItemType.Require:
                         {
                             var filename = item.Value.Replace('/', Path.DirectorySeparatorChar);
 
@@ -113,7 +113,7 @@ namespace Stuff.Format
 
                                 if (File.Exists(filename))
                                 {
-                                    Include(filename, map, file, includeResolver);
+                                    Require(filename, map, file, requireResolver);
                                     break;
                                 }
                             }
@@ -123,7 +123,7 @@ namespace Stuff.Format
                             else
                                 foreach (var foundFile in Directory.EnumerateFiles(file.ParentDirectory, filename))
                                     if (!map.ContainsFile(foundFile))
-                                        Include(foundFile, map, file, includeResolver);
+                                        Require(foundFile, map, file, requireResolver);
                             break;
                         }
                         case StuffItemType.Append:
@@ -147,18 +147,18 @@ namespace Stuff.Format
             }
         }
 
-        static void Include(string filename, StuffMap map, StuffFile file, Func<string, string> includeResolver = null)
+        static void Require(string filename, StuffMap map, StuffFile file, Func<string, string> requireResolver = null)
         {
             // Early out on circular include
             if (map.ContainsFile(filename))
                 return;
 
-            if (includeResolver == null)
-                throw new NotSupportedException("'include' is not supported because an 'includeResolver' was not provided");
+            if (requireResolver == null)
+                throw new NotSupportedException("'require' is not supported because a 'requireResolver' was not provided");
 
             var includeFile = new StuffFile(filename, file.Defines);
-            includeFile.Parse(includeResolver(filename));
-            Flatten(map, includeFile, includeResolver);
+            includeFile.Parse(requireResolver(filename));
+            Flatten(map, includeFile, requireResolver);
         }
 
         public void Add(string key, string value, int lineNumber, StuffItemType type)

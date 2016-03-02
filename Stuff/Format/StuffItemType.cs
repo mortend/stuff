@@ -4,6 +4,6 @@ namespace Stuff.Format
     {
         None,
         Append,
-        Include
+        Require
     }
 }
