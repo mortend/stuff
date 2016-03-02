@@ -12,6 +12,11 @@ namespace Stuff.Commands
             get { return "symlink"; }
         }
 
+        public override string Description
+        {
+            get { return "Finds duplicate files in a directory tree and replaces with symlinks"; }
+        }
+
         public override void Help(IEnumerable<string> args)
         {
             WriteUsage("<directory>");
