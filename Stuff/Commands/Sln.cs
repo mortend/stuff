@@ -160,7 +160,7 @@ namespace Stuff.Commands
                         relativeName = relativeName.Substring(_relativeHead.Length);
 
                     _projectGuids.Add(guid);
-                    _nestedProjects.Add(guid, folderGuid);
+                    _nestedProjects[guid] = folderGuid;
 
                     _sln.AppendLine("Project(\"{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}\") = \"" +
                                     name + "\", \"" + relativeName.Replace('/', '\\') + "\", \"" + guid + "\"");
@@ -186,9 +186,9 @@ namespace Stuff.Commands
                     var name = Path.GetFileName(path);
 
                     if (!string.IsNullOrEmpty(parent))
-                        _nestedProjects.Add(guid, GetFolderGuid(parent));
+                        _nestedProjects[guid] = GetFolderGuid(parent);
 
-                    _solutionFolders.Add(path, guid);
+                    _solutionFolders[path] = guid;
                     _sln.AppendLine("Project(\"{2150E333-8FDC-42A3-9474-1A3956D46DE8}\") = \"" +
                                     name + "\", \"" + name + "\", \"" + guid + "\"");
                     _sln.AppendLine("EndProject");

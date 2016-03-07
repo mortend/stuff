@@ -168,7 +168,7 @@ namespace Stuff.Format
                     switch (token.Punctuation)
                     {
                         case '!':
-                            return !ParseExpression(Precedence.Not);
+                            return !ParseExpression(Precedence.Not) || _file.Defines == null;
                         case '(':
                         {
                             var result = ParseExpression();

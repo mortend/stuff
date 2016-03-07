@@ -47,7 +47,8 @@ namespace Stuff.Format
             // Workaround to avoid side-effect when StuffFlags.AcceptAll is set
             if (flags.HasFlag(StuffFlags.AcceptAll))
                 foreach (var e in Parse(filename, stuff, requireResolver, 0, optionalDefines))
-                    result[e.Key] = e.Value;
+                    if (!result.ContainsKey(e.Key) || result[e.Key].IndexOf('\n') == -1)
+                        result[e.Key] = e.Value;
 
             if (flags.HasFlag(StuffFlags.Print))
                 Log.WriteLine(result.StringifyStuff());
