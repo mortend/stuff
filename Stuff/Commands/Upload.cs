@@ -12,15 +12,8 @@ namespace Stuff.Commands
 {
     class Upload : Command
     {
-        public override string Name
-        {
-            get { return "upload"; }
-        }
-
-        public override string Description
-        {
-            get { return "Uploads stuff to remote server based on *.stuff-upload files"; }
-        }
+        public override string Name => "upload";
+        public override string Description => "Uploads stuff to remote server based on *.stuff-upload files";
 
         public override void Help(IEnumerable<string> args)
         {
@@ -37,14 +30,14 @@ namespace Stuff.Commands
             string url = null;
             string apiToken = null;
             string outDir = null;
-            var p = new OptionSet
-            {
-                { "u=|url=", x => url = x },
-                { "a=|api-token=", x => apiToken = x },
-                { "o=|out-dir=|output-dir=", x => outDir = x },
-            };
-
-            var extra = p.Parse(args);
+            var files = new OptionSet
+                {
+                    { "u=|url=", x => url = x },
+                    { "a=|api-token=", x => apiToken = x },
+                    { "o=|out-dir=|output-dir=", x => outDir = x },
+                }
+                .Parse(args)
+                .GetFiles("*.stuff-upload");
 
             if (string.IsNullOrEmpty(url))
                 throw new ArgumentException("--url was not specified");
@@ -52,7 +45,7 @@ namespace Stuff.Commands
             if (outDir != null)
                 Shell.CreateDirectory(outDir);
 
-            foreach (var f in extra.GetFiles("*.stuff-upload"))
+            foreach (var f in files)
             {
                 var result = new Dictionary<string, string>();
                 var sizes = new Dictionary<string, long>();
@@ -87,12 +80,12 @@ namespace Stuff.Commands
                 var stuffFile = Path.Combine(stuffDir, Path.GetFileNameWithoutExtension(f) + ".stuff");
                 Log.Verbose("out " + stuffFile.Relative());
 
-                using (var w = new StreamWriter(stuffFile) { NewLine = "\n" })
+                using (var w = new StreamWriter(stuffFile) {NewLine = "\n"})
                 {
                     foreach (var item in result)
                     {
-                        var line = "/* " +
-                                   ConvertBytesToMegabytes(sizes[item.Key]).ToString("0.00", CultureInfo.InvariantCulture) +
+                        var line = "/* " + ConvertBytesToMegabytes(sizes[item.Key])
+                                       .ToString("0.00", CultureInfo.InvariantCulture) +
                                    "MB */ " + item.Key.Literal() + ": " + item.Value.Literal();
                         Console.WriteLine(line);
                         w.WriteLine(line);
@@ -121,9 +114,11 @@ namespace Stuff.Commands
         List<string> GetLinks(string message)
         {
             var list = new List<string>();
-            var urlRx = new Regex(@"((https?|ftp|file)\://|www.)[A-Za-z0-9\.\-]+(/[A-Za-z0-9\?\&\=;\+!'\(\)\*\-\._~%]*)*", RegexOptions.IgnoreCase);
+            var matches = new Regex(
+                    @"((https?|ftp|file)\://|www.)[A-Za-z0-9\.\-]+(/[A-Za-z0-9\?\&\=;\+!'\(\)\*\-\._~%]*)*",
+                    RegexOptions.IgnoreCase)
+                .Matches(message);
 
-            MatchCollection matches = urlRx.Matches(message);
             foreach (Match match in matches)
                 if (match.Value.Contains("://"))
                     list.Add(match.Value);

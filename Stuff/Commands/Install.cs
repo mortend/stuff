@@ -8,15 +8,8 @@ namespace Stuff.Commands
 {
     class Install : Command
     {
-        public override string Name
-        {
-            get { return "install"; }
-        }
-
-        public override string Description
-        {
-            get { return "Downloads and installs stuff defined by *.stuff files"; }
-        }
+        public override string Name => "install";
+        public override string Description => "Downloads and installs stuff defined by *.stuff files";
 
         public override void Help(IEnumerable<string> args)
         {
@@ -34,18 +27,17 @@ namespace Stuff.Commands
         {
             var flags = StuffFlags.None;
             var defines = new List<string>(StuffFile.DefaultDefines);
-            var p = new OptionSet
-            {
-                { "a|all", x => flags |= StuffFlags.AcceptAll },
-                { "f|force", x => flags |= StuffFlags.Force },
-                { "D=", defines.Add },
-                { "U=", x => defines.Remove(x) }
-            };
+            var files = new OptionSet
+                {
+                    { "a|all", x => flags |= StuffFlags.AcceptAll },
+                    { "f|force", x => flags |= StuffFlags.Force },
+                    { "D=", defines.Add },
+                    { "U=", x => defines.Remove(x) }
+                }
+                .Parse(args)
+                .GetFiles("*.stuff");
 
-            if (!Installer.InstallAll(
-                    p.Parse(args).GetFiles("*.stuff"),
-                    flags,
-                    defines))
+            if (!Installer.InstallAll(files, flags, defines))
                 throw new Exception("Install failed");
         }
     }

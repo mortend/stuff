@@ -17,7 +17,7 @@ namespace Stuff
             new Collect(),
             new Parse(),
             new Sln(),
-            new Symlink(),
+            new Symlink()
         };
 
         public override void Help(IEnumerable<string> args)
@@ -38,16 +38,14 @@ namespace Stuff
             var showHelp = false;
             var showVersion = false;
             var showCmdRef = false;
-
-            var p = new OptionSet
-            {
-                { "h|?|help", x => showHelp = x != null },
-                { "v|verbose", x => Log.EnableVerbose = x != null },
-                { "version", x => showVersion = x != null },
-                { "cmd-ref", x => showCmdRef = x != null },
-            };
-
-            var extra = p.Parse(args);
+            var input = new OptionSet
+                {
+                    {"h|?|help", x => showHelp = x != null},
+                    {"v|verbose", x => Log.EnableVerbose = x != null},
+                    {"version", x => showVersion = x != null},
+                    {"cmd-ref", x => showCmdRef = x != null}
+                }
+                .Parse(args);
 
             if (showVersion)
             {
@@ -62,22 +60,22 @@ namespace Stuff
                 foreach (var cmd in _commands)
                     WriteReference(cmd.Name, "--help");
             }
-            else if (extra.Count == 0) // Implicit help on root command
+            else if (input.Count == 0) // Implicit help on root command
             {
-                Help(extra);
+                Help(input);
             }
             else
             {
-                var cmdName = extra.First();
+                var cmdName = input.First();
                 var cmd = _commands.FirstOrDefault(x => x.Name == cmdName);
 
                 if (cmd == null)
                     throw new ArgumentException(cmdName.Quote() + " is not a valid command\n\nType '" + Root + " --help' to list available commands");
 
                 if (showHelp)
-                    cmd.Help(extra.Skip(1));
+                    cmd.Help(input.Skip(1));
                 else
-                    cmd.Execute(extra.Skip(1));
+                    cmd.Execute(input.Skip(1));
             }
         }
 

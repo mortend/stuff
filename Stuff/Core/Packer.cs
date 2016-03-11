@@ -137,7 +137,7 @@ namespace Stuff.Core
         static bool CompareFiles(FileInfo a, FileInfo b)
         {
             using (var aStream = a.OpenRead())
-            using (var bStream = a.OpenRead())
+            using (var bStream = b.OpenRead())
             {
                 // 512KB
                 const int bufSize = 512 * 1024;

@@ -8,23 +8,15 @@ namespace Stuff
 {
     public abstract class Command
     {
-        public virtual string Name
-        {
-            get { return null; }
-        }
-
-        public virtual string Description
-        {
-            get { return null; }
-        }
+        public virtual string Name => null;
+        public virtual string Description => null;
 
         public abstract void Help(IEnumerable<string> args);
         public abstract void Execute(IEnumerable<string> args);
 
         protected int ColumnWidth
         {
-            get;
-            set;
+            get; set;
         }
 
         protected void WriteRow(string option, string description = null)
@@ -60,17 +52,15 @@ namespace Stuff
             Console.Write(line);
         }
 
-        private static string _root;
+        static string _root;
         public static string Root
         {
             get { return _root ?? (_root = ExeName); }
             set { _root = value; }
         }
 
-        public static string ExeName
-        {
-            get { return Path.GetFileNameWithoutExtension(Assembly.GetExecutingAssembly().Location).Replace('-', ' '); }
-        }
+        public static string ExeName =>
+            Path.GetFileNameWithoutExtension(Assembly.GetExecutingAssembly().Location).Replace('-', ' ');
 
         public static string ExeVersion
         {

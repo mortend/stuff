@@ -7,15 +7,8 @@ namespace Stuff.Commands
 {
     class Pack : Command
     {
-        public override string Name
-        {
-            get { return "pack"; }
-        }
-
-        public override string Description
-        {
-            get { return "Packs stuff in zip file(s) and creates *.stuff-upload file"; }
-        }
+        public override string Name => "pack";
+        public override string Description => "Packs stuff in zip file(s) and creates *.stuff-upload file";
 
         public override void Help(IEnumerable<string> args)
         {
@@ -32,21 +25,21 @@ namespace Stuff.Commands
         public override void Execute(IEnumerable<string> args)
         {
             var packer = new Packer();
-            var p = new OptionSet
-            {
-                { "name=", x => packer.Name = x },
-                { "suffix=", x => packer.OptionalSuffix = x },
-                { "output-dir=", x => packer.OutputDirectory = x },
-                { "install-dir=", x => packer.InstallDirectory = x },
-                { "modular", x => packer.Modular = x != null }
-            };
-
-            var input = p.Parse(args);
+            var input = new OptionSet
+                {
+                    { "name=", x => packer.Name = x },
+                    { "suffix=", x => packer.OptionalSuffix = x },
+                    { "output-dir=", x => packer.OutputDirectory = x },
+                    { "install-dir=", x => packer.InstallDirectory = x },
+                    { "modular", x => packer.Modular = x != null }
+                }
+                .Parse(args)
+                .GetSingleArgument(".");
 
             if (packer.Name == null)
                 throw new ArgumentException("--name was not specified");
 
-            packer.Pack(input.GetSingleArgument("."));
+            packer.Pack(input);
         }
     }
 }

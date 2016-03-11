@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -11,15 +10,8 @@ namespace Stuff.Commands
 {
     class Sln : Command
     {
-        public override string Name
-        {
-            get { return "sln"; }
-        }
-
-        public override string Description
-        {
-            get { return "Generates C# solution(s)"; }
-        }
+        public override string Name => "sln";
+        public override string Description => "Generates C# solution(s)";
 
         public override void Help(IEnumerable<string> args)
         {
@@ -43,34 +35,37 @@ namespace Stuff.Commands
             string outName = null;
             string buildNumber = null;
             string commitNumber = null;
-            var p = new OptionSet
-            {
-                { "a|all", x => flags |= StuffFlags.AcceptAll },
-                { "f|force", x => flags |= StuffFlags.Force },
-                { "o=|out=", x => outName = x },
-                { "b=|build=", x => buildNumber = x },
-                { "c=|commit=", x => commitNumber = x },
-                { "D=", defines.Add },
-                { "U=", x => defines.Remove(x) }
-            };
+            var files = new OptionSet
+                {
+                    { "a|all", x => flags |= StuffFlags.AcceptAll },
+                    { "f|force", x => flags |= StuffFlags.Force },
+                    { "o=|out=", x => outName = x },
+                    { "b=|build=", x => buildNumber = x },
+                    { "c=|commit=", x => commitNumber = x },
+                    { "D=", defines.Add },
+                    { "U=", x => defines.Remove(x) }
+                }
+                .Parse(args)
+                .GetFiles("*.stuff-sln");
 
-            foreach (var file in p.Parse(args).GetFiles("*.stuff-sln"))
+            foreach (var file in files)
                 new Generator().Generate(file, flags, defines, outName, buildNumber, commitNumber);
         }
 
         class Generator
         {
-            readonly StringBuilder _sln = new StringBuilder();
-            readonly Dictionary<string, string> _solutionFolders = new Dictionary<string, string>();
-            readonly Dictionary<string, string> _nestedProjects = new Dictionary<string, string>();
             readonly Dictionary<string, string> _assemblyInfo = new Dictionary<string, string>();
+            readonly Dictionary<string, string> _nestedProjects = new Dictionary<string, string>();
+            readonly Dictionary<string, string> _solutionFolders = new Dictionary<string, string>();
             readonly List<string> _projectDirectories = new List<string>();
-            readonly List<string> _projectNames = new List<string>();
             readonly List<string> _projectGuids = new List<string>();
+            readonly List<string> _projectNames = new List<string>();
+            readonly StringBuilder _sln = new StringBuilder();
             string _relativeHead;
+            byte _guids;
 
-            public void Generate(string filename, StuffFlags flags, IEnumerable<string> defines, 
-                                 string outName = null, string buildNumber = null, string commitNumber = null)
+            public void Generate(string filename, StuffFlags flags, IEnumerable<string> defines,
+                string outName = null, string buildNumber = null, string commitNumber = null)
             {
                 filename = Path.GetFullPath(filename);
                 outName = outName != null
@@ -81,9 +76,9 @@ namespace Stuff.Commands
                 _relativeHead = Path.GetDirectoryName(outName) + Path.DirectorySeparatorChar;
 
                 var versionFile = Path.Combine(
-                    Path.GetDirectoryName(outName), 
+                    Path.GetDirectoryName(outName),
                     ".stuff",
-                    Path.GetFileNameWithoutExtension(outName), 
+                    Path.GetFileNameWithoutExtension(outName),
                     "version");
                 var versionValue = commitNumber + "." + buildNumber;
 
@@ -108,35 +103,6 @@ namespace Stuff.Commands
                 Emit(versionFile, versionValue, true);
                 EmitSolution(filename, outName, flags, defines);
                 EmitAssemblyInfo(filename, buildNumber, commitNumber);
-            }
-
-            void LoadStuff(string filename, StuffFlags flags, IEnumerable<string> defines)
-            {
-                var solutionDir = Path.GetDirectoryName(filename);
-
-                foreach (var solutionFolder in StuffFile.Load(filename, flags, defines))
-                {
-                    if (solutionFolder.Key.StartsWith("AssemblyInfo."))
-                    {
-                        var key = solutionFolder.Key;
-                        var property = key.Substring(key.IndexOf('.') + 1);
-                        _assemblyInfo[property] = solutionFolder.Value;
-                        continue;
-                    }
-
-                    var folderGuid = GetFolderGuid(solutionFolder.Key);
-
-                    foreach (var projectPath in solutionFolder.Value
-                            .Split('\n')
-                            .Select(x => Path.Combine(solutionDir, x)))
-                        if (Directory.Exists(projectPath))
-                            foreach (var projectFile in Directory.EnumerateFiles(projectPath, "*.csproj"))
-                                AddProject(projectFile, folderGuid);
-                        else if (File.Exists(projectPath))
-                            AddProject(projectPath, folderGuid);
-                        else
-                            Log.Warning(projectPath.Relative() + ": No C# project(s) found");
-                }
             }
 
             void EmitSolution(string filename, string outName, StuffFlags flags, IEnumerable<string> defines)
@@ -214,7 +180,7 @@ namespace Stuff.Commands
 
                 version += "." + (buildNumber ?? "0");
 
-                for (int i = 0; i < _projectDirectories.Count; i++)
+                for (var i = 0; i < _projectDirectories.Count; i++)
                 {
                     var dir = _projectDirectories[i];
                     var name = _projectNames[i];
@@ -261,13 +227,42 @@ namespace Stuff.Commands
             void Emit(string filename, string text, bool force = false)
             {
                 if (!force &&
-                    File.Exists(filename) && 
+                    File.Exists(filename) &&
                     File.ReadAllText(filename) == text)
                     return;
 
                 Log.Verbose("out " + filename.Relative());
                 Shell.CreateDirectory(Path.GetDirectoryName(filename));
                 File.WriteAllText(filename, text);
+            }
+
+            void LoadStuff(string filename, StuffFlags flags, IEnumerable<string> defines)
+            {
+                var solutionDir = Path.GetDirectoryName(filename);
+
+                foreach (var solutionFolder in StuffFile.Load(filename, flags, defines))
+                {
+                    if (solutionFolder.Key.StartsWith("AssemblyInfo."))
+                    {
+                        var key = solutionFolder.Key;
+                        var property = key.Substring(key.IndexOf('.') + 1);
+                        _assemblyInfo[property] = solutionFolder.Value;
+                        continue;
+                    }
+
+                    var folderGuid = GetFolderGuid(solutionFolder.Key);
+
+                    foreach (var projectPath in solutionFolder.Value
+                            .Split('\n')
+                            .Select(x => Path.Combine(solutionDir, x)))
+                        if (Directory.Exists(projectPath))
+                            foreach (var projectFile in Directory.EnumerateFiles(projectPath, "*.csproj"))
+                                AddProject(projectFile, folderGuid);
+                        else if (File.Exists(projectPath))
+                            AddProject(projectPath, folderGuid);
+                        else
+                            Log.Warning(projectPath.Relative() + ": No C# project(s) found");
+                }
             }
 
             void AddProject(string path, string folderGuid)
@@ -340,7 +335,6 @@ namespace Stuff.Commands
                 return xml.Substring(a + begin.Length, b - a - begin.Length);
             }
 
-            byte _guids;
             string NewGuid()
             {
                 var bytes = new byte[]

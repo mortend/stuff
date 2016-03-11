@@ -15,6 +15,8 @@ namespace Stuff.Format
             Lexer.Tokenize(stuff, this, out _unexpectedEof);
         }
 
+        bool IsEndOfFile => _index >= Count;
+
         internal void Parse()
         {
             var isObject = TryParse('{');
@@ -39,7 +41,7 @@ namespace Stuff.Format
 
         bool TryParseKeyValues(bool cond, string prefix)
         {
-            for (; ; )
+            for (;;)
             {
                 Token token;
                 if (!TryParse(TokenType.String, out token))
@@ -63,7 +65,7 @@ namespace Stuff.Format
                     var line = Peek().LineNumber;
                     var value = ParseValue();
 
-                    if ((!TryParseSameLineIf() || ParseExpression()) && 
+                    if ((!TryParseSameLineIf() || ParseExpression()) &&
                         (cond || _file.Defines == null))
                         _file.Add(key, value, line, type);
                 }
@@ -117,18 +119,11 @@ namespace Stuff.Format
             return true;
         }
 
-        enum Precedence
-        {
-            Or = 1,
-            And,
-            Not
-        }
-
         bool ParseExpression(Precedence prec = 0)
         {
             var result = ParsePrimary();
 
-            for (; ; )
+            for (;;)
             {
                 switch (Peek().Type)
                 {
@@ -265,11 +260,6 @@ namespace Stuff.Format
                 throw SyntaxError(this[_index], error);
         }
 
-        bool IsEndOfFile
-        {
-            get { return _index >= Count; }
-        }
-
         Token Peek()
         {
             return _index < Count
@@ -293,6 +283,13 @@ namespace Stuff.Format
         FormatException SyntaxError(Token token, string message)
         {
             return new FormatException(_file.Filename.Relative() + "(" + token.LineNumber + "." + token.LinePosition + "): " + message + " (" + token + ")");
+        }
+
+        enum Precedence
+        {
+            Or = 1,
+            And,
+            Not
         }
     }
 }

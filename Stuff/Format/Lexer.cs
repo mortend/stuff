@@ -43,7 +43,7 @@ namespace Stuff.Format
                 var sb = new StringBuilder();
 
                 // String literal
-                for (; ; )
+                for (;;)
                 {
                     switch (c = Read())
                     {
@@ -79,7 +79,7 @@ namespace Stuff.Format
                 sb.Append(c);
 
                 // Unquoted string: - _ . * / @ $ % ( ) LETTER DIGIT
-                for (; ;)
+                for (;;)
                 {
                     var d = Peek();
                     if (d.IsKey(_isConditional))
@@ -144,7 +144,7 @@ namespace Stuff.Format
             if (Peek() == c)
             {
                 result.Type = op;
-                result.String = new string(new[] { Peek(-1), Read() });
+                result.String = new string(new[] {Peek(-1), Read()});
             }
             else
             {
@@ -157,7 +157,7 @@ namespace Stuff.Format
 
         void FindToken(ref char c)
         {
-            for (; ; )
+            for (;;)
             {
                 switch (c)
                 {
@@ -176,7 +176,7 @@ namespace Stuff.Format
                         {
                             case '/':
                                 // Single line comment
-                                for (Read(); ; )
+                                for (Read();;)
                                 {
                                     switch (Read())
                                     {
@@ -191,7 +191,7 @@ namespace Stuff.Format
 
                             case '*':
                                 // Multi-line comment
-                                for (Read(); ; )
+                                for (Read();;)
                                 {
                                     switch (Read())
                                     {

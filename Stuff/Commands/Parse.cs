@@ -6,10 +6,7 @@ namespace Stuff.Commands
 {
     class Parse : Command
     {
-        public override string Name
-        {
-            get { return "parse"; }
-        }
+        public override string Name => "parse";
 
         public override void Help(IEnumerable<string> args)
         {
@@ -26,18 +23,17 @@ namespace Stuff.Commands
         {
             var flags = StuffFlags.Print;
             var defines = new List<string>(StuffFile.DefaultDefines);
-            var p = new OptionSet
-            {
-                { "a|all", x => flags |= StuffFlags.AcceptAll },
-                { "D=", defines.Add },
-                { "U=", x => defines.Remove(x) }
-            };
+            var files = new OptionSet
+                {
+                    { "a|all", x => flags |= StuffFlags.AcceptAll },
+                    { "D=", defines.Add },
+                    { "U=", x => defines.Remove(x) }
+                }
+                .Parse(args)
+                .GetFiles("*.stuff");
 
-            foreach (var file in p.Parse(args).GetFiles("*.stuff"))
-                StuffFile.Load(
-                    file,
-                    flags,
-                    defines);
+            foreach (var file in files)
+                StuffFile.Load(file, flags, defines);
         }
     }
 }

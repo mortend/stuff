@@ -13,78 +13,97 @@ namespace Stuff.Core
     {
         public static bool Install(string filename, StuffFlags flags = 0, IEnumerable<string> optionalDefines = null)
         {
-            // Collect garbage from download cache
-            Cache.AutoCollect();
-            return new Installer(filename, flags, optionalDefines).Install();
+            try
+            {
+                return new Installer(filename, flags, optionalDefines).Install();
+            }
+            finally
+            {
+                Cache.AutoCollect();
+            }
         }
 
         public static bool InstallAll(IEnumerable<string> files, StuffFlags flags = 0, IEnumerable<string> optionalDefines = null)
         {
-            // Collect garbage from download cache
-            Cache.AutoCollect();
-            var tasks = new List<Task>();
-            var retval = true;
+            try
+            {
+                var tasks = new List<Task>();
+                var retval = true;
 
-            foreach (var file in files)
-                tasks.Add(Task.Factory.StartNew(
-                    () =>
-                    {
-                        try
+                foreach (var file in files)
+                    tasks.Add(Task.Factory.StartNew(
+                        () =>
                         {
-                            if (!Install(file, flags, optionalDefines))
+                            try
+                            {
+                                if (!Install(file, flags, optionalDefines))
+                                    retval = false;
+                            }
+                            catch (Exception e)
+                            {
+                                Log.Error(file.Relative() + ": " + e.Message);
                                 retval = false;
-                        }
-                        catch (Exception e)
-                        {
-                            Log.Error(file.Relative() + ": " + e.Message);
-                            retval = false;
-                        }
-                    }));
+                            }
+                        }));
 
-            Task.WaitAll(tasks.ToArray());
-            return retval;
+                Task.WaitAll(tasks.ToArray());
+                return retval;
+            }
+            finally
+            {
+                Cache.AutoCollect();
+            }
         }
 
         public static bool IsUpToDate(string filename, StuffFlags flags = 0, IEnumerable<string> optionalDefines = null)
         {
-            // Collect garbage from download cache
-            Cache.AutoCollect();
-            var parentDir = Path.GetDirectoryName(filename);
-
-            foreach (var item in StuffFile.Load(filename, flags, optionalDefines))
+            try
             {
-                var itemKey = item.Key.Replace('/', Path.DirectorySeparatorChar);
-                var itemFile = Path.Combine(parentDir, ".stuff", itemKey);
-                var targetDir = Path.Combine(parentDir, itemKey);
-                if (!IsItemUpToDate(targetDir, itemFile, item.Value, flags))
-                    return false;
-            }
+                var parentDir = Path.GetDirectoryName(filename);
 
-            return true;
+                foreach (var item in StuffFile.Load(filename, flags, optionalDefines))
+                {
+                    var itemKey = item.Key.Replace('/', Path.DirectorySeparatorChar);
+                    var itemFile = Path.Combine(parentDir, ".stuff", itemKey);
+                    var targetDir = Path.Combine(parentDir, itemKey);
+                    if (!IsItemUpToDate(targetDir, itemFile, item.Value, flags))
+                        return false;
+                }
+
+                return true;
+            }
+            finally
+            {
+                Cache.AutoCollect();
+            }
         }
 
         public static void CleanAll(IEnumerable<string> files)
         {
-            // Collect garbage from download cache
-            Cache.AutoCollect();
-
-            foreach (var file in files)
+            try
             {
-                try
+                foreach (var file in files)
                 {
-                    var parentDirectory = Path.GetDirectoryName(file);
-                    Cache.DeleteDirectory(Path.Combine(parentDirectory, ".stuff"));
+                    try
+                    {
+                        var parentDirectory = Path.GetDirectoryName(file);
+                        Shell.DeleteDirectory(Path.Combine(parentDirectory, ".stuff"));
 
-                    foreach (var item in StuffFile.Load(file, StuffFlags.AcceptAll))
-                        Cache.DeleteDirectory(
-                            Path.Combine(
-                                parentDirectory,
-                                item.Key.Replace('/', Path.DirectorySeparatorChar)));
+                        foreach (var item in StuffFile.Load(file, StuffFlags.AcceptAll))
+                            Shell.DeleteDirectory(
+                                Path.Combine(
+                                    parentDirectory,
+                                    item.Key.Replace('/', Path.DirectorySeparatorChar)));
+                    }
+                    catch (Exception e)
+                    {
+                        Log.Error(file.Relative() + ": " + e.Message);
+                    }
                 }
-                catch (Exception e)
-                {
-                    Log.Error(file.Relative() + ": " + e.Message);
-                }
+            }
+            finally
+            {
+                Cache.AutoCollect();
             }
         }
 
@@ -150,7 +169,7 @@ namespace Stuff.Core
                 if (IsItemUpToDate(targetDir, itemFile, item.Value, _flags))
                     return;
 
-                for (int tries = 0; ; tries++)
+                for (int tries = 0;; tries++)
                 {
                     // Support local files too (e.g.: from *.stuff-upload files)
                     var localFile = Path.Combine(_parentDirectory, item.Value);
@@ -158,8 +177,7 @@ namespace Stuff.Core
                         ? localFile
                         : Cache.GetDownloadedFile(item.Value);
 
-                    Cache.DeleteDirectory(targetDir);
-
+                    Shell.DeleteDirectory(targetDir);
                     Log.Verbose("extract " + targetDir.Relative());
                     Shell.CreateDirectory(targetDir);
 
@@ -178,10 +196,10 @@ namespace Stuff.Core
                     {
                         // Delete everything on error
                         if (file != localFile)
-                            Cache.DeleteFile(file);
+                            Shell.DeleteFile(file);
 
-                        Cache.DeleteFile(itemFile);
-                        Cache.DeleteDirectory(targetDir);
+                        Shell.DeleteFile(itemFile);
+                        Shell.DeleteDirectory(targetDir);
 
                         // Redownload, and try just one more time to be sure
                         // This fixes the problem if the cached zip was corrupt

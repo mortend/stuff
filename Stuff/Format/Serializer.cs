@@ -9,7 +9,8 @@ namespace Stuff.Format
 {
     public static class Serializer
     {
-        public static IEnumerable<T> GetArray<T>(this Dictionary<string, string> file, string name, Func<string, T> converter)
+        public static IEnumerable<T> GetArray<T>(this Dictionary<string, string> file, string name,
+            Func<string, T> converter)
         {
             foreach (var e in file.GetArray(name))
                 yield return converter(e);
@@ -26,8 +27,8 @@ namespace Stuff.Format
         public static IEnumerable<string> Lines(this string array)
         {
             foreach (var line in array.Split('\n'))
-                    if (!string.IsNullOrWhiteSpace(line))
-                        yield return line;
+                if (!string.IsNullOrWhiteSpace(line))
+                    yield return line;
         }
 
         public static string StringifyStuff(
@@ -36,8 +37,7 @@ namespace Stuff.Format
             string indent = "  ")
         {
             return StringifyStuff(
-                stuff.Select(x => new KeyValuePair<string, object>(x.Key,
-                    x.Value != null ? x.Value.Split('\n') : null)),
+                stuff.Select(x => new KeyValuePair<string, object>(x.Key, x.Value?.Split('\n'))),
                 skipEmpty, indent);
         }
 
@@ -57,8 +57,8 @@ namespace Stuff.Format
                     if (list == null)
                     {
                         list = new List<object>();
-                        foreach (var e in (IEnumerable)item.Value)
-                            ((List<object>)list).Add(e);
+                        foreach (var e in (IEnumerable) item.Value)
+                            ((List<object>) list).Add(e);
                     }
 
                     if (skipEmpty && list.Count == 0)
@@ -78,9 +78,7 @@ namespace Stuff.Format
                 }
                 else
                 {
-                    var value = item.Value != null
-                        ? item.Value.ToString()
-                        : null;
+                    var value = item.Value?.ToString();
                     if (skipEmpty && string.IsNullOrEmpty(value))
                         continue;
 

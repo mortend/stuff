@@ -9,18 +9,18 @@ namespace Stuff.Http
     public static class Cache
     {
         // Use %TEMP% directory for download cache
-        static readonly string _rootDir = Path.Combine(Path.GetTempPath(), "Stuff");
-        static readonly string _downloadDir = Path.Combine(_rootDir, "Downloads");
-        static readonly string _timestampDir = Path.Combine(_rootDir, "Timestamps");
-
+        static readonly string RootDir = Path.Combine(Path.GetTempPath(), "Stuff");
+        static readonly string DownloadDir = Path.Combine(RootDir, "Downloads");
+        static readonly string TimestampDir = Path.Combine(RootDir, "Timestamps");
         static bool _hasCollected;
+
         public static void AutoCollect()
         {
             if (_hasCollected)
                 return;
 
             _hasCollected = true;
-            var timestampFile = Path.Combine(_rootDir, ".gc");
+            var timestampFile = Path.Combine(RootDir, ".gc");
 
             if (File.Exists(timestampFile))
             {
@@ -34,25 +34,25 @@ namespace Stuff.Http
                 CollectGarbage();
             }
 
-            if (Directory.Exists(_rootDir))
+            if (Directory.Exists(RootDir))
                 File.WriteAllBytes(timestampFile, new byte[0]);
         }
 
         public static void CollectGarbage(double days = 14.0)
         {
-            if (!Directory.Exists(_rootDir))
+            if (!Directory.Exists(RootDir))
                 return;
 
             var timestamps = new HashSet<string>();
 
-            if (Directory.Exists(_downloadDir))
+            if (Directory.Exists(DownloadDir))
             {
                 var hasLog = false;
-                foreach (var f in Directory.EnumerateFiles(_downloadDir))
+                foreach (var f in Directory.EnumerateFiles(DownloadDir))
                 {
                     var cacheName = Path.GetFileName(f);
-                    var timestampFile = Path.Combine(_timestampDir, cacheName.Replace('.', '-'));
-                    var downloadFile = Path.Combine(_downloadDir, cacheName);
+                    var timestampFile = Path.Combine(TimestampDir, cacheName.Replace('.', '-'));
+                    var downloadFile = Path.Combine(DownloadDir, cacheName);
 
                     using (new FileLock(downloadFile))
                     {
@@ -72,37 +72,37 @@ namespace Stuff.Http
                             hasLog = true;
                         }
 
-                        DeleteFile(timestampFile);
-                        DeleteFile(downloadFile);
+                        Shell.DeleteFile(timestampFile);
+                        Shell.DeleteFile(downloadFile);
                     }
                 }
 
-                if (!Directory.EnumerateFileSystemEntries(_downloadDir).Any())
-                    DeleteDirectory(_downloadDir);
+                if (!Directory.EnumerateFileSystemEntries(DownloadDir).Any())
+                    Shell.DeleteDirectory(DownloadDir);
             }
 
-            if (Directory.Exists(_timestampDir))
+            if (Directory.Exists(TimestampDir))
             {
-                foreach (var f in Directory.EnumerateFiles(_timestampDir))
+                foreach (var f in Directory.EnumerateFiles(TimestampDir))
                     if (!timestamps.Contains(f))
-                        DeleteFile(f);
+                        Shell.DeleteFile(f);
 
-                if (!Directory.EnumerateFileSystemEntries(_timestampDir).Any())
-                    DeleteDirectory(_timestampDir);
+                if (!Directory.EnumerateFileSystemEntries(TimestampDir).Any())
+                    Shell.DeleteDirectory(TimestampDir);
             }
 
-            if (!Directory.EnumerateDirectories(_rootDir).Any())
-                DeleteDirectory(_rootDir);
+            if (!Directory.EnumerateDirectories(RootDir).Any())
+                Shell.DeleteDirectory(RootDir);
         }
 
         public static string GetDownloadedName(string url)
         {
-            return Path.Combine(_downloadDir, GetUrlCacheName(url));
+            return Path.Combine(DownloadDir, GetUrlCacheName(url));
         }
 
         public static void UpdateTimestamp(string url)
         {
-            var timestampFile = Path.Combine(_timestampDir, GetUrlCacheName(url).Replace('.', '-'));
+            var timestampFile = Path.Combine(TimestampDir, GetUrlCacheName(url).Replace('.', '-'));
 
             // Update timestamp
             if (File.Exists(timestampFile))
@@ -112,11 +112,11 @@ namespace Stuff.Http
         public static string GetDownloadedFile(string url)
         {
             var cacheName = GetUrlCacheName(url);
-            var timestampFile = Path.Combine(_timestampDir, cacheName.Replace('.', '-'));
-            var downloadFile = Path.Combine(_downloadDir, cacheName);
+            var timestampFile = Path.Combine(TimestampDir, cacheName.Replace('.', '-'));
+            var downloadFile = Path.Combine(DownloadDir, cacheName);
 
-            Shell.CreateDirectory(_downloadDir);
-            Shell.CreateDirectory(_timestampDir);
+            Shell.CreateDirectory(DownloadDir);
+            Shell.CreateDirectory(TimestampDir);
 
             // Update timestamp
             File.WriteAllBytes(timestampFile, new byte[0]);
@@ -134,7 +134,7 @@ namespace Stuff.Http
             }
             catch
             {
-                DeleteFile(downloadFile);
+                Shell.DeleteFile(downloadFile);
                 throw;
             }
 
@@ -147,8 +147,8 @@ namespace Stuff.Http
             var hash = url.GetHashCode();
             return new string(url.Skip(Math.Max(0, url.Length - 75)).ToArray())
                 .GenerateSlug(75)
-                + hash
-                + ext;
+                   + hash
+                   + ext;
         }
 
         static string GetUrlExtension(string url)
@@ -163,38 +163,6 @@ namespace Stuff.Http
             catch
             {
                 return ".zip";
-            }
-        }
-
-        internal static void DeleteFile(string name)
-        {
-            try
-            {
-                if (!File.Exists(name))
-                    return;
-
-                Log.Verbose("rm " + name.Relative());
-                File.Delete(name);
-            }
-            catch (Exception e)
-            {
-                Log.Warning("Failed to delete " + name.Relative() + ": " + e.Message);
-            }
-        }
-
-        internal static void DeleteDirectory(string name)
-        {
-            try
-            {
-                if (!Directory.Exists(name))
-                    return;
-
-                Log.Verbose("rm -rf " + name.Relative());
-                Directory.Delete(name, true);
-            }
-            catch (Exception e)
-            {
-                Log.Warning("Failed to delete " + name.Relative() + ": " + e.Message);
             }
         }
     }

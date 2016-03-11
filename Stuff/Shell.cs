@@ -1,5 +1,4 @@
 ﻿using System;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
@@ -32,16 +31,18 @@ namespace Stuff
         {
             for (int i = 0; i < arguments.Length; i++)
                 if (arguments[i].IndexOf(' ') != -1)
-                    arguments[i] = "\"" + arguments [i] + "\"";
+                    arguments[i] = "\"" + arguments[i] + "\"";
 
-            var proc = new Process {
-                StartInfo = new ProcessStartInfo {
+            var proc = new Process
+            {
+                StartInfo = new ProcessStartInfo
+                {
                     FileName = command,
                     Arguments = string.Join(" ", arguments),
                     UseShellExecute = false,
                     RedirectStandardInput = true,
                     RedirectStandardOutput = true,
-                    RedirectStandardError = true,
+                    RedirectStandardError = true
                 }
             };
 
@@ -75,11 +76,44 @@ namespace Stuff
             if (path.Length > 1 && !Directory.Exists(path))
             {
                 CreateDirectory(Path.GetDirectoryName(path));
+                Log.Verbose("mkdir " + path.Relative());
                 var di = Directory.CreateDirectory(path);
 
                 // Hide directory when starts with a dot
                 if (di.Name.Length > 0 && di.Name[0] == '.')
                     di.Attributes |= FileAttributes.Hidden;
+            }
+        }
+
+        public static void DeleteFile(string name)
+        {
+            if (!File.Exists(name))
+                return;
+
+            try
+            {
+                Log.Verbose("rm " + name.Relative());
+                File.Delete(name);
+            }
+            catch (Exception e)
+            {
+                Log.Warning("Failed to delete " + name.Relative() + ": " + e.Message);
+            }
+        }
+
+        public static void DeleteDirectory(string name)
+        {
+            if (!Directory.Exists(name))
+                return;
+
+            try
+            {
+                Log.Verbose("rm -rf " + name.Relative());
+                Directory.Delete(name, true);
+            }
+            catch (Exception e)
+            {
+                Log.Warning("Failed to delete " + name.Relative() + ": " + e.Message);
             }
         }
     }

@@ -9,16 +9,16 @@ namespace Stuff.Format
     {
         public static readonly Dictionary<string, bool> DefaultConstants = new Dictionary<string, bool>
         {
-            { "WINDOWS", PlatformDetection.IsWindows },
-            { "WIN32", PlatformDetection.IsWindows },
-            { "OSX", PlatformDetection.IsMac },
-            { "DARWIN", PlatformDetection.IsMac },
-            { "MAC", PlatformDetection.IsMac },
-            { "LINUX", PlatformDetection.IsLinux },
-            { "UNIX", !PlatformDetection.IsWindows },
-            { "ARM", PlatformDetection.IsArm },
-            { "X86", !PlatformDetection.IsArm && IntPtr.Size == 4 },
-            { "X64", !PlatformDetection.IsArm && IntPtr.Size == 8 },
+            {"WINDOWS", PlatformDetection.IsWindows},
+            {"WIN32", PlatformDetection.IsWindows},
+            {"OSX", PlatformDetection.IsMac},
+            {"DARWIN", PlatformDetection.IsMac},
+            {"MAC", PlatformDetection.IsMac},
+            {"LINUX", PlatformDetection.IsLinux},
+            {"UNIX", !PlatformDetection.IsWindows},
+            {"ARM", PlatformDetection.IsArm},
+            {"X86", !PlatformDetection.IsArm && IntPtr.Size == 4},
+            {"X64", !PlatformDetection.IsArm && IntPtr.Size == 8}
         };
 
         public static IEnumerable<string> DefaultDefines
@@ -75,7 +75,7 @@ namespace Stuff.Format
             {
                 if (Defines != null)
                     Log.WriteLine(string.Join(" ", Defines));
-                
+
                 foreach (var token in parser)
                     Log.WriteLine(
                         Filename.Relative() +
