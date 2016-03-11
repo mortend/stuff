@@ -49,7 +49,14 @@ namespace Stuff
             proc.Start();
             proc.BeginOutputReadLine();
             proc.BeginErrorReadLine();
-            proc.WaitForExit();
+
+            // Timeout after 10 minutes
+            if (!proc.WaitForExit(1000*60*10))
+            {
+                proc.Kill();
+                Console.WriteLine(sb);
+                throw new InvalidOperationException(command.Quote() + " timed out after 10 minutes");
+            }
 
             if (proc.ExitCode != 0 && proc.ExitCode != acceptCode)
             {
