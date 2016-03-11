@@ -50,7 +50,7 @@ namespace Stuff.Commands
                 throw new ArgumentException("--url was not specified");
 
             if (outDir != null)
-                Directory.CreateDirectory(outDir);
+                Shell.CreateDirectory(outDir);
 
             foreach (var f in extra.GetFiles("*.stuff-upload"))
             {

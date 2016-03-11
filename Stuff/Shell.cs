@@ -1,5 +1,7 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
 using System.Text;
 
 namespace Stuff
@@ -66,6 +68,19 @@ namespace Stuff
             }
 
             return proc.ExitCode;
+        }
+
+        public static void CreateDirectory(string path)
+        {
+            if (path.Length > 1 && !Directory.Exists(path))
+            {
+                CreateDirectory(Path.GetDirectoryName(path));
+                var di = Directory.CreateDirectory(path);
+
+                // Hide directory when starts with a dot
+                if (di.Name.Length > 0 && di.Name[0] == '.')
+                    di.Attributes |= FileAttributes.Hidden;
+            }
         }
     }
 }

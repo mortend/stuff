@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -72,18 +73,28 @@ namespace Stuff.Commands
                                  string outName = null, string buildNumber = null, string commitNumber = null)
             {
                 filename = Path.GetFullPath(filename);
-                var solutionDir = Path.GetDirectoryName(filename);
                 outName = outName != null
                     ? Path.GetFullPath(outName)
-                    : Path.Combine(solutionDir, Path.GetFileNameWithoutExtension(filename) + ".sln");
+                    : Path.Combine(
+                        Path.GetDirectoryName(filename),
+                        Path.GetFileNameWithoutExtension(filename) + ".sln");
                 _relativeHead = Path.GetDirectoryName(outName) + Path.DirectorySeparatorChar;
+
+                var versionFile = Path.Combine(
+                    Path.GetDirectoryName(outName), 
+                    ".stuff",
+                    Path.GetFileNameWithoutExtension(outName), 
+                    "version");
+                var versionValue = commitNumber + "." + buildNumber;
 
                 try
                 {
-                    if (flags == 0 &&
+                    if (!flags.HasFlag(StuffFlags.Force) &&
                         File.Exists(outName) &&
+                        File.Exists(versionFile) &&
                         File.GetLastWriteTimeUtc(filename) <=
-                            File.GetLastWriteTimeUtc(outName))
+                            File.GetLastWriteTimeUtc(versionFile) &&
+                        File.ReadAllText(versionFile) == versionValue)
                     {
                         Log.Verbose(filename.Relative() + ": Up-to-date");
                         return;
@@ -94,21 +105,14 @@ namespace Stuff.Commands
                     Log.Warning(filename.Relative() + ": " + e.Message);
                 }
 
-                _sln.AppendLine();
-                _sln.AppendLine("Microsoft Visual Studio Solution File, Format Version 12.00");
+                Emit(versionFile, versionValue, true);
+                EmitSolution(filename, outName, flags, defines);
+                EmitAssemblyInfo(filename, buildNumber, commitNumber);
+            }
 
-                if (PlatformDetection.IsWindows)
-                {
-                    _sln.AppendLine("# Visual Studio 14");
-                    _sln.AppendLine("VisualStudioVersion = 14.0.24720.0");
-                }
-                else
-                {
-                    _sln.AppendLine("# Visual Studio 2012");
-                    _sln.AppendLine("VisualStudioVersion = 12.0.30723.0");
-                }
-
-                _sln.AppendLine("MinimumVisualStudioVersion = 10.0.40219.1");
+            void LoadStuff(string filename, StuffFlags flags, IEnumerable<string> defines)
+            {
+                var solutionDir = Path.GetDirectoryName(filename);
 
                 foreach (var solutionFolder in StuffFile.Load(filename, flags, defines))
                 {
@@ -127,12 +131,33 @@ namespace Stuff.Commands
                             .Select(x => Path.Combine(solutionDir, x)))
                         if (Directory.Exists(projectPath))
                             foreach (var projectFile in Directory.EnumerateFiles(projectPath, "*.csproj"))
-                                AddProjectFile(projectFile, folderGuid);
+                                AddProject(projectFile, folderGuid);
                         else if (File.Exists(projectPath))
-                            AddProjectFile(projectPath, folderGuid);
+                            AddProject(projectPath, folderGuid);
                         else
                             Log.Warning(projectPath.Relative() + ": No C# project(s) found");
                 }
+            }
+
+            void EmitSolution(string filename, string outName, StuffFlags flags, IEnumerable<string> defines)
+            {
+                _sln.AppendLine();
+                _sln.AppendLine("Microsoft Visual Studio Solution File, Format Version 12.00");
+
+                if (PlatformDetection.IsWindows)
+                {
+                    _sln.AppendLine("# Visual Studio 14");
+                    _sln.AppendLine("VisualStudioVersion = 14.0.24720.0");
+                }
+                else
+                {
+                    _sln.AppendLine("# Visual Studio 2012");
+                    _sln.AppendLine("VisualStudioVersion = 12.0.30723.0");
+                }
+
+                _sln.AppendLine("MinimumVisualStudioVersion = 10.0.40219.1");
+
+                LoadStuff(filename, flags, defines);
 
                 _sln.AppendLine("Global");
                 _sln.AppendLine("\tGlobalSection(SolutionConfigurationPlatforms) = preSolution");
@@ -161,82 +186,91 @@ namespace Stuff.Commands
                 _sln.AppendLine("\tEndGlobalSection");
                 _sln.AppendLine("EndGlobal");
 
-                Log.Verbose("out " + outName.Relative());
-                Directory.CreateDirectory(Path.GetDirectoryName(outName));
-                File.WriteAllText(outName, _sln.ToString());
+                Emit(outName, _sln.ToString());
+            }
 
-                if (_assemblyInfo.Count > 0)
+            void EmitAssemblyInfo(string filename, string buildNumber, string commitNumber)
+            {
+                if (_assemblyInfo.Count == 0)
+                    return;
+
+                string description, copyright, company, product, trademark, culture, version;
+                _assemblyInfo.TryGetValue("Description", out description);
+                _assemblyInfo.TryGetValue("Copyright", out copyright);
+                _assemblyInfo.TryGetValue("Company", out company);
+                _assemblyInfo.TryGetValue("Product", out product);
+                _assemblyInfo.TryGetValue("Trademark", out trademark);
+                _assemblyInfo.TryGetValue("Culture", out culture);
+                _assemblyInfo.TryGetValue("Version", out version);
+
+                if (version == null)
+                    version = "1.0.0";
+                if (product == null)
+                    product = Path.GetFileNameWithoutExtension(filename);
+                if (company == null)
+                    company = "(the company)";
+                if (copyright == null)
+                    copyright = "Copyright © " + DateTime.Now.Year + " " + company;
+
+                version += "." + (buildNumber ?? "0");
+
+                for (int i = 0; i < _projectDirectories.Count; i++)
                 {
-                    string description, copyright, company, product, trademark, culture, version;
-                    _assemblyInfo.TryGetValue("Description", out description);
-                    _assemblyInfo.TryGetValue("Copyright", out copyright);
-                    _assemblyInfo.TryGetValue("Company", out company);
-                    _assemblyInfo.TryGetValue("Product", out product);
-                    _assemblyInfo.TryGetValue("Trademark", out trademark);
-                    _assemblyInfo.TryGetValue("Culture", out culture);
-                    _assemblyInfo.TryGetValue("Version", out version);
-
-                    if (version == null)
-                        version = "1.0.0";
-                    if (product == null)
-                        product = Path.GetFileNameWithoutExtension(filename);
-                    if (company == null)
-                        company = "(the company)";
-                    if (copyright == null)
-                        copyright = "Copyright © " + DateTime.Now.Year + " " + company;
-
-                    version += "." + (buildNumber ?? "0");
-
-                    for (int i = 0; i < _projectDirectories.Count; i++)
-                    {
-                        var dir = _projectDirectories[i];
-                        var name = _projectNames[i];
-                        var guid = _projectGuids[i];
-                        var info = new StringBuilder();
-                        info.AppendLine("using System.Reflection;");
-                        info.AppendLine("using System.Runtime.InteropServices;");
-                        info.AppendLine();
-                        info.AppendLine("// General Information about an assembly is controlled through the following");
-                        info.AppendLine("// set of attributes. Change these attribute values to modify the information");
-                        info.AppendLine("// associated with an assembly.");
-                        info.AppendLine("[assembly: AssemblyTitle(\"" + (description ?? name) + "\")]");
-                        info.AppendLine("[assembly: AssemblyDescription(\"" + description + "\")]");
-                        info.AppendLine("[assembly: AssemblyConfiguration(\"" + commitNumber + "\")]");
-                        info.AppendLine("[assembly: AssemblyCompany(\"" + company + "\")]");
-                        info.AppendLine("[assembly: AssemblyProduct(\"" + product + "\")]");
-                        info.AppendLine("[assembly: AssemblyCopyright(\"" + copyright + "\")]");
-                        info.AppendLine("[assembly: AssemblyTrademark(\"" + trademark + "\")]");
-                        info.AppendLine("[assembly: AssemblyCulture(\"" + culture + "\")]");
-                        info.AppendLine();
-                        info.AppendLine("// Setting ComVisible to false makes the types in this assembly not visible");
-                        info.AppendLine("// to COM components.  If you need to access a type in this assembly from");
-                        info.AppendLine("// COM, set the ComVisible attribute to true on that type.");
-                        info.AppendLine("[assembly: ComVisible(false)]");
-                        info.AppendLine();
-                        info.AppendLine("// The following GUID is for the ID of the typelib if this project is exposed to COM");
-                        info.AppendLine("[assembly: Guid(\"" + guid.Trim('{', '}').ToLower() + "\")]");
-                        info.AppendLine("// Version information for an assembly consists of the following four values:");
-                        info.AppendLine("//");
-                        info.AppendLine("//      Major Version");
-                        info.AppendLine("//      Minor Version");
-                        info.AppendLine("//      Build Number");
-                        info.AppendLine("//      Revision");
-                        info.AppendLine("//");
-                        info.AppendLine("// You can specify all the values or you can default the Build and Revision Numbers");
-                        info.AppendLine("// by using the '*' as shown below:");
-                        info.AppendLine("// [assembly: AssemblyVersion(\"1.0.* \")]");
-                        info.AppendLine("[assembly: AssemblyVersion(\"" + version + "\")]");
-                        info.AppendLine("[assembly: AssemblyFileVersion(\"" + version + "\")]");
-
-                        var infoName = Path.Combine(dir, "Properties", "AssemblyInfo.cs");
-                        Log.Verbose("out " + infoName.Relative());
-                        Directory.CreateDirectory(Path.GetDirectoryName(infoName));
-                        File.WriteAllText(infoName, info.ToString());
-                    }
+                    var dir = _projectDirectories[i];
+                    var name = _projectNames[i];
+                    var guid = _projectGuids[i];
+                    var info = new StringBuilder();
+                    info.AppendLine("using System.Reflection;");
+                    info.AppendLine("using System.Runtime.InteropServices;");
+                    info.AppendLine();
+                    info.AppendLine("// General Information about an assembly is controlled through the following");
+                    info.AppendLine("// set of attributes. Change these attribute values to modify the information");
+                    info.AppendLine("// associated with an assembly.");
+                    info.AppendLine("[assembly: AssemblyTitle(\"" + (description ?? name) + "\")]");
+                    info.AppendLine("[assembly: AssemblyDescription(\"" + description + "\")]");
+                    info.AppendLine("[assembly: AssemblyConfiguration(\"" + commitNumber + "\")]");
+                    info.AppendLine("[assembly: AssemblyCompany(\"" + company + "\")]");
+                    info.AppendLine("[assembly: AssemblyProduct(\"" + product + "\")]");
+                    info.AppendLine("[assembly: AssemblyCopyright(\"" + copyright + "\")]");
+                    info.AppendLine("[assembly: AssemblyTrademark(\"" + trademark + "\")]");
+                    info.AppendLine("[assembly: AssemblyCulture(\"" + culture + "\")]");
+                    info.AppendLine();
+                    info.AppendLine("// Setting ComVisible to false makes the types in this assembly not visible");
+                    info.AppendLine("// to COM components.  If you need to access a type in this assembly from");
+                    info.AppendLine("// COM, set the ComVisible attribute to true on that type.");
+                    info.AppendLine("[assembly: ComVisible(false)]");
+                    info.AppendLine();
+                    info.AppendLine("// The following GUID is for the ID of the typelib if this project is exposed to COM");
+                    info.AppendLine("[assembly: Guid(\"" + guid.Trim('{', '}').ToLower() + "\")]");
+                    info.AppendLine("// Version information for an assembly consists of the following four values:");
+                    info.AppendLine("//");
+                    info.AppendLine("//      Major Version");
+                    info.AppendLine("//      Minor Version");
+                    info.AppendLine("//      Build Number");
+                    info.AppendLine("//      Revision");
+                    info.AppendLine("//");
+                    info.AppendLine("// You can specify all the values or you can default the Build and Revision Numbers");
+                    info.AppendLine("// by using the '*' as shown below:");
+                    info.AppendLine("// [assembly: AssemblyVersion(\"1.0.* \")]");
+                    info.AppendLine("[assembly: AssemblyVersion(\"" + version + "\")]");
+                    info.AppendLine("[assembly: AssemblyFileVersion(\"" + version + "\")]");
+                    Emit(Path.Combine(dir, "Properties", "AssemblyInfo.cs"), info.ToString());
                 }
             }
 
-            void AddProjectFile(string path, string folderGuid)
+            void Emit(string filename, string text, bool force = false)
+            {
+                if (!force &&
+                    File.Exists(filename) && 
+                    File.ReadAllText(filename) == text)
+                    return;
+
+                Log.Verbose("out " + filename.Relative());
+                Shell.CreateDirectory(Path.GetDirectoryName(filename));
+                File.WriteAllText(filename, text);
+            }
+
+            void AddProject(string path, string folderGuid)
             {
                 try
                 {
@@ -256,7 +290,6 @@ namespace Stuff.Commands
                     _sln.AppendLine("Project(\"{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}\") = \"" +
                                     name + "\", \"" + relativeName.Replace('/', '\\') + "\", \"" + guid + "\"");
                     _sln.AppendLine("EndProject");
-
                     Log.Verbose("add " + relativeName);
                 }
                 catch (Exception e)
@@ -272,7 +305,7 @@ namespace Stuff.Commands
                 string guid;
                 if (!_solutionFolders.TryGetValue(path, out guid))
                 {
-                    guid = GenerateGuid();
+                    guid = NewGuid();
                     var parent = Path.GetDirectoryName(path);
                     var name = Path.GetFileName(path);
 
@@ -308,7 +341,7 @@ namespace Stuff.Commands
             }
 
             byte _guids;
-            string GenerateGuid()
+            string NewGuid()
             {
                 var bytes = new byte[]
                 {

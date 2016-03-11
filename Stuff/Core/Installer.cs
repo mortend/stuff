@@ -161,7 +161,7 @@ namespace Stuff.Core
                     Cache.DeleteDirectory(targetDir);
 
                     Log.Verbose("extract " + targetDir.Relative());
-                    Directory.CreateDirectory(targetDir);
+                    Shell.CreateDirectory(targetDir);
 
                     try
                     {
@@ -170,7 +170,7 @@ namespace Stuff.Core
                         else // Use system unzip command to preserve file permissions and links (That did not work as wanted in mono)
                             Shell.Unzip(file, "-d", targetDir);
 
-                        Directory.CreateDirectory(Path.GetDirectoryName(itemFile));
+                        Shell.CreateDirectory(Path.GetDirectoryName(itemFile));
                         File.WriteAllText(itemFile, item.Value);
                         return;
                     }

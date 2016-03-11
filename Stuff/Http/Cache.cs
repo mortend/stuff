@@ -115,8 +115,8 @@ namespace Stuff.Http
             var timestampFile = Path.Combine(_timestampDir, cacheName.Replace('.', '-'));
             var downloadFile = Path.Combine(_downloadDir, cacheName);
 
-            Directory.CreateDirectory(_downloadDir);
-            Directory.CreateDirectory(_timestampDir);
+            Shell.CreateDirectory(_downloadDir);
+            Shell.CreateDirectory(_timestampDir);
 
             // Update timestamp
             File.WriteAllBytes(timestampFile, new byte[0]);
