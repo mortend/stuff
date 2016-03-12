@@ -169,16 +169,23 @@ namespace Stuff.Commands
                 _assemblyInfo.TryGetValue("Culture", out culture);
                 _assemblyInfo.TryGetValue("Version", out version);
 
-                if (version == null)
-                    version = "1.0.0";
                 if (product == null)
                     product = Path.GetFileNameWithoutExtension(filename);
                 if (company == null)
                     company = "(the company)";
                 if (copyright == null)
                     copyright = "Copyright © " + DateTime.Now.Year + " " + company;
+                if (version == null)
+                    version = "1.0.0";
 
-                version += "." + (buildNumber ?? "0");
+                var versionParts = version.Split('.');
+                var major = GetNumber(versionParts, 0);
+                var minor = GetNumber(versionParts, 1);
+                var patch = GetNumber(versionParts, 2);
+
+                // Format version numbers
+                var informationalVersion = major + "." + minor;
+                var fileVersion = informationalVersion + "." + patch + "." + (buildNumber ?? "0");
 
                 for (var i = 0; i < _projectDirectories.Count; i++)
                 {
@@ -192,7 +199,7 @@ namespace Stuff.Commands
                     info.AppendLine("// General Information about an assembly is controlled through the following");
                     info.AppendLine("// set of attributes. Change these attribute values to modify the information");
                     info.AppendLine("// associated with an assembly.");
-                    info.AppendLine("[assembly: AssemblyTitle(\"" + (description ?? name) + "\")]");
+                    info.AppendLine("[assembly: AssemblyTitle(\"" + name + "\")]");
                     info.AppendLine("[assembly: AssemblyDescription(\"" + description + "\")]");
                     info.AppendLine("[assembly: AssemblyConfiguration(\"" + commitNumber + "\")]");
                     info.AppendLine("[assembly: AssemblyCompany(\"" + company + "\")]");
@@ -219,9 +226,17 @@ namespace Stuff.Commands
                     info.AppendLine("// by using the '*' as shown below:");
                     info.AppendLine("// [assembly: AssemblyVersion(\"1.0.* \")]");
                     info.AppendLine("[assembly: AssemblyVersion(\"" + version + "\")]");
-                    info.AppendLine("[assembly: AssemblyFileVersion(\"" + version + "\")]");
+                    info.AppendLine("[assembly: AssemblyFileVersion(\"" + fileVersion + "\")]");
+                    info.AppendLine("[assembly: AssemblyInformationalVersion(\"" + informationalVersion + "\")]");
                     Emit(Path.Combine(dir, "Properties", "AssemblyInfo.cs"), info.ToString());
                 }
+            }
+
+            string GetNumber(string[] array, int index)
+            {
+                return array.Length > index && !string.IsNullOrEmpty(array[index])
+                    ? array[index]
+                    : "0";
             }
 
             void Emit(string filename, string text, bool force = false)
