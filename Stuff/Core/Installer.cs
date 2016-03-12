@@ -5,7 +5,6 @@ using System.IO.Compression;
 using System.Linq;
 using System.Threading.Tasks;
 using Stuff.Format;
-using Stuff.Http;
 
 namespace Stuff.Core
 {
@@ -19,7 +18,7 @@ namespace Stuff.Core
             }
             finally
             {
-                Cache.AutoCollect();
+                DownloadCache.AutoCollect();
             }
         }
 
@@ -51,7 +50,7 @@ namespace Stuff.Core
             }
             finally
             {
-                Cache.AutoCollect();
+                DownloadCache.AutoCollect();
             }
         }
 
@@ -74,7 +73,7 @@ namespace Stuff.Core
             }
             finally
             {
-                Cache.AutoCollect();
+                DownloadCache.AutoCollect();
             }
         }
 
@@ -103,7 +102,7 @@ namespace Stuff.Core
             }
             finally
             {
-                Cache.AutoCollect();
+                DownloadCache.AutoCollect();
             }
         }
 
@@ -164,7 +163,7 @@ namespace Stuff.Core
             if (IsItemUpToDate(targetDir, itemFile, item.Value, _flags))
                 return;
 
-            using (new FileLock(itemFile, Cache.GetDownloadedName(item.Value)))
+            using (new FileLock(itemFile, DownloadCache.GetName(item.Value)))
             {
                 if (IsItemUpToDate(targetDir, itemFile, item.Value, _flags))
                     return;
@@ -175,7 +174,7 @@ namespace Stuff.Core
                     var localFile = Path.Combine(_parentDirectory, item.Value);
                     var file = File.Exists(localFile)
                         ? localFile
-                        : Cache.GetDownloadedFile(item.Value);
+                        : DownloadCache.GetFile(item.Value);
 
                     Shell.DeleteDirectory(targetDir);
                     Log.Verbose("extract " + targetDir.Relative());
@@ -221,7 +220,7 @@ namespace Stuff.Core
                 Directory.Exists(Path.Combine(targetDir, ".git")) ||
                 File.Exists(Path.Combine(targetDir, ".git")))
             {
-                Cache.UpdateTimestamp(itemValue);
+                DownloadCache.UpdateTimestamp(itemValue);
                 return true;
             }
 

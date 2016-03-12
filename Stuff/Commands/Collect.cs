@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using Stuff.Http;
+using Stuff.Core;
 
 namespace Stuff.Commands
 {
@@ -16,7 +16,7 @@ namespace Stuff.Commands
 
         public override void Execute(IEnumerable<string> args)
         {
-            Cache.CollectGarbage(double.Parse(args.FirstOrDefault() ?? "14"));
+            DownloadCache.CollectGarbage(double.Parse(args.FirstOrDefault() ?? "14"));
         }
     }
 }

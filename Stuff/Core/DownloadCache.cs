@@ -5,9 +5,9 @@ using System.Linq;
 using System.Net;
 using System.Text.RegularExpressions;
 
-namespace Stuff.Http
+namespace Stuff.Core
 {
-    public static class Cache
+    public static class DownloadCache
     {
         // Use %TEMP% directory for download cache
         static readonly string RootDir = Path.Combine(Path.GetTempPath(), "Stuff");
@@ -96,7 +96,7 @@ namespace Stuff.Http
                 Shell.DeleteDirectory(RootDir);
         }
 
-        public static string GetDownloadedName(string url)
+        public static string GetName(string url)
         {
             return Path.Combine(DownloadDir, GetUrlCacheName(url));
         }
@@ -110,7 +110,7 @@ namespace Stuff.Http
                 File.WriteAllBytes(timestampFile, new byte[0]);
         }
 
-        public static string GetDownloadedFile(string url)
+        public static string GetFile(string url)
         {
             var cacheName = GetUrlCacheName(url);
             var timestampFile = Path.Combine(TimestampDir, cacheName.Replace('.', '-'));
