@@ -26,7 +26,7 @@ namespace Stuff.Core
                 ? Path.GetFullPath(OutputDirectory)
                 : inputDirectory;
 
-            Shell.CreateDirectory(OutputDirectory);
+            Disk.CreateDirectory(OutputDirectory);
 
             if (!Modular)
                 Pack(Name, Name, inputDirectory);

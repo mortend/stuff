@@ -86,10 +86,10 @@ namespace Stuff.Core
                     try
                     {
                         var parentDirectory = Path.GetDirectoryName(file);
-                        Shell.DeleteDirectory(Path.Combine(parentDirectory, ".stuff"));
+                        Disk.DeleteDirectory(Path.Combine(parentDirectory, ".stuff"));
 
                         foreach (var item in StuffFile.Load(file, StuffFlags.AcceptAll))
-                            Shell.DeleteDirectory(
+                            Disk.DeleteDirectory(
                                 Path.Combine(
                                     parentDirectory,
                                     item.Key.Replace('/', Path.DirectorySeparatorChar)));
@@ -176,9 +176,9 @@ namespace Stuff.Core
                         ? localFile
                         : DownloadCache.GetFile(item.Value);
 
-                    Shell.DeleteDirectory(targetDir);
+                    Disk.DeleteDirectory(targetDir);
                     Log.Verbose("extract " + targetDir.Relative());
-                    Shell.CreateDirectory(targetDir);
+                    Disk.CreateDirectory(targetDir);
 
                     try
                     {
@@ -187,7 +187,7 @@ namespace Stuff.Core
                         else // Use system unzip command to preserve file permissions and links (That did not work as wanted in mono)
                             Shell.Unzip(file, "-d", targetDir);
 
-                        Shell.CreateDirectory(Path.GetDirectoryName(itemFile));
+                        Disk.CreateDirectory(Path.GetDirectoryName(itemFile));
                         File.WriteAllText(itemFile, item.Value);
                         return;
                     }
@@ -195,10 +195,10 @@ namespace Stuff.Core
                     {
                         // Delete everything on error
                         if (file != localFile)
-                            Shell.DeleteFile(file);
+                            Disk.DeleteFile(file);
 
-                        Shell.DeleteFile(itemFile);
-                        Shell.DeleteDirectory(targetDir);
+                        Disk.DeleteFile(itemFile);
+                        Disk.DeleteDirectory(targetDir);
 
                         // Redownload, and try just one more time to be sure
                         // This fixes the problem if the cached zip was corrupt

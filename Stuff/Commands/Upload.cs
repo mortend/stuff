@@ -43,7 +43,7 @@ namespace Stuff.Commands
                 throw new ArgumentException("--url was not specified");
 
             if (outDir != null)
-                Shell.CreateDirectory(outDir);
+                Disk.CreateDirectory(outDir);
 
             foreach (var f in files)
             {

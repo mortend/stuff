@@ -55,6 +55,7 @@
     <Compile Include="Commands\Parse.cs" />
     <Compile Include="Commands\Symlink.cs" />
     <Compile Include="Commands\Upload.cs" />
+    <Compile Include="Disk.cs" />
     <Compile Include="FileLock.cs" />
     <Compile Include="Format\Parser.cs" />
     <Compile Include="Format\StuffFile.cs" />
@@ -67,9 +68,9 @@
     <Compile Include="Format\StuffMap.cs" />
     <Compile Include="Format\Token.cs" />
     <Compile Include="Format\TokenType.cs" />
+    <Compile Include="Mono.Options\Options.cs" />
     <Compile Include="PlatformDetection.cs" />
     <Compile Include="Log.cs" />
-    <Compile Include="Mono.Options\Options.cs" />
     <Compile Include="Core\Packer.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

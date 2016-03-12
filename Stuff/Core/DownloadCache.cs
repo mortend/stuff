@@ -73,27 +73,27 @@ namespace Stuff.Core
                             hasLog = true;
                         }
 
-                        Shell.DeleteFile(timestampFile);
-                        Shell.DeleteFile(downloadFile);
+                        Disk.DeleteFile(timestampFile);
+                        Disk.DeleteFile(downloadFile);
                     }
                 }
 
                 if (!Directory.EnumerateFileSystemEntries(DownloadDir).Any())
-                    Shell.DeleteDirectory(DownloadDir);
+                    Disk.DeleteDirectory(DownloadDir);
             }
 
             if (Directory.Exists(TimestampDir))
             {
                 foreach (var f in Directory.EnumerateFiles(TimestampDir))
                     if (!timestamps.Contains(f))
-                        Shell.DeleteFile(f);
+                        Disk.DeleteFile(f);
 
                 if (!Directory.EnumerateFileSystemEntries(TimestampDir).Any())
-                    Shell.DeleteDirectory(TimestampDir);
+                    Disk.DeleteDirectory(TimestampDir);
             }
 
             if (!Directory.EnumerateDirectories(RootDir).Any())
-                Shell.DeleteDirectory(RootDir);
+                Disk.DeleteDirectory(RootDir);
         }
 
         public static string GetName(string url)
@@ -116,8 +116,8 @@ namespace Stuff.Core
             var timestampFile = Path.Combine(TimestampDir, cacheName.Replace('.', '-'));
             var downloadFile = Path.Combine(DownloadDir, cacheName);
 
-            Shell.CreateDirectory(DownloadDir);
-            Shell.CreateDirectory(TimestampDir);
+            Disk.CreateDirectory(DownloadDir);
+            Disk.CreateDirectory(TimestampDir);
 
             // Update timestamp
             File.WriteAllBytes(timestampFile, new byte[0]);
@@ -135,7 +135,7 @@ namespace Stuff.Core
             }
             catch
             {
-                Shell.DeleteFile(downloadFile);
+                Disk.DeleteFile(downloadFile);
                 throw;
             }
 

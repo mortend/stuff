@@ -232,7 +232,7 @@ namespace Stuff.Commands
                     return;
 
                 Log.Verbose("out " + filename.Relative());
-                Shell.CreateDirectory(Path.GetDirectoryName(filename));
+                Disk.CreateDirectory(Path.GetDirectoryName(filename));
                 File.WriteAllText(filename, text);
             }
 

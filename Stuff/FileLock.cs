@@ -16,7 +16,7 @@ namespace Stuff
 
             for (int i = 0; i < _locks.Length; i++)
             {
-                Shell.CreateDirectory(Path.GetDirectoryName(filenames[i]));
+                Disk.CreateDirectory(Path.GetDirectoryName(filenames[i]));
                 _locks[i] = new LockFile(filenames[i] + ".lock");
             }
 
