@@ -165,7 +165,7 @@ namespace Stuff.Core
 
             using (new FileLock(itemFile, DownloadCache.GetName(item.Value)))
             {
-                if (IsItemUpToDate(targetDir, itemFile, item.Value, _flags))
+                if (IsItemUpToDate(targetDir, itemFile, item.Value, _flags, false))
                     return;
 
                 for (int tries = 0;; tries++)
@@ -211,7 +211,7 @@ namespace Stuff.Core
             }
         }
 
-        static bool IsItemUpToDate(string targetDir, string itemFile, string itemValue, StuffFlags flags)
+        static bool IsItemUpToDate(string targetDir, string itemFile, string itemValue, StuffFlags flags, bool updateLock = true)
         {
             if (!(flags.HasFlag(StuffFlags.Force) || !Directory.Exists(targetDir) ||
                     !File.Exists(itemFile) || File.ReadAllText(itemFile) != itemValue
@@ -220,7 +220,11 @@ namespace Stuff.Core
                 Directory.Exists(Path.Combine(targetDir, ".git")) ||
                 File.Exists(Path.Combine(targetDir, ".git")))
             {
-                DownloadCache.UpdateTimestamp(itemValue);
+                if (updateLock)
+                    using (new FileLock(DownloadCache.GetName(itemValue)))
+                        DownloadCache.UpdateTimestamp(itemValue);
+                else
+                    DownloadCache.UpdateTimestamp(itemValue);
                 return true;
             }
 
