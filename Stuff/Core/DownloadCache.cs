@@ -106,8 +106,18 @@ namespace Stuff.Core
             var timestampFile = Path.Combine(TimestampDir, GetUrlCacheName(url).Replace('.', '-'));
 
             // Update timestamp
-            if (File.Exists(timestampFile))
+            if (!File.Exists(timestampFile))
+                return;
+
+            try
+            {
                 File.WriteAllBytes(timestampFile, new byte[0]);
+            }
+            catch (IOException)
+            {
+                // IOException usually means another process is also writing to the file,
+                // which is what we want so we don't need to do anything here.
+            }
         }
 
         public static string GetFile(string url)
