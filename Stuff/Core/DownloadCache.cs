@@ -13,6 +13,7 @@ namespace Stuff.Core
         static readonly string RootDir = Path.Combine(Path.GetTempPath(), "Stuff");
         static readonly string DownloadDir = Path.Combine(RootDir, "Downloads");
         static readonly string TimestampDir = Path.Combine(RootDir, "Timestamps");
+        static readonly int RetryCount = 5;
         static bool _hasCollected;
 
         public static void AutoCollect()
@@ -136,20 +137,35 @@ namespace Stuff.Core
             if (File.Exists(downloadFile))
                 return downloadFile;
 
-            Log.WriteLine("get " + url);
-
             try
             {
-                using (var client = new WebClient())
-                    client.DownloadFile(url, downloadFile);
+                List<WebException> exceptions = new List<WebException>();                    
+                for (int i = 0; i < RetryCount; i++)
+                {
+                    Log.WriteLine(i + ": get " + url);
+
+                    try
+                    {
+                        using (var client = new WebClient())                    
+                            client.DownloadFile(url, downloadFile);
+                        return downloadFile;
+                    }
+                    catch (WebException ex)
+                    {
+                        exceptions.Add(ex);
+                    }
+
+                    System.Threading.Thread.Sleep(2000);
+                }
+                throw new AggregateException("Made " + RetryCount + " attempts to download " + url + "\nRecieved the following errors:\n\n" +
+                    String.Join("\n\n", exceptions.Select(x => x.Message)),
+                    exceptions);
             }
             catch
             {
                 Disk.DeleteFile(downloadFile);
                 throw;
             }
-
-            return downloadFile;
         }
 
         static string GetUrlCacheName(string url)
@@ -158,8 +174,8 @@ namespace Stuff.Core
             var hash = url.GetHashCode();
             return new string(url.Skip(Math.Max(0, url.Length - 75)).ToArray())
                 .GenerateSlug(75)
-                   + hash
-                   + ext;
+            + hash
+            + ext;
         }
 
         static string GetUrlExtension(string url)
@@ -181,13 +197,13 @@ namespace Stuff.Core
         public static string GenerateSlug(this string phrase, int max)
         {
             var str = phrase.ToLower();
-            // invalid chars           
+            // invalid chars
             str = Regex.Replace(str, @"[^a-z0-9\s-]", "");
-            // convert multiple spaces into one space   
+            // convert multiple spaces into one space
             str = Regex.Replace(str, @"\s+", " ").Trim();
-            // cut and trim 
+            // cut and trim
             str = str.Substring(Math.Max(0, str.Length - max), Math.Min(str.Length, max)).Trim();
-            str = Regex.Replace(str, @"\s", "-"); // hyphens   
+            str = Regex.Replace(str, @"\s", "-"); // hyphens
             return str;
         }
     }
