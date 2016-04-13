@@ -38,14 +38,14 @@ namespace Stuff.Core
                     var dir = Path.GetDirectoryName(f);
 
                     if (dir == inputDirectory)
-                        throw new ArgumentException("Invalid *.stuff-pack found in root directory");
+                        throw new ArgumentException("Invalid .STUFF-PACK found in root directory");
 
                     File.Delete(f);
                     Pack(dir.Substring(inputDirectory.Length + 1), package, dir);
                 }
 
                 if (_result.Count == 0)
-                    throw new ArgumentException("No *.stuff-pack files found in " + inputDirectory.Relative().Quote());
+                    throw new ArgumentException("No .STUFF-PACK file(s) found in " + inputDirectory.Relative().Quote());
             }
 
             var uploadFile = Path.Combine(OutputDirectory, Name + ".stuff-upload");

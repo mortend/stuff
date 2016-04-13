@@ -170,7 +170,7 @@ namespace Stuff.Core
 
                 for (int tries = 0;; tries++)
                 {
-                    // Support local files too (e.g.: from *.stuff-upload files)
+                    // Support local files too (e.g.: from .STUFF-UPLOAD files)
                     var localFile = Path.Combine(_parentDirectory, item.Value);
                     var file = File.Exists(localFile)
                         ? localFile

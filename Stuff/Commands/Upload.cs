@@ -12,17 +12,17 @@ namespace Stuff.Commands
 {
     class Upload : Command
     {
-        public override string Name => "upload";
-        public override string Description => "Uploads stuff to remote server based on *.stuff-upload files";
+        public override string Name        => "upload";
+        public override string Description => "Uploads .STUFF-UPLOAD file(s) to a remote server";
 
         public override void Help(IEnumerable<string> args)
         {
             WriteUsage("[options] [directory|file|glob ...]");
 
             WriteLine("\nAvailable options:");
-            WriteRow("-u, --url=URL",          "Remote server for *.zip files");
+            WriteRow("-u, --url=URL",          "Remote server for .ZIP files");
             WriteRow("-t, --api-token=KEY",    "Sets X-API-Token header [optional]");
-            WriteRow("-o, --out-dir=PATH",     "Output directory for *.stuff file [optional]");
+            WriteRow("-o, --out-dir=PATH",     "Output directory for .STUFF file(s) [optional]");
         }
 
         public override void Execute(IEnumerable<string> args)

@@ -5,8 +5,8 @@ namespace Stuff.Commands
 {
     class Clean : Command
     {
-        public override string Name => "clean";
-        public override string Description => "Removes stuff installed from *.stuff files";
+        public override string Name        => "clean";
+        public override string Description => "Removes stuff installed by .STUFF file(s)";
 
         public override void Help(IEnumerable<string> args)
         {

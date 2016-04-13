@@ -8,8 +8,8 @@ namespace Stuff.Commands
 {
     class Install : Command
     {
-        public override string Name => "install";
-        public override string Description => "Downloads and installs stuff defined by *.stuff files";
+        public override string Name        => "install";
+        public override string Description => "Downloads and installs stuff in .STUFF file(s)";
 
         public override void Help(IEnumerable<string> args)
         {
@@ -19,8 +19,8 @@ namespace Stuff.Commands
             WriteLine("\nAvailable options:");
             WriteRow("-a, --all",             "Expand all if/else blocks (everything is true)");
             WriteRow("-f, --force",           "Don't early out if up-to-date, replace all directories");
-            WriteRow("-D, --define=<NAME>",   "Add define");
-            WriteRow("-U, --undefine=<NAME>", "Remove define");
+            WriteRow("-D, --define=NAME",     "Add define");
+            WriteRow("-U, --undefine=NAME",   "Remove define");
         }
 
         public override void Execute(IEnumerable<string> args)

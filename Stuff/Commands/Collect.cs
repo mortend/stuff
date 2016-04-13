@@ -6,8 +6,8 @@ namespace Stuff.Commands
 {
     public class Collect : Command
     {
-        public override string Name => "gc";
-        public override string Description => "Deletes files older than specified number of days from download cache";
+        public override string Name        => "gc";
+        public override string Description => "Deletes files older than specified number of days from the download cache";
 
         public override void Help(IEnumerable<string> args)
         {

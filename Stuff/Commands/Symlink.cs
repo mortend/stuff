@@ -7,8 +7,8 @@ namespace Stuff.Commands
 {
     class Symlink : Command
     {
-        public override string Name => "symlink";
-        public override string Description => "Finds duplicate files in a directory tree and replaces with symlinks";
+        public override string Name        => "symlink";
+        public override string Description => "Finds duplicate files in a directory tree and replaces them with symlinks";
 
         public override void Help(IEnumerable<string> args)
         {

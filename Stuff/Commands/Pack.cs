@@ -7,19 +7,19 @@ namespace Stuff.Commands
 {
     class Pack : Command
     {
-        public override string Name => "pack";
-        public override string Description => "Packs stuff in zip file(s) and creates *.stuff-upload file";
+        public override string Name        => "pack";
+        public override string Description => "Builds .ZIP and .STUFF-UPLOAD file(s)";
 
         public override void Help(IEnumerable<string> args)
         {
             WriteUsage("[options] [input-directory]");
 
             WriteLine("\nAvailable options:");
-            WriteRow("--name=VALUE",        "Specify *.stuff-upload name");
-            WriteRow("--suffix=VALUE",      "Append suffix to zip filename(s) [optional]");
-            WriteRow("--output-dir=PATH",   "Specify output directory [optional]");
-            WriteRow("--install-dir=PATH",  "Specify installation directory [optional]");
-            WriteRow("--modular",           "Enable modular mode (creates multiple zips based on *.stuff-pack files)");
+            WriteRow("-n, --name=STRING",       "Specify .STUFF-UPLOAD name");
+            WriteRow("-s, --suffix=STRING",     "Append suffix to .ZIP file(s) [optional]");
+            WriteRow("-o, --out-dir=PATH",      "Specify output directory [optional]");
+            WriteRow("-i, --install-dir=PATH",  "Specify installation directory [optional]");
+            WriteRow("-m, --modular",           "Modular mode: Build multiple packages using .STUFF-PACK files");
         }
 
         public override void Execute(IEnumerable<string> args)
@@ -27,11 +27,11 @@ namespace Stuff.Commands
             var packer = new Packer();
             var input = new OptionSet
                 {
-                    { "name=", x => packer.Name = x },
-                    { "suffix=", x => packer.OptionalSuffix = x },
-                    { "output-dir=", x => packer.OutputDirectory = x },
-                    { "install-dir=", x => packer.InstallDirectory = x },
-                    { "modular", x => packer.Modular = x != null }
+                    { "n=|name=", x => packer.Name = x },
+                    { "s=|suffix=", x => packer.OptionalSuffix = x },
+                    { "o=|out-dir=|output-dir=", x => packer.OutputDirectory = x },
+                    { "i=|install-dir=", x => packer.InstallDirectory = x },
+                    { "m|modular", x => packer.Modular = x != null }
                 }
                 .Parse(args)
                 .GetSingleArgument(".");

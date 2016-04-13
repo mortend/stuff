@@ -10,8 +10,8 @@ namespace Stuff.Commands
 {
     class Sln : Command
     {
-        public override string Name => "sln";
-        public override string Description => "Generates C# solution(s)";
+        public override string Name        => "sln";
+        public override string Description => "Generates C# .SLN file(s)";
 
         public override void Help(IEnumerable<string> args)
         {
@@ -21,11 +21,11 @@ namespace Stuff.Commands
             WriteLine("\nAvailable options:");
             WriteRow("-a, --all",             "Expand all if/else blocks (everything is true)");
             WriteRow("-f, --force",           "Don't early out if up-to-date, replace solution");
-            WriteRow("-o, --out=<PATH>",      "Specify output filename for *.sln");
-            WriteRow("-b, --build=<NUMBER>",  "Specify build number for [AssemblyVersion]");
-            WriteRow("-c, --commit=<SHA1>",   "Specify commit number for [AssemblyConfiguration]");
-            WriteRow("-D, --define=<NAME>",   "Add define");
-            WriteRow("-U, --undefine=<NAME>", "Remove define");
+            WriteRow("-o, --out=PATH",        "Specify output filename for .SLN");
+            WriteRow("-b, --build=INT",       "Specify build number for AssemblyVersion");
+            WriteRow("-c, --commit=SHA1",     "Specify commit number for AssemblyConfiguration");
+            WriteRow("-D, --define=NAME",     "Add define");
+            WriteRow("-U, --undefine=NAME",   "Remove define");
         }
 
         public override void Execute(IEnumerable<string> args)

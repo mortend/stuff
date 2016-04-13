@@ -6,7 +6,7 @@ namespace Stuff.Commands
 {
     class Parse : Command
     {
-        public override string Name => "parse";
+        public override string Name        => "parse";
 
         public override void Help(IEnumerable<string> args)
         {
@@ -15,8 +15,8 @@ namespace Stuff.Commands
             ColumnWidth = 22;
             WriteLine("\nAvailable options:");
             WriteRow("-a, --all",             "Expand all if/else blocks (everything is true)");
-            WriteRow("-D, --define=<NAME>",   "Add define");
-            WriteRow("-U, --undefine=<NAME>", "Remove define");
+            WriteRow("-D, --define=NAME",     "Add define");
+            WriteRow("-U, --undefine=NAME",   "Remove define");
         }
 
         public override void Execute(IEnumerable<string> args)

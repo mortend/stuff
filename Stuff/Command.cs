@@ -8,7 +8,7 @@ namespace Stuff
 {
     public abstract class Command
     {
-        public virtual string Name => null;
+        public virtual string Name        => null;
         public virtual string Description => null;
 
         public abstract void Help(IEnumerable<string> args);
@@ -59,7 +59,7 @@ namespace Stuff
             set { _root = value; }
         }
 
-        public static string ExeName =>
+        public static string ExeName        =>
             Path.GetFileNameWithoutExtension(Assembly.GetExecutingAssembly().Location).Replace('-', ' ');
 
         public static string ExeVersion
