@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyDescription("Minimal package manager")]
 [assembly: AssemblyConfiguration("Epic Ultimate")]
 [assembly: AssemblyCompany("Fusetools")]
-[assembly: AssemblyProduct("Nazareth Stuff™ System")]
+[assembly: AssemblyProduct("GNU Stuff™ System")]
 [assembly: AssemblyCopyright("Copyright © 2015-16 Fusetools")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
@@ -36,7 +36,7 @@ using System.Runtime.InteropServices;
 // by using the '*' as shown below:
 // [assembly: AssemblyVersion("1.0.*")]
 
-[assembly: AssemblyVersion("1.1")]
-[assembly: AssemblyFileVersion("1.1.5.0")]
-[assembly: AssemblyInformationalVersion("1.1")]
+[assembly: AssemblyVersion("1.1.6.0")]
+[assembly: AssemblyFileVersion("1.1.6.0")]
+[assembly: AssemblyInformationalVersion("1.1.6")]
 [assembly: CLSCompliant(true)]

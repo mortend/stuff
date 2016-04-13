@@ -49,7 +49,7 @@ namespace Stuff
 
             if (showVersion)
             {
-                WriteLine("Nazareth Stuff System version " + ExeVersion);
+                WriteLine("Nazareth Stiff System version " + ExeVersion);
                 WriteLine("Copyright (C) 2015-16 Fusetools");
             }
             else if (showCmdRef)
