@@ -4,16 +4,18 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Text.RegularExpressions;
+using System.Threading;
 
 namespace Stuff.Core
 {
     public static class DownloadCache
     {
+        const int RetryCount = 5;
+
         // Use %TEMP% directory for download cache
-        static readonly string RootDir = Path.Combine(Path.GetTempPath(), "Stuff");
-        static readonly string DownloadDir = Path.Combine(RootDir, "Downloads");
-        static readonly string TimestampDir = Path.Combine(RootDir, "Timestamps");
-        static readonly int RetryCount = 5;
+        static readonly string _rootDir = Path.Combine(Path.GetTempPath(), "Stuff");
+        static readonly string _downloadDir = Path.Combine(_rootDir, "Downloads");
+        static readonly string _timestampDir = Path.Combine(_rootDir, "Timestamps");
         static bool _hasCollected;
 
         public static void AutoCollect()
@@ -22,7 +24,7 @@ namespace Stuff.Core
                 return;
 
             _hasCollected = true;
-            var timestampFile = Path.Combine(RootDir, ".gc");
+            var timestampFile = Path.Combine(_rootDir, ".gc");
 
             if (File.Exists(timestampFile))
             {
@@ -36,25 +38,25 @@ namespace Stuff.Core
                 CollectGarbage();
             }
 
-            if (Directory.Exists(RootDir))
+            if (Directory.Exists(_rootDir))
                 File.WriteAllBytes(timestampFile, new byte[0]);
         }
 
         public static void CollectGarbage(double days = 14.0)
         {
-            if (!Directory.Exists(RootDir))
+            if (!Directory.Exists(_rootDir))
                 return;
 
             var timestamps = new HashSet<string>();
 
-            if (Directory.Exists(DownloadDir))
+            if (Directory.Exists(_downloadDir))
             {
                 var hasLog = false;
-                foreach (var f in Directory.EnumerateFiles(DownloadDir))
+                foreach (var f in Directory.EnumerateFiles(_downloadDir))
                 {
                     var cacheName = Path.GetFileName(f);
-                    var timestampFile = Path.Combine(TimestampDir, cacheName.Replace('.', '-'));
-                    var downloadFile = Path.Combine(DownloadDir, cacheName);
+                    var timestampFile = Path.Combine(_timestampDir, cacheName.Replace('.', '-'));
+                    var downloadFile = Path.Combine(_downloadDir, cacheName);
 
                     using (new FileLock(downloadFile))
                     {
@@ -79,32 +81,32 @@ namespace Stuff.Core
                     }
                 }
 
-                if (!Directory.EnumerateFileSystemEntries(DownloadDir).Any())
-                    Disk.DeleteDirectory(DownloadDir);
+                if (!Directory.EnumerateFileSystemEntries(_downloadDir).Any())
+                    Disk.DeleteDirectory(_downloadDir);
             }
 
-            if (Directory.Exists(TimestampDir))
+            if (Directory.Exists(_timestampDir))
             {
-                foreach (var f in Directory.EnumerateFiles(TimestampDir))
+                foreach (var f in Directory.EnumerateFiles(_timestampDir))
                     if (!timestamps.Contains(f))
                         Disk.DeleteFile(f);
 
-                if (!Directory.EnumerateFileSystemEntries(TimestampDir).Any())
-                    Disk.DeleteDirectory(TimestampDir);
+                if (!Directory.EnumerateFileSystemEntries(_timestampDir).Any())
+                    Disk.DeleteDirectory(_timestampDir);
             }
 
-            if (!Directory.EnumerateDirectories(RootDir).Any())
-                Disk.DeleteDirectory(RootDir);
+            if (!Directory.EnumerateDirectories(_rootDir).Any())
+                Disk.DeleteDirectory(_rootDir);
         }
 
         public static string GetName(string url)
         {
-            return Path.Combine(DownloadDir, GetUrlCacheName(url));
+            return Path.Combine(_downloadDir, GetUrlCacheName(url));
         }
 
         public static void UpdateTimestamp(string url)
         {
-            var timestampFile = Path.Combine(TimestampDir, GetUrlCacheName(url).Replace('.', '-'));
+            var timestampFile = Path.Combine(_timestampDir, GetUrlCacheName(url).Replace('.', '-'));
 
             // Update timestamp
             if (!File.Exists(timestampFile))
@@ -124,11 +126,11 @@ namespace Stuff.Core
         public static string GetFile(string url)
         {
             var cacheName = GetUrlCacheName(url);
-            var timestampFile = Path.Combine(TimestampDir, cacheName.Replace('.', '-'));
-            var downloadFile = Path.Combine(DownloadDir, cacheName);
+            var timestampFile = Path.Combine(_timestampDir, cacheName.Replace('.', '-'));
+            var downloadFile = Path.Combine(_downloadDir, cacheName);
 
-            Disk.CreateDirectory(DownloadDir);
-            Disk.CreateDirectory(TimestampDir);
+            Disk.CreateDirectory(_downloadDir);
+            Disk.CreateDirectory(_timestampDir);
 
             // Update timestamp
             File.WriteAllBytes(timestampFile, new byte[0]);
@@ -139,14 +141,18 @@ namespace Stuff.Core
 
             try
             {
-                List<WebException> exceptions = new List<WebException>();                    
+                var exceptions = new List<WebException>();
                 for (int i = 0; i < RetryCount; i++)
                 {
-                    Log.WriteLine(i + ": get " + url);
+                    Log.WriteLine("get " + url + (
+                            i > 0
+                                ? " (" + i + ")"
+                                : null
+                        ));
 
                     try
                     {
-                        using (var client = new WebClient())                    
+                        using (var client = new WebClient())
                             client.DownloadFile(url, downloadFile);
                         return downloadFile;
                     }
@@ -155,10 +161,13 @@ namespace Stuff.Core
                         exceptions.Add(ex);
                     }
 
-                    System.Threading.Thread.Sleep(2000);
+                    Thread.Sleep(2000);
                 }
-                throw new AggregateException("Made " + RetryCount + " attempts to download " + url + "\nRecieved the following errors:\n\n" +
-                    String.Join("\n\n", exceptions.Select(x => x.Message)),
+
+                throw new AggregateException(
+                    "Made " + RetryCount + " attempts to download " + url +
+                    "\nRecieved the following errors:\n\n" +
+                    string.Join("\n\n", exceptions.Select(x => x.Message)),
                     exceptions);
             }
             catch
