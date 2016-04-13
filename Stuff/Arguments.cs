@@ -163,7 +163,11 @@ namespace Stuff
             if (!string.IsNullOrEmpty(fileParts.Last()))
                 sb.Append(fileParts.Last());
 
-            return sb.ToString();
+            var result = sb.ToString();
+            // Don't return a longer than input filename
+            return result.Length < filename.Length
+                    ? result
+                    : filename;
         }
 
         public static string Quote(this string str)
