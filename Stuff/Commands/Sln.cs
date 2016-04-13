@@ -17,13 +17,14 @@ namespace Stuff.Commands
         {
             WriteUsage("[directory|file|glob ...]");
 
-            ColumnWidth = 22;
+            ColumnWidth = 23;
             WriteLine("\nAvailable options:");
             WriteRow("-a, --all",             "Expand all if/else blocks (everything is true)");
             WriteRow("-f, --force",           "Don't early out if up-to-date, replace solution");
             WriteRow("-o, --out=PATH",        "Specify output filename for .SLN");
             WriteRow("-b, --build=INT",       "Specify build number for AssemblyVersion");
             WriteRow("-c, --commit=SHA1",     "Specify commit number for AssemblyConfiguration");
+            WriteRow("-n, --version=STRING",  "Specify version number for AssemblyVersion");
             WriteRow("-D, --define=NAME",     "Add define");
             WriteRow("-U, --undefine=NAME",   "Remove define");
         }
@@ -35,6 +36,7 @@ namespace Stuff.Commands
             string outName = null;
             string buildNumber = null;
             string commitNumber = null;
+            string version = null;
             var files = new OptionSet
                 {
                     { "a|all", x => flags |= StuffFlags.AcceptAll },
@@ -42,6 +44,7 @@ namespace Stuff.Commands
                     { "o=|out=", x => outName = x },
                     { "b=|build=", x => buildNumber = x },
                     { "c=|commit=", x => commitNumber = x },
+                    { "n=|version=", x => version = x },
                     { "D=", defines.Add },
                     { "U=", x => defines.Remove(x) }
                 }
@@ -49,7 +52,15 @@ namespace Stuff.Commands
                 .GetFiles("*.stuff-sln");
 
             foreach (var file in files)
-                new Generator().Generate(file, flags, defines, outName, buildNumber, commitNumber);
+                new Generator()
+                    .Generate(
+                        file,
+                        flags,
+                        defines,
+                        outName,
+                        buildNumber,
+                        commitNumber,
+                        version);
         }
 
         class Generator
@@ -65,7 +76,7 @@ namespace Stuff.Commands
             byte _guids;
 
             public void Generate(string filename, StuffFlags flags, IEnumerable<string> defines,
-                string outName = null, string buildNumber = null, string commitNumber = null)
+                string outName = null, string buildNumber = null, string commitNumber = null, string version = null)
             {
                 filename = Path.GetFullPath(filename);
                 outName = outName != null
@@ -80,7 +91,7 @@ namespace Stuff.Commands
                     ".stuff",
                     Path.GetFileNameWithoutExtension(outName),
                     "version");
-                var versionValue = commitNumber + "." + buildNumber;
+                var versionValue = commitNumber + "." + buildNumber + "." + version;
 
                 try
                 {
@@ -102,7 +113,7 @@ namespace Stuff.Commands
 
                 Emit(versionFile, versionValue, true);
                 EmitSolution(filename, outName, flags, defines);
-                EmitAssemblyInfo(filename, buildNumber, commitNumber);
+                EmitAssemblyInfo(filename, buildNumber, commitNumber, version);
             }
 
             void EmitSolution(string filename, string outName, StuffFlags flags, IEnumerable<string> defines)
@@ -155,19 +166,21 @@ namespace Stuff.Commands
                 Emit(outName, _sln.ToString());
             }
 
-            void EmitAssemblyInfo(string filename, string buildNumber, string commitNumber)
+            void EmitAssemblyInfo(string filename, string buildNumber, string commitNumber, string version)
             {
                 if (_assemblyInfo.Count == 0)
                     return;
 
-                string description, copyright, company, product, trademark, culture, version;
+                string description, copyright, company, product, trademark, culture;
                 _assemblyInfo.TryGetValue("Description", out description);
                 _assemblyInfo.TryGetValue("Copyright", out copyright);
                 _assemblyInfo.TryGetValue("Company", out company);
                 _assemblyInfo.TryGetValue("Product", out product);
                 _assemblyInfo.TryGetValue("Trademark", out trademark);
                 _assemblyInfo.TryGetValue("Culture", out culture);
-                _assemblyInfo.TryGetValue("Version", out version);
+
+                if (string.IsNullOrEmpty(version))
+                    _assemblyInfo.TryGetValue("Version", out version);
 
                 if (product == null)
                     product = Path.GetFileNameWithoutExtension(filename);
@@ -184,8 +197,8 @@ namespace Stuff.Commands
                 var patch = GetNumber(versionParts, 2);
 
                 // Format version numbers
-                var informationalVersion = major + "." + minor;
-                var fileVersion = informationalVersion + "." + patch + "." + (buildNumber ?? "0");
+                var informationalVersion = major + "." + minor + "." + patch;
+                var fileVersion = informationalVersion + "." + (buildNumber ?? "0");
 
                 for (var i = 0; i < _projectDirectories.Count; i++)
                 {
@@ -225,7 +238,7 @@ namespace Stuff.Commands
                     info.AppendLine("// You can specify all the values or you can default the Build and Revision Numbers");
                     info.AppendLine("// by using the '*' as shown below:");
                     info.AppendLine("// [assembly: AssemblyVersion(\"1.0.* \")]");
-                    info.AppendLine("[assembly: AssemblyVersion(\"" + version + "\")]");
+                    info.AppendLine("[assembly: AssemblyVersion(\"" + fileVersion + "\")]");
                     info.AppendLine("[assembly: AssemblyFileVersion(\"" + fileVersion + "\")]");
                     info.AppendLine("[assembly: AssemblyInformationalVersion(\"" + informationalVersion + "\")]");
                     Emit(Path.Combine(dir, "Properties", "AssemblyInfo.cs"), info.ToString());

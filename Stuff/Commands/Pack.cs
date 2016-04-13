@@ -14,6 +14,7 @@ namespace Stuff.Commands
         {
             WriteUsage("[options] [input-directory]");
 
+            ColumnWidth = 23;
             WriteLine("\nAvailable options:");
             WriteRow("-n, --name=STRING",       "Specify .STUFF-UPLOAD name");
             WriteRow("-s, --suffix=STRING",     "Append suffix to .ZIP file(s) [optional]");
