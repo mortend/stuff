@@ -1,10 +1,25 @@
-Nazareth Stuff™ System
-======================
+<img src="https://cdn2.scratch.mit.edu/get_image/gallery/979250_200x130.png" width="200" />™
+============================================================================================
 
 The minimal package manager that can handle all kinds of stuff from anywhere.
 
 * Designed for cross-platform: Platform specific stuff is supported off the shelf.
-* Very small footprint: 60KB single-file .NET executable.
+* Small footprint: < 96KB single-file .NET executable.
+
+**Table of Contents**
+
+1. [Background](#background)
+2. [Frequently Asked Questions](#frequently-asked-questions)
+3. [Command Line Reference](#command-line-reference)
+4. [Stuff™ File Format](#stuff-file-format)
+
+**Build instructions**
+
+| Windows         | Mono         | IDE              |
+|-----------------|--------------|------------------|
+| Run `build.bat` | Run `xbuild` | Open `Stuff.sln` |
+
+### Background
 
 At Fuse, we use Stuff™ for modularizing code repositories and CI build pipelines. When a "Upload"
 build is triggered, Stuff™ packs build artifacts in zip files and uploads to our CDN. The CDN
@@ -34,7 +49,7 @@ A: Nope. But if hell breaks loose there are workarounds. Stuff™ uses a local c
 
 ##### $ stuff --version
 ```
-Nazareth Stuff System version 1.0.5
+Nazareth Stuff System version 1.1.6
 Copyright (C) 2015-16 Fusetools
 ```
 
@@ -44,10 +59,13 @@ Usage: stuff COMMAND [args]
   or   stuff --version
 
 Available commands:
-  install     Downloads and installs stuff defined by *.stuff files
-  pack        Packs stuff in zip file(s) and creates *.stuff-upload file
-  upload      Uploads stuff to remote server based on *.stuff-upload files
-  gc          Deletes files older than specified number of days from download cache
+  install     Downloads and installs stuff in .STUFF file(s)
+  clean       Removes stuff installed by .STUFF file(s)
+  pack        Builds .ZIP and .STUFF-UPLOAD file(s)
+  upload      Uploads .STUFF-UPLOAD file(s) to a remote server
+  gc          Deletes files older than specified number of days from the download cache
+  sln         Generates C# .SLN file(s)
+  symlink     Finds duplicate files in a directory tree and replaces them with symlinks
 
 Type 'stuff COMMAND --help' to get instructions for a command
 ```
@@ -56,45 +74,53 @@ Type 'stuff COMMAND --help' to get instructions for a command
 ```
 Usage: stuff install [directory|file|glob ...]
 
-Downloads and installs stuff defined by *.stuff files
+Downloads and installs stuff in .STUFF file(s)
 
 Available options:
-  -a, --all            Expand all if/else blocks (everything is true)
-  -f, --force          Don't early out if up-to-date, replace all directories
-  -D<NAME>             Add define
+  -a, --all              Expand all if/else blocks (everything is true)
+  -f, --force            Don't early out if up-to-date, replace all directories
+  -D, --define=NAME      Add define
+  -U, --undefine=NAME    Remove define
+```
+
+##### $ stuff clean --help
+```
+Usage: stuff clean [directory|file|glob ...]
+
+Removes stuff installed by .STUFF file(s)
 ```
 
 ##### $ stuff pack --help
 ```
 Usage: stuff pack [options] [input-directory]
 
-Packs stuff in zip file(s) and creates *.stuff-upload file
+Builds .ZIP and .STUFF-UPLOAD file(s)
 
 Available options:
-  --name=VALUE         Specify *.stuff-upload name
-  --suffix=VALUE       Append suffix to zip filename(s) [optional]
-  --output-dir=PATH    Specify output directory [optional]
-  --install-dir=PATH   Specify installation directory [optional]
-  --modular            Enable modular mode (creates multiple zips based on *.stuff-pack files)
+  -n, --name=STRING       Specify .STUFF-UPLOAD name
+  -s, --suffix=STRING     Append suffix to .ZIP file(s) [optional]
+  -o, --out-dir=PATH      Specify output directory [optional]
+  -i, --install-dir=PATH  Specify installation directory [optional]
+  -m, --modular           Modular mode: Build multiple packages using .STUFF-PACK files
 ```
 
 ##### $ stuff upload --help
 ```
 Usage: stuff upload [options] [directory|file|glob ...]
 
-Uploads stuff to remote server based on *.stuff-upload files
+Uploads .STUFF-UPLOAD file(s) to a remote server
 
 Available options:
-  --url=URL            Remote server for *.zip files
-  --api-token=KEY      Sets X-API-Token header [optional]
-  --output-dir=PATH    Output directory for *.stuff file [optional]
+  -u, --url=URL        Remote server for .ZIP files
+  -t, --api-token=KEY  Sets X-API-Token header [optional]
+  -o, --out-dir=PATH   Output directory for .STUFF file(s) [optional]
 ```
 
 ##### $ stuff gc --help
 ```
 Usage: stuff gc [number-of-days]   (default: 14)
 
-Deletes files older than specified number of days from download cache
+Deletes files older than specified number of days from the download cache
 ```
 
 ##### $ stuff parse --help
@@ -102,13 +128,33 @@ Deletes files older than specified number of days from download cache
 Usage: stuff parse [directory|file|glob ...]
 
 Available options:
-  -a, --all            Expand all if/else blocks (everything is true)
-  -D<NAME>             Add define
+  -a, --all              Expand all if/else blocks (everything is true)
+  -D, --define=NAME      Add define
+  -U, --undefine=NAME    Remove define
+```
+
+##### $ stuff sln --help
+```
+Usage: stuff sln [directory|file|glob ...]
+
+Generates C# .SLN file(s)
+
+Available options:
+  -a, --all               Expand all if/else blocks (everything is true)
+  -f, --force             Don't early out if up-to-date, replace solution
+  -o, --out=PATH          Specify output filename for .SLN
+  -b, --build=INT         Specify build number for AssemblyVersion
+  -c, --commit=SHA1       Specify commit number for AssemblyConfiguration
+  -n, --version=STRING    Specify version number for AssemblyVersion
+  -D, --define=NAME       Add define
+  -U, --undefine=NAME     Remove define
 ```
 
 ##### $ stuff symlink --help
 ```
-Usage: stuff symlink directory
+Usage: stuff symlink <directory>
+
+Finds duplicate files in a directory tree and replaces them with symlinks
 ```
 
 ### Stuff™ File Format
@@ -183,5 +229,5 @@ if LINUX && X64 {
 
 **Specification**
 
-* [Parser](https://github.com/fusetools/Stuff/blob/master/Stuff/Format/StuffFile.cs)
+* [Parser](https://github.com/fusetools/Stuff/blob/master/Stuff/Format/Parser.cs)
 * [Lexer](https://github.com/fusetools/Stuff/blob/master/Stuff/Format/Lexer.cs)
