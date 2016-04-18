@@ -76,14 +76,14 @@ namespace Stuff.Core
                 ZipFile.CreateFromDirectory(directory, zipFile);
             else
             {
-                // Find duplicate files and replace with symlinks to save space
-                ReplaceDuplicateFilesWithSymlinks(directory);
-
                 var oldDir = Directory.GetCurrentDirectory();
-                Directory.SetCurrentDirectory(directory);
+
+                // Find duplicate files and replace with symlinks to save space
+                ReplaceDuplicateFilesWithSymlinks(directory, oldDir);
 
                 try
                 {
+                    Directory.SetCurrentDirectory(directory);
                     // Use system zip command to preserve file permissions and links
                     Shell.Zip("-r", "--symlinks", zipFile, ".");
                 }
@@ -94,9 +94,13 @@ namespace Stuff.Core
             }
         }
 
-        public static void ReplaceDuplicateFilesWithSymlinks(string dir, int depth = 0)
+        public static void ReplaceDuplicateFilesWithSymlinks(string dir)
         {
-            var oldDir = Directory.GetCurrentDirectory();
+            ReplaceDuplicateFilesWithSymlinks(dir, Directory.GetCurrentDirectory());
+        }
+
+        static void ReplaceDuplicateFilesWithSymlinks(string dir, string pwd, int depth = 0)
+        {
             Directory.SetCurrentDirectory(dir);
 
             try
@@ -106,7 +110,7 @@ namespace Stuff.Core
                     var f = Path.GetFileName(e);
 
                     if (Directory.Exists(f))
-                        ReplaceDuplicateFilesWithSymlinks(f, depth + 1);
+                        ReplaceDuplicateFilesWithSymlinks(f, pwd, depth + 1);
                     else if (depth > 0)
                     {
                         var p = f;
@@ -120,7 +124,7 @@ namespace Stuff.Core
                             if (pi.Exists && pi.Length == fi.Length &&
                                 !Shell.Readlink(p) && CompareFiles(pi, fi))
                             {
-                                Log.WriteLine("symlink " + Path.GetFullPath(f) + " -> " + p);
+                                Log.WriteLine("symlink " + Path.GetFullPath(f).Relative(pwd) + e + " -> " + p);
                                 Shell.Ln("-sf", p, f);
                                 break;
                             }
@@ -130,7 +134,7 @@ namespace Stuff.Core
             }
             finally
             {
-                Directory.SetCurrentDirectory(oldDir);
+                Directory.SetCurrentDirectory(pwd);
             }
         }
 
