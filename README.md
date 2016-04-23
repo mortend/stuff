@@ -1,10 +1,13 @@
 <img src="https://cdn2.scratch.mit.edu/get_image/gallery/979250_200x130.png" width="200" />™
 ============================================================================================
 
-The minimal package manager that can handle all kinds of stuff from anywhere.
+The minimal package manager that can handle all kinds of stuff from anywhere — and generate C# solutions — and more!
 
+* Simple package management suitable for build systems.
+* Simple file format suitable for config files (and stuff files).
+* C# solution generator for dogs — but you can use it too.
 * Designed for cross-platform: Platform specific stuff is supported off the shelf.
-* Small footprint: < 96KB single-file .NET executable.
+* Small footprint: &lt; 96KB single-file .NET executable.
 
 **Table of Contents**
 
@@ -50,7 +53,7 @@ A: Nope. But if hell breaks loose there are workarounds. Stuff™ uses a local c
 ##### $ stuff --version
 ```
 Nazareth Stuff System version 1.1.6
-Copyright (C) 2015-16 Fusetools
+Copyright (C) 2015-2016 Fusetools
 ```
 
 ##### $ stuff --help

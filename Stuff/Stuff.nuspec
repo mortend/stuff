@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2010/07/nuspec.xsd">
+  <metadata>
+    <id>$id$</id>
+    <version>$version$</version>
+    <authors>$author$</authors>
+    <owners>$author$</owners>
+    <title>Nazareth Stuff™ System</title>
+    <licenseUrl>https://github.com/fusetools/stuff/blob/master/LICENSE.txt</licenseUrl>
+    <projectUrl>https://github.com/fusetools/stuff/</projectUrl>
+    <iconUrl>https://cdn2.scratch.mit.edu/get_image/gallery/979250_200x130.png</iconUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <summary>The minimal package manager that can handle all kinds of stuff from anywhere — and generate C# solutions — and more!</summary>
+    <description>* Simple package management suitable for build systems.
+* Simple file format suitable for config files (and stuff files).
+* C# solution generator for dogs — but you can use it too.
+* Designed for cross-platform: Platform specific stuff is supported off the shelf.
+* Small footprint: &lt; 96KB single-file .NET executable.</description>
+    <copyright>$author$</copyright>
+    <language>en-US</language>
+    <tags>nazareth, package, manager, sln, generator, stuff, parser, config, file</tags>
+  </metadata>
+</package>

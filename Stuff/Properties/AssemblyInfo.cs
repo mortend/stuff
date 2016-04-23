@@ -8,10 +8,10 @@ using System.Runtime.InteropServices;
 
 [assembly: AssemblyTitle("Minimal package manager")]
 [assembly: AssemblyDescription("Minimal package manager")]
-[assembly: AssemblyConfiguration("Epic Ultimate")]
+[assembly: AssemblyConfiguration("Ultimate")]
 [assembly: AssemblyCompany("Fusetools")]
-[assembly: AssemblyProduct("GNU Stuff™ System")]
-[assembly: AssemblyCopyright("Copyright © 2015-16 Fusetools")]
+[assembly: AssemblyProduct("Nazareth Stuff™ System")]
+[assembly: AssemblyCopyright("Copyright © 2015-2016 Fusetools")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
