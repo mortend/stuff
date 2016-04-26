@@ -11,6 +11,7 @@ namespace Stuff.Commands
         public override void Help(IEnumerable<string> args)
         {
             WriteUsage("[directory|file|glob ...]");
+            WriteLine("By default this will clean all .STUFF files found in current directory.");
         }
 
         public override void Execute(IEnumerable<string> args)

@@ -12,8 +12,7 @@ namespace Stuff.Commands
         {
             WriteUsage("[directory|file|glob ...]");
 
-            ColumnWidth = 22;
-            WriteLine("\nAvailable options:");
+            WriteHead("Available options", 22);
             WriteRow("-a, --all",             "Expand all if/else blocks (everything is true)");
             WriteRow("-D, --define=NAME",     "Add define");
             WriteRow("-U, --undefine=NAME",   "Remove define");

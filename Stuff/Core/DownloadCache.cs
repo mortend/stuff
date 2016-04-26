@@ -72,7 +72,7 @@ namespace Stuff.Core
 
                         if (!hasLog)
                         {
-                            Log.WriteLine("stuff: Collecting garbage");
+                            Log.WriteLine(ConsoleColor.Blue, "stuff: Collecting garbage");
                             hasLog = true;
                         }
 
@@ -144,7 +144,9 @@ namespace Stuff.Core
                 var exceptions = new List<WebException>();
                 for (int i = 0; i < RetryCount; i++)
                 {
-                    Log.WriteLine("get " + url + (
+                    Log.WriteLine(
+                        ConsoleColor.Blue, 
+                        "stuff: GET " + url + (
                             i > 0
                                 ? " (" + i + ")"
                                 : null

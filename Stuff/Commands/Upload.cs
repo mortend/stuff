@@ -19,7 +19,7 @@ namespace Stuff.Commands
         {
             WriteUsage("[options] [directory|file|glob ...]");
 
-            WriteLine("\nAvailable options:");
+            WriteHead("Available options");
             WriteRow("-u, --url=URL",          "Remote server for .ZIP files");
             WriteRow("-t, --api-token=KEY",    "Sets X-API-Token header [optional]");
             WriteRow("-o, --out-dir=PATH",     "Output directory for .STUFF file(s) [optional]");

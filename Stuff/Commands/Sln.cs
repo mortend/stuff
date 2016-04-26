@@ -16,9 +16,9 @@ namespace Stuff.Commands
         public override void Help(IEnumerable<string> args)
         {
             WriteUsage("[directory|file|glob ...]");
+            WriteLine("By default this will generate all .STUFF-SLN files found in current directory.");
 
-            ColumnWidth = 23;
-            WriteLine("\nAvailable options:");
+            WriteHead("Available options", 23);
             WriteRow("-a, --all",             "Expand all if/else blocks (everything is true)");
             WriteRow("-f, --force",           "Don't early out if up-to-date, replace solution");
             WriteRow("-o, --out=PATH",        "Specify output filename for .SLN");

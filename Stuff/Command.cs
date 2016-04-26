@@ -8,24 +8,14 @@ namespace Stuff
 {
     public abstract class Command
     {
+        public const int DefaultWidth = 20;
+        int _width = DefaultWidth;
+
         public virtual string Name        => null;
         public virtual string Description => null;
 
         public abstract void Help(IEnumerable<string> args);
         public abstract void Execute(IEnumerable<string> args);
-
-        protected int ColumnWidth
-        {
-            get; set;
-        }
-
-        protected void WriteRow(string option, string description = null)
-        {
-            var width = ColumnWidth > 0 ? ColumnWidth : 20;
-            WriteLine(string.IsNullOrEmpty(description)
-                ? "  " + option
-                : "  " + option.PadRight(width) + " " + description.Replace("\n", "\n   " + new string(' ', width)));
-        }
 
         protected void WriteUsage(params string[] usages)
         {
@@ -39,17 +29,31 @@ namespace Stuff
             }
 
             if (Description != null)
-                WriteLine("\n" + Description);
+                WriteLine("\n" + Description + ".");
+        }
+
+        protected void WriteHead(string line, int width = DefaultWidth)
+        {
+            _width = width;
+            Log.WriteLine(ConsoleColor.Green, "\n" + line);
+        }
+
+        protected void WriteRow(string option, string description = null)
+        {
+            Log.WriteLine(string.IsNullOrEmpty(description)
+                ? "  " + option
+                : "  " + option.PadRight(_width) + " " +
+                    description.Replace("\n", "\n   " + new string(' ', _width)));
         }
 
         protected void WriteLine(string line)
         {
-            Console.WriteLine(line);
+            Log.WriteLine(line);
         }
 
-        protected void Write(string line)
+        protected void Write(string value)
         {
-            Console.Write(line);
+            Console.Write(value);
         }
 
         static string _root;
@@ -59,7 +63,7 @@ namespace Stuff
             set { _root = value; }
         }
 
-        public static string ExeName        =>
+        public static string ExeName =>
             Path.GetFileNameWithoutExtension(Assembly.GetExecutingAssembly().Location).Replace('-', ' ');
 
         public static string ExeVersion

@@ -14,9 +14,9 @@ namespace Stuff.Commands
         public override void Help(IEnumerable<string> args)
         {
             WriteUsage("[directory|file|glob ...]");
+            WriteLine("By default this will install all .STUFF files found in current directory.");
 
-            ColumnWidth = 22;
-            WriteLine("\nAvailable options:");
+            WriteHead("Available options", 22);
             WriteRow("-a, --all",             "Expand all if/else blocks (everything is true)");
             WriteRow("-f, --force",           "Don't early out if up-to-date, replace all directories");
             WriteRow("-D, --define=NAME",     "Add define");

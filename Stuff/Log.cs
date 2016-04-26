@@ -10,7 +10,7 @@ namespace Stuff
 
         public static void Fatal(string format, params object[] args)
         {
-            WriteLine(Console.Error, "FATAL ERROR: " + format, args);
+            WriteLine(Console.Error, "ERROR: " + format, args);
         }
 
         public static void Error(string format, params object[] args)
@@ -32,6 +32,11 @@ namespace Stuff
         public static void WriteLine(string format, params object[] args)
         {
             WriteLine(Console.Out, format, args);
+        }
+
+        public static void WriteLine(ConsoleColor color, string format, params object[] args)
+        {
+            WriteLine(Console.Out, color, format, args);
         }
 
         public static void WriteLine(TextWriter writer, string format, params object[] args)

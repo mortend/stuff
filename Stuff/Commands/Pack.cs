@@ -13,9 +13,9 @@ namespace Stuff.Commands
         public override void Help(IEnumerable<string> args)
         {
             WriteUsage("[options] [input-directory]");
+            WriteLine("By default this will pack the current directory.");
 
-            ColumnWidth = 23;
-            WriteLine("\nAvailable options:");
+            WriteHead("Available options", 23);
             WriteRow("-n, --name=STRING",       "Specify .STUFF-UPLOAD name");
             WriteRow("-s, --suffix=STRING",     "Append suffix to .ZIP file(s) [optional]");
             WriteRow("-o, --out-dir=PATH",      "Specify output directory [optional]");

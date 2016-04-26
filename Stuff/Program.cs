@@ -23,10 +23,8 @@ namespace Stuff
         public override void Help(IEnumerable<string> args)
         {
             WriteUsage("COMMAND [args]", "--version");
+            WriteHead("Available commands", 11);
 
-            WriteLine("\nAvailable commands:");
-
-            ColumnWidth = 11;
             foreach (var cmd in _commands.Where(x => x.Description != null))
                 WriteRow(cmd.Name, cmd.Description);
 
@@ -54,11 +52,11 @@ namespace Stuff
             }
             else if (showCmdRef)
             {
-                WriteReference("--version");
-                WriteReference("--help");
+                WritePage("--version");
+                WritePage("--help");
 
                 foreach (var cmd in _commands)
-                    WriteReference(cmd.Name, "--help");
+                    WritePage(cmd.Name, "--help");
             }
             else if (input.Count == 0) // Implicit help on root command
             {
@@ -70,7 +68,7 @@ namespace Stuff
                 var cmd = _commands.FirstOrDefault(x => x.Name == cmdName);
 
                 if (cmd == null)
-                    throw new ArgumentException(cmdName.Quote() + " is not a valid command\n\nType '" + Root + " --help' to list available commands");
+                    throw new ArgumentException(cmdName.Quote() + " is not a valid command -- type '" + Root + " --help' to list available commands");
 
                 if (showHelp)
                     cmd.Help(input.Skip(1));
@@ -79,7 +77,7 @@ namespace Stuff
             }
         }
 
-        void WriteReference(params string[] args)
+        void WritePage(params string[] args)
         {
             WriteLine("##### $ " + Root + " " + string.Join(" ", args));
             WriteLine("```");
