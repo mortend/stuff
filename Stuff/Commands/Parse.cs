@@ -32,7 +32,13 @@ namespace Stuff.Commands
                 .GetFiles("*.stuff");
 
             foreach (var file in files)
+            {
+                var cond = Push.GetFirstCondition(file);
+                if (!string.IsNullOrEmpty(cond))
+                    WriteLine("Condition: " + cond);
+
                 StuffFile.Load(file, flags, defines);
+            }
         }
     }
 }

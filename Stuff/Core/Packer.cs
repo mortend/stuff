@@ -53,15 +53,7 @@ namespace Stuff.Core
             Log.Verbose("out " + uploadFile.Relative());
 
             using (var w = new StreamWriter(uploadFile))
-            {
-                if (!string.IsNullOrEmpty(Condition))
-                    w.WriteLine("if " + Condition + " {");
-
-                w.WriteLine(_result.StringifyStuff());
-
-                if (!string.IsNullOrEmpty(Condition))
-                    w.WriteLine("}");
-            }
+                w.WriteConditional(Condition, _result.StringifyStuff());
         }
 
         void Pack(string key, string package, string directory)

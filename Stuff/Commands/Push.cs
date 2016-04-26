@@ -80,36 +80,33 @@ namespace Stuff.Commands
                 var stuffFile = Path.Combine(stuffDir, Path.GetFileNameWithoutExtension(f) + ".stuff");
                 Log.Verbose("out " + stuffFile.Relative());
 
-                var condition = GetCondition(f);
+                // This is not the optimal solution, but it works for now.
+                // In reality there could be multiple conditions in the file, and so on, 
+                // but we don't want to write a parser now.
+                var condition = GetFirstCondition(f);
 
                 using (var w = new StreamWriter(stuffFile) {NewLine = "\n"})
                 {
-                    if (!string.IsNullOrEmpty(condition))
-                        w.WriteLine("if " + condition + " {");
-
                     foreach (var item in result)
                     {
                         var line = "/* " + ConvertBytesToMegabytes(sizes[item.Key])
                                        .ToString("0.00", CultureInfo.InvariantCulture) +
                                    "MB */ " + item.Key.Literal() + ": " + item.Value.Literal();
-                        Console.WriteLine(line);
-                        w.WriteLine(line);
+                        Console.WriteLine(line + (
+                            !string.IsNullOrEmpty(condition) 
+                                ? "(" + condition + ")" 
+                                : null));
+                        w.WriteConditional(condition, line);
                     }
-
-                    if (!string.IsNullOrEmpty(condition))
-                        w.WriteLine("}");
                 }
             }
         }
 
-        string GetCondition(string file)
+        internal static string GetFirstCondition(string file)
         {
-            // This is not the optimal solution, but it works for now.
-            // In reality there could be multiple conditions in the file, and so on, 
-            // but we don't want to write a parser now.
             var stuff = File.ReadAllText(file).Split('\n');
-            return stuff[0].StartsWith(" if")
-                ? stuff[0].Substring(3).Trim()
+            return stuff[0].StartsWith("if ")
+                ? stuff[0].Substring(3).Trim().Trim(' ', '{')
                 : null;
         }
 

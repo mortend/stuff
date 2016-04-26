@@ -36,9 +36,9 @@ namespace Stuff.Format
             bool skipEmpty = false,
             string indent = "  ")
         {
-            return StringifyStuff(
-                stuff.Select(x => new KeyValuePair<string, object>(x.Key, x.Value?.Split('\n'))),
-                skipEmpty, indent);
+            return stuff
+                .Select(x => new KeyValuePair<string, object>(x.Key, x.Value))
+                .StringifyStuff(skipEmpty, indent);
         }
 
         public static string StringifyStuff(
@@ -50,8 +50,12 @@ namespace Stuff.Format
 
             foreach (var item in stuff)
             {
-                if (!(item.Value is string) &&
-                    item.Value is IEnumerable)
+                var obj = item.Value;
+                var str = obj?.ToString();
+                if (str != null && str.IndexOf('\n') != -1)
+                    obj = str.Split('\n');
+
+                if (!(obj is string) && obj is IEnumerable)
                 {
                     var list = item.Value as IReadOnlyList<object>;
                     if (list == null)
@@ -78,13 +82,12 @@ namespace Stuff.Format
                 }
                 else
                 {
-                    var value = item.Value?.ToString();
-                    if (skipEmpty && string.IsNullOrEmpty(value))
+                    if (skipEmpty && string.IsNullOrEmpty(str))
                         continue;
 
                     sb.Append(item.Key.Literal());
                     sb.Append(": ");
-                    sb.Append(value.Literal());
+                    sb.Append(str.Literal());
                 }
 
                 sb.AppendLine();
@@ -109,6 +112,18 @@ namespace Stuff.Format
             string indent = "  ")
         {
             File.WriteAllText(filename, stuff.StringifyStuff(skipEmpty, indent));
+        }
+
+        public static void WriteConditional(this TextWriter w, string condition, string stuff)
+        {
+            if (!string.IsNullOrEmpty(condition))
+            {
+                w.WriteLine("if " + condition + " {");
+                w.WriteLine("    " + stuff.Replace("\n", "\n    "));
+                w.WriteLine("}");
+            }
+            else
+                w.WriteLine(stuff);
         }
     }
 }
