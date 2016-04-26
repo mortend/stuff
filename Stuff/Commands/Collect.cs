@@ -11,7 +11,8 @@ namespace Stuff.Commands
 
         public override void Help(IEnumerable<string> args)
         {
-            WriteUsage("[number-of-days]   (default: 14)");
+            WriteUsage("[number-of-days]");
+            WriteLine("By default this will delete files after 14 days.");
         }
 
         public override void Execute(IEnumerable<string> args)

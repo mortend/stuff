@@ -79,11 +79,11 @@ namespace Stuff
 
         void WritePage(params string[] args)
         {
-            WriteLine("##### $ " + Root + " " + string.Join(" ", args));
-            WriteLine("```");
+            Log.WriteLine(ConsoleColor.Blue, "##### $ " + Root + " " + string.Join(" ", args));
+            Log.WriteLine(ConsoleColor.Blue, "```");
             Main(args);
-            WriteLine("```");
-            WriteLine("");
+            Log.WriteLine(ConsoleColor.Blue, "```");
+            Log.WriteLine(ConsoleColor.Blue, "");
         }
 
         public static int Main(params string[] args)

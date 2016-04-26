@@ -20,11 +20,30 @@ namespace Stuff
         protected void WriteUsage(params string[] usages)
         {
             var first = true;
-
             foreach (var args in usages)
             {
                 Write(first ? "Usage: " : "  or   ");
-                WriteLine(Root + " " + (Name != null ? Name + " " : "") + args);
+                Write(Root + " " + (
+                        Name != null
+                            ? Name + " " 
+                            : ""
+                    ));
+
+                var i = 0;
+                while (i < args.Length && (
+                        char.IsLetter(args[i]) ||
+                        char.IsWhiteSpace(args[i])
+                    ))
+                    Console.Write(args[i++]);
+
+                if (i < args.Length)
+                {
+                    Console.ForegroundColor = ConsoleColor.DarkYellow;
+                    Write(args.Substring(i));
+                    Console.ResetColor();
+                }
+
+                Console.WriteLine();
                 first = false;
             }
 
@@ -40,7 +59,7 @@ namespace Stuff
 
         protected void WriteRow(string option, string description = null, bool optional = false)
         {
-            Console.Write("  " + (
+            Write("  " + (
                     string.IsNullOrEmpty(description)
                         ? option
                         : option.PadRight(_width) + " " + description
@@ -50,7 +69,7 @@ namespace Stuff
             if (optional)
             {
                 Console.ForegroundColor = ConsoleColor.DarkYellow;
-                Console.Write(" [optional]");
+                Write(" [optional]");
                 Console.ResetColor();
             }
 

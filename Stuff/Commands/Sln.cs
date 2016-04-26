@@ -23,7 +23,7 @@ namespace Stuff.Commands
             WriteRow("-f, --force",           "Don't early out if up-to-date, replace solution");
             WriteRow("-o, --out=PATH",        "Specify output filename for .SLN", true);
             WriteRow("-b, --build=INT",       "Specify build number for AssemblyVersion", true);
-            WriteRow("-c, --commit=SHA1",     "Specify commit number for AssemblyConfiguration", true);
+            WriteRow("-c, --commit=SHA",      "Specify commit number for AssemblyConfiguration", true);
             WriteRow("-n, --version=STRING",  "Specify version number for AssemblyVersion", true);
             WriteRow("-D, --define=NAME",     "Add define");
             WriteRow("-U, --undefine=NAME",   "Remove define");
