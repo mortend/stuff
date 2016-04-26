@@ -56,16 +56,16 @@ Nazareth Stuff System version 1.1.6
 Copyright (C) 2015-2016 Fusetools
 ```
 
-##### $ stuff --help
+##### $ stuff
 ```
 Usage: stuff COMMAND [args]
   or   stuff --version
 
-Available commands:
+Available commands
   install     Downloads and installs stuff in .STUFF file(s)
   clean       Removes stuff installed by .STUFF file(s)
   pack        Builds .ZIP and .STUFF-UPLOAD file(s)
-  upload      Uploads .STUFF-UPLOAD file(s) to a remote server
+  push        Uploads .STUFF-UPLOAD file(s) to a remote server
   gc          Deletes files older than specified number of days from the download cache
   sln         Generates C# .SLN file(s)
   symlink     Finds duplicate files in a directory tree and replaces them with symlinks
@@ -73,91 +73,97 @@ Available commands:
 Type 'stuff COMMAND --help' to get instructions for a command
 ```
 
-##### $ stuff install --help
+##### $ stuff install
 ```
 Usage: stuff install [directory|file|glob ...]
 
-Downloads and installs stuff in .STUFF file(s)
+Downloads and installs stuff in .STUFF file(s).
+By default this will install all .STUFF files found in current directory.
 
-Available options:
+Available options
   -a, --all              Expand all if/else blocks (everything is true)
   -f, --force            Don't early out if up-to-date, replace all directories
   -D, --define=NAME      Add define
   -U, --undefine=NAME    Remove define
 ```
 
-##### $ stuff clean --help
+##### $ stuff clean
 ```
 Usage: stuff clean [directory|file|glob ...]
 
-Removes stuff installed by .STUFF file(s)
+Removes stuff installed by .STUFF file(s).
+By default this will clean all .STUFF files found in current directory.
 ```
 
-##### $ stuff pack --help
+##### $ stuff pack
 ```
 Usage: stuff pack [options] [input-directory]
 
-Builds .ZIP and .STUFF-UPLOAD file(s)
+Builds .ZIP and .STUFF-UPLOAD file(s).
+By default this will pack the current directory.
 
-Available options:
+Available options
   -n, --name=STRING       Specify .STUFF-UPLOAD name
+  -c, --condition=STRING  Install stuff only if this STRING [optional]
   -s, --suffix=STRING     Append suffix to .ZIP file(s) [optional]
   -o, --out-dir=PATH      Specify output directory [optional]
   -i, --install-dir=PATH  Specify installation directory [optional]
   -m, --modular           Modular mode: Build multiple packages using .STUFF-PACK files
 ```
 
-##### $ stuff upload --help
+##### $ stuff push
 ```
-Usage: stuff upload [options] [directory|file|glob ...]
+Usage: stuff push [options] [directory|file|glob ...]
 
-Uploads .STUFF-UPLOAD file(s) to a remote server
+Uploads .STUFF-UPLOAD file(s) to a remote server.
 
-Available options:
+Available options
   -u, --url=URL        Remote server for .ZIP files
   -t, --api-token=KEY  Sets X-API-Token header [optional]
   -o, --out-dir=PATH   Output directory for .STUFF file(s) [optional]
 ```
 
-##### $ stuff gc --help
+##### $ stuff gc
 ```
-Usage: stuff gc [number-of-days]   (default: 14)
+Usage: stuff gc [number-of-days]
 
-Deletes files older than specified number of days from the download cache
+Deletes files older than specified number of days from the download cache.
+By default this will delete files after 14 days.
 ```
 
-##### $ stuff parse --help
+##### $ stuff parse
 ```
 Usage: stuff parse [directory|file|glob ...]
 
-Available options:
+Available options
   -a, --all              Expand all if/else blocks (everything is true)
   -D, --define=NAME      Add define
   -U, --undefine=NAME    Remove define
 ```
 
-##### $ stuff sln --help
+##### $ stuff sln
 ```
 Usage: stuff sln [directory|file|glob ...]
 
-Generates C# .SLN file(s)
+Generates C# .SLN file(s).
+By default this will generate all .STUFF-SLN files found in current directory.
 
-Available options:
+Available options
   -a, --all               Expand all if/else blocks (everything is true)
   -f, --force             Don't early out if up-to-date, replace solution
-  -o, --out=PATH          Specify output filename for .SLN
-  -b, --build=INT         Specify build number for AssemblyVersion
-  -c, --commit=SHA1       Specify commit number for AssemblyConfiguration
-  -n, --version=STRING    Specify version number for AssemblyVersion
+  -o, --out=PATH          Specify output filename for .SLN [optional]
+  -b, --build=INT         Specify build number for AssemblyVersion [optional]
+  -c, --commit=SHA        Specify commit number for AssemblyConfiguration [optional]
+  -n, --version=STRING    Specify version number for AssemblyVersion [optional]
   -D, --define=NAME       Add define
   -U, --undefine=NAME     Remove define
 ```
 
-##### $ stuff symlink --help
+##### $ stuff symlink
 ```
 Usage: stuff symlink <directory>
 
-Finds duplicate files in a directory tree and replaces them with symlinks
+Finds duplicate files in a directory tree and replaces them with symlinks.
 ```
 
 ### Stuff™ File Format

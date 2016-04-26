@@ -13,7 +13,7 @@ namespace Stuff
             new Install(),
             new Clean(),
             new Pack(),
-            new Upload(),
+            new Push(),
             new Collect(),
             new Parse(),
             new Sln(),
@@ -53,7 +53,7 @@ namespace Stuff
             else if (showCmdRef)
             {
                 WritePage("--version");
-                WritePage("--help");
+                WritePage();
 
                 foreach (var cmd in _commands)
                     WritePage(cmd.Name, "--help");
@@ -65,6 +65,11 @@ namespace Stuff
             else
             {
                 var cmdName = input.First();
+
+                // Deprecated command
+                if (cmdName == "upload")
+                    cmdName = "push";
+
                 var cmd = _commands.FirstOrDefault(x => x.Name == cmdName);
 
                 if (cmd == null)
@@ -79,7 +84,8 @@ namespace Stuff
 
         void WritePage(params string[] args)
         {
-            Log.WriteLine(ConsoleColor.Blue, "##### $ " + Root + " " + string.Join(" ", args));
+            Log.WriteLine(ConsoleColor.Blue, "##### $ " + Root + " " +
+                string.Join(" ", args).Replace(" --help", ""));
             Log.WriteLine(ConsoleColor.Blue, "```");
             Main(args);
             Log.WriteLine(ConsoleColor.Blue, "```");

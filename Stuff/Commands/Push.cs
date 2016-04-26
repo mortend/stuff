@@ -10,9 +10,9 @@ using Stuff.Options;
 
 namespace Stuff.Commands
 {
-    class Upload : Command
+    class Push : Command
     {
-        public override string Name        => "upload";
+        public override string Name        => "push";
         public override string Description => "Uploads .STUFF-UPLOAD file(s) to a remote server";
 
         public override void Help(IEnumerable<string> args)

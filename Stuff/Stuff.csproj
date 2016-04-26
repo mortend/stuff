@@ -54,7 +54,7 @@
     <Compile Include="Commands\Pack.cs" />
     <Compile Include="Commands\Parse.cs" />
     <Compile Include="Commands\Symlink.cs" />
-    <Compile Include="Commands\Upload.cs" />
+    <Compile Include="Commands\Push.cs" />
     <Compile Include="Disk.cs" />
     <Compile Include="FileLock.cs" />
     <Compile Include="Format\Parser.cs" />
