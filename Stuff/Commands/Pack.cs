@@ -17,9 +17,10 @@ namespace Stuff.Commands
 
             WriteHead("Available options", 23);
             WriteRow("-n, --name=STRING",       "Specify .STUFF-UPLOAD name");
-            WriteRow("-s, --suffix=STRING",     "Append suffix to .ZIP file(s) [optional]");
-            WriteRow("-o, --out-dir=PATH",      "Specify output directory [optional]");
-            WriteRow("-i, --install-dir=PATH",  "Specify installation directory [optional]");
+            WriteRow("-c, --condition=STRING",  "Install stuff only if this STRING", true);
+            WriteRow("-s, --suffix=STRING",     "Append suffix to .ZIP file(s)", true);
+            WriteRow("-o, --out-dir=PATH",      "Specify output directory", true);
+            WriteRow("-i, --install-dir=PATH",  "Specify installation directory", true);
             WriteRow("-m, --modular",           "Modular mode: Build multiple packages using .STUFF-PACK files");
         }
 
@@ -29,7 +30,8 @@ namespace Stuff.Commands
             var input = new OptionSet
                 {
                     { "n=|name=", x => packer.Name = x },
-                    { "s=|suffix=", x => packer.OptionalSuffix = x },
+                    { "c=|condition=", x => packer.Condition = x },
+                    { "s=|suffix=", x => packer.Suffix = x },
                     { "o=|out-dir=|output-dir=", x => packer.OutputDirectory = x },
                     { "i=|install-dir=", x => packer.InstallDirectory = x },
                     { "m|modular", x => packer.Modular = x != null }

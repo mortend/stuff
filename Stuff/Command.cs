@@ -38,17 +38,28 @@ namespace Stuff
             Log.WriteLine(ConsoleColor.Green, "\n" + line);
         }
 
-        protected void WriteRow(string option, string description = null)
+        protected void WriteRow(string option, string description = null, bool optional = false)
         {
-            Log.WriteLine(string.IsNullOrEmpty(description)
-                ? "  " + option
-                : "  " + option.PadRight(_width) + " " +
-                    description.Replace("\n", "\n   " + new string(' ', _width)));
+            Console.Write("  " + (
+                    string.IsNullOrEmpty(description)
+                        ? option
+                        : option.PadRight(_width) + " " + description
+                            .Replace("\n", "\n   " + new string(' ', _width))
+                ));
+
+            if (optional)
+            {
+                Console.ForegroundColor = ConsoleColor.DarkYellow;
+                Console.Write(" [optional]");
+                Console.ResetColor();
+            }
+
+            Console.WriteLine();
         }
 
         protected void WriteLine(string line)
         {
-            Log.WriteLine(line);
+            Console.WriteLine(line);
         }
 
         protected void Write(string value)

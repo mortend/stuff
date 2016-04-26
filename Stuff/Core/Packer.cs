@@ -11,7 +11,8 @@ namespace Stuff.Core
         readonly Dictionary<string, string> _result = new Dictionary<string, string>();
 
         public string Name;
-        public string OptionalSuffix;
+        public string Condition;
+        public string Suffix;
         public string OutputDirectory;
         public string InstallDirectory;
         public bool Modular;
@@ -50,7 +51,17 @@ namespace Stuff.Core
 
             var uploadFile = Path.Combine(OutputDirectory, Name + ".stuff-upload");
             Log.Verbose("out " + uploadFile.Relative());
-            _result.SaveStuff(uploadFile);
+
+            using (var w = new StreamWriter(uploadFile))
+            {
+                if (!string.IsNullOrEmpty(Condition))
+                    w.WriteLine("if " + Condition + " {");
+
+                w.WriteLine(_result.StringifyStuff());
+
+                if (!string.IsNullOrEmpty(Condition))
+                    w.WriteLine("}");
+            }
         }
 
         void Pack(string key, string package, string directory)
@@ -58,7 +69,7 @@ namespace Stuff.Core
             if (!string.IsNullOrEmpty(InstallDirectory))
                 key = Path.Combine(InstallDirectory, key);
 
-            var name = package + OptionalSuffix + ".zip";
+            var name = package + Suffix + ".zip";
             _result.Add(key.Replace('\\', '/'), name);
 
             var zipFile = Path.Combine(OutputDirectory, name);

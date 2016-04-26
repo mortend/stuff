@@ -21,8 +21,8 @@ namespace Stuff.Commands
 
             WriteHead("Available options");
             WriteRow("-u, --url=URL",          "Remote server for .ZIP files");
-            WriteRow("-t, --api-token=KEY",    "Sets X-API-Token header [optional]");
-            WriteRow("-o, --out-dir=PATH",     "Output directory for .STUFF file(s) [optional]");
+            WriteRow("-t, --api-token=KEY",    "Sets X-API-Token header", true);
+            WriteRow("-o, --out-dir=PATH",     "Output directory for .STUFF file(s)", true);
         }
 
         public override void Execute(IEnumerable<string> args)
@@ -33,7 +33,7 @@ namespace Stuff.Commands
             var files = new OptionSet
                 {
                     { "u=|url=", x => url = x },
-                    { "a=|api-token=", x => apiToken = x },
+                    { "t=|a=|api-token=", x => apiToken = x },
                     { "o=|out-dir=|output-dir=", x => outDir = x },
                 }
                 .Parse(args)
@@ -51,12 +51,12 @@ namespace Stuff.Commands
                 var sizes = new Dictionary<string, long>();
                 var stuffDir = outDir ?? Path.GetDirectoryName(f);
 
-                foreach (var item in StuffFile.Load(f))
+                foreach (var item in StuffFile.Load(f, StuffFlags.AcceptAll))
                 {
                     using (var web = new WebClient())
                     {
                         var uploadFile = Path.Combine(Path.GetDirectoryName(f), item.Value);
-                        Log.WriteLine("upload " + uploadFile.Relative());
+                        Log.WriteLine(ConsoleColor.Blue, "stuff: POST " + uploadFile.Relative());
 
                         try
                         {
@@ -80,8 +80,13 @@ namespace Stuff.Commands
                 var stuffFile = Path.Combine(stuffDir, Path.GetFileNameWithoutExtension(f) + ".stuff");
                 Log.Verbose("out " + stuffFile.Relative());
 
+                var condition = GetCondition(f);
+
                 using (var w = new StreamWriter(stuffFile) {NewLine = "\n"})
                 {
+                    if (!string.IsNullOrEmpty(condition))
+                        w.WriteLine("if " + condition + " {");
+
                     foreach (var item in result)
                     {
                         var line = "/* " + ConvertBytesToMegabytes(sizes[item.Key])
@@ -90,8 +95,22 @@ namespace Stuff.Commands
                         Console.WriteLine(line);
                         w.WriteLine(line);
                     }
+
+                    if (!string.IsNullOrEmpty(condition))
+                        w.WriteLine("}");
                 }
             }
+        }
+
+        string GetCondition(string file)
+        {
+            // This is not the optimal solution, but it works for now.
+            // In reality there could be multiple conditions in the file, and so on, 
+            // but we don't want to write a parser now.
+            var stuff = File.ReadAllText(file).Split('\n');
+            return stuff[0].StartsWith(" if")
+                ? stuff[0].Substring(3).Trim()
+                : null;
         }
 
         string GetUrl(string logFile, byte[] bytes)

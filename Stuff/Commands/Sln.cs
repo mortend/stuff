@@ -21,10 +21,10 @@ namespace Stuff.Commands
             WriteHead("Available options", 23);
             WriteRow("-a, --all",             "Expand all if/else blocks (everything is true)");
             WriteRow("-f, --force",           "Don't early out if up-to-date, replace solution");
-            WriteRow("-o, --out=PATH",        "Specify output filename for .SLN");
-            WriteRow("-b, --build=INT",       "Specify build number for AssemblyVersion");
-            WriteRow("-c, --commit=SHA1",     "Specify commit number for AssemblyConfiguration");
-            WriteRow("-n, --version=STRING",  "Specify version number for AssemblyVersion");
+            WriteRow("-o, --out=PATH",        "Specify output filename for .SLN", true);
+            WriteRow("-b, --build=INT",       "Specify build number for AssemblyVersion", true);
+            WriteRow("-c, --commit=SHA1",     "Specify commit number for AssemblyConfiguration", true);
+            WriteRow("-n, --version=STRING",  "Specify version number for AssemblyVersion", true);
             WriteRow("-D, --define=NAME",     "Add define");
             WriteRow("-U, --undefine=NAME",   "Remove define");
         }
