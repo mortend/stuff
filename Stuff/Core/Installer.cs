@@ -60,12 +60,12 @@ namespace Stuff.Core
             {
                 var parentDir = Path.GetDirectoryName(filename);
 
-                foreach (var item in StuffFile.Load(filename, flags, optionalDefines))
+                foreach (var item in StuffObject.Load(filename, flags, optionalDefines))
                 {
                     var itemKey = item.Key.Replace('/', Path.DirectorySeparatorChar);
                     var itemFile = Path.Combine(parentDir, ".stuff", itemKey);
                     var targetDir = Path.Combine(parentDir, itemKey);
-                    if (!IsItemUpToDate(targetDir, itemFile, item.Value, flags))
+                    if (!IsItemUpToDate(targetDir, itemFile, item.Value?.ToString(), flags))
                         return false;
                 }
 
@@ -88,7 +88,7 @@ namespace Stuff.Core
                         var parentDirectory = Path.GetDirectoryName(file);
                         Disk.DeleteDirectory(Path.Combine(parentDirectory, ".stuff"));
 
-                        foreach (var item in StuffFile.Load(file, StuffFlags.AcceptAll))
+                        foreach (var item in StuffObject.Load(file, StuffFlags.AcceptAll))
                             Disk.DeleteDirectory(
                                 Path.Combine(
                                     parentDirectory,
@@ -125,7 +125,7 @@ namespace Stuff.Core
         {
             try
             {
-                foreach (var item in StuffFile.Load(_stuffFile, _flags, _optionalVars))
+                foreach (var item in StuffObject.Load(_stuffFile, _flags, _optionalVars))
                     _tasks.Add(Task.Factory.StartNew(
                         () =>
                         {
@@ -149,7 +149,7 @@ namespace Stuff.Core
             return _retval;
         }
 
-        void InstallItem(KeyValuePair<string, string> item)
+        void InstallItem(KeyValuePair<string, object> item)
         {
             var itemKey = item.Key.Replace('/', Path.DirectorySeparatorChar);
             var components = itemKey.Split(Path.DirectorySeparatorChar);
@@ -159,22 +159,23 @@ namespace Stuff.Core
 
             var itemFile = Path.Combine(_parentDirectory, ".stuff", itemKey);
             var targetDir = Path.Combine(_parentDirectory, itemKey);
+            var itemValue = item.Value?.ToString();
 
-            if (IsItemUpToDate(targetDir, itemFile, item.Value, _flags))
+            if (IsItemUpToDate(targetDir, itemFile, itemValue, _flags))
                 return;
 
-            using (new FileLock(itemFile, DownloadCache.GetName(item.Value)))
+            using (new FileLock(itemFile, DownloadCache.GetName(itemValue)))
             {
-                if (IsItemUpToDate(targetDir, itemFile, item.Value, _flags))
+                if (IsItemUpToDate(targetDir, itemFile, itemValue, _flags))
                     return;
 
                 for (int tries = 0;; tries++)
                 {
                     // Support local files too (e.g.: from .STUFF-UPLOAD files)
-                    var localFile = Path.Combine(_parentDirectory, item.Value);
+                    var localFile = Path.Combine(_parentDirectory, itemValue);
                     var file = File.Exists(localFile)
                         ? localFile
-                        : DownloadCache.GetFile(item.Value);
+                        : DownloadCache.GetFile(itemValue);
 
                     Disk.DeleteDirectory(targetDir);
                     Log.Verbose("extract " + targetDir.Relative());
@@ -188,7 +189,7 @@ namespace Stuff.Core
                             Shell.Unzip(file, "-d", targetDir);
 
                         Disk.CreateDirectory(Path.GetDirectoryName(itemFile));
-                        File.WriteAllText(itemFile, item.Value);
+                        File.WriteAllText(itemFile, itemValue);
                         return;
                     }
                     catch

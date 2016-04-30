@@ -51,11 +51,14 @@ namespace Stuff.Commands
                 var sizes = new Dictionary<string, long>();
                 var stuffDir = outDir ?? Path.GetDirectoryName(f);
 
-                foreach (var item in StuffFile.Load(f, StuffFlags.AcceptAll))
+                foreach (var item in StuffObject.Load(f, StuffFlags.AcceptAll))
                 {
+                    if (item.Value == null)
+                        continue;
+
                     using (var web = new WebClient())
                     {
-                        var uploadFile = Path.Combine(Path.GetDirectoryName(f), item.Value);
+                        var uploadFile = Path.Combine(Path.GetDirectoryName(f), item.Value.ToString());
                         Log.WriteLine(ConsoleColor.Blue, "stuff: POST " + uploadFile.Relative());
 
                         try
@@ -94,7 +97,7 @@ namespace Stuff.Commands
                                    "MB */ " + item.Key.Literal() + ": " + item.Value.Literal();
                         Console.WriteLine(line + (
                             !string.IsNullOrEmpty(condition) 
-                                ? "(" + condition + ")" 
+                                ? " (" + condition + ")" 
                                 : null));
                         w.WriteConditional(condition, line);
                     }

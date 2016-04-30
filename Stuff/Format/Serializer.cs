@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -9,32 +8,12 @@ namespace Stuff.Format
 {
     public static class Serializer
     {
-        public static IEnumerable<T> GetArray<T>(this Dictionary<string, string> file, string name,
-            Func<string, T> converter)
-        {
-            foreach (var e in file.GetArray(name))
-                yield return converter(e);
-        }
-
-        public static IEnumerable<string> GetArray(this Dictionary<string, string> file, string name)
-        {
-            string array;
-            return file.TryGetValue(name, out array)
-                ? array.Lines()
-                : new string[0];
-        }
-
-        public static IEnumerable<string> Lines(this string array)
-        {
-            foreach (var line in array.Split('\n'))
-                if (!string.IsNullOrWhiteSpace(line))
-                    yield return line;
-        }
+        public const string DefaultIndent = "  ";
 
         public static string StringifyStuff(
             this IEnumerable<KeyValuePair<string, string>> stuff,
             bool skipEmpty = false,
-            string indent = "  ")
+            string indent = DefaultIndent)
         {
             return stuff
                 .Select(x => new KeyValuePair<string, object>(x.Key, x.Value))
@@ -44,7 +23,7 @@ namespace Stuff.Format
         public static string StringifyStuff(
             this IEnumerable<KeyValuePair<string, object>> stuff,
             bool skipEmpty = false,
-            string indent = "  ")
+            string indent = DefaultIndent)
         {
             var sb = new StringBuilder();
 
@@ -100,7 +79,7 @@ namespace Stuff.Format
             this IEnumerable<KeyValuePair<string, string>> stuff,
             string filename,
             bool skipEmpty = false,
-            string indent = "  ")
+            string indent = DefaultIndent)
         {
             File.WriteAllText(filename, stuff.StringifyStuff(skipEmpty, indent));
         }
@@ -109,17 +88,18 @@ namespace Stuff.Format
             this IEnumerable<KeyValuePair<string, object>> stuff,
             string filename,
             bool skipEmpty = false,
-            string indent = "  ")
+            string indent = DefaultIndent)
         {
             File.WriteAllText(filename, stuff.StringifyStuff(skipEmpty, indent));
         }
 
-        public static void WriteConditional(this TextWriter w, string condition, string stuff)
+        public static void WriteConditional(this TextWriter w, string condition, string stuff,
+            string indent = DefaultIndent)
         {
             if (!string.IsNullOrEmpty(condition))
             {
                 w.WriteLine("if " + condition + " {");
-                w.WriteLine("    " + stuff.Replace("\n", "\n    "));
+                w.WriteLine(indent + stuff.Replace("\n", "\n" + indent));
                 w.WriteLine("}");
             }
             else

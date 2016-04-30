@@ -9,6 +9,11 @@ namespace Stuff.Format
             if (o == null)
                 return "null";
 
+            if (o is bool)
+                return (bool) o
+                    ? "true"
+                    : "false";
+
             var s = o.ToString();
             if (s != "if" &&
                 s != "else" &&

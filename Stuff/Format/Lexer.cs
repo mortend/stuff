@@ -5,7 +5,7 @@ namespace Stuff.Format
 {
     public class Lexer
     {
-        public static void Tokenize(string source, List<Token> result, out bool unexpectedEof)
+        public static void Tokenize(string source, IList<Token> result, out bool unexpectedEof)
         {
             var lexer = new Lexer(source);
 

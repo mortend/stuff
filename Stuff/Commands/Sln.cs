@@ -268,20 +268,19 @@ namespace Stuff.Commands
             {
                 var solutionDir = Path.GetDirectoryName(filename);
 
-                foreach (var solutionFolder in StuffFile.Load(filename, flags, defines))
+                foreach (var solutionFolder in StuffObject.Load(filename, flags, defines))
                 {
                     if (solutionFolder.Key.StartsWith("AssemblyInfo."))
                     {
                         var key = solutionFolder.Key;
                         var property = key.Substring(key.IndexOf('.') + 1);
-                        _assemblyInfo[property] = solutionFolder.Value;
+                        _assemblyInfo[property] = solutionFolder.Value?.ToString();
                         continue;
                     }
 
                     var folderGuid = GetFolderGuid(solutionFolder.Key);
 
-                    foreach (var projectPath in solutionFolder.Value
-                            .Split('\n')
+                    foreach (var projectPath in solutionFolder.Value.Lines()
                             .Select(x => Path.Combine(solutionDir, x)))
                         if (Directory.Exists(projectPath))
                             foreach (var projectFile in Directory.EnumerateFiles(projectPath, "*.csproj"))

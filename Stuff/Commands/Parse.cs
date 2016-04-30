@@ -37,7 +37,7 @@ namespace Stuff.Commands
                 if (!string.IsNullOrEmpty(cond))
                     WriteLine("Condition: " + cond);
 
-                StuffFile.Load(file, flags, defines);
+                StuffObject.Load(file, flags, defines);
             }
         }
     }

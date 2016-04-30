@@ -68,7 +68,10 @@ namespace Stuff
 
                 // Deprecated command
                 if (cmdName == "upload")
+                {
+                    Log.Warning("'upload' is deprecated -- please use 'push' from now on.");
                     cmdName = "push";
+                }
 
                 var cmd = _commands.FirstOrDefault(x => x.Name == cmdName);
 

@@ -57,6 +57,7 @@
     <Compile Include="Commands\Push.cs" />
     <Compile Include="Disk.cs" />
     <Compile Include="FileLock.cs" />
+    <Compile Include="Format\Extensions.cs" />
     <Compile Include="Format\Parser.cs" />
     <Compile Include="Format\StuffFile.cs" />
     <Compile Include="Format\Lexer.cs" />
@@ -66,6 +67,7 @@
     <Compile Include="Format\StuffItem.cs" />
     <Compile Include="Format\StuffItemType.cs" />
     <Compile Include="Format\StuffMap.cs" />
+    <Compile Include="Format\StuffObject.cs" />
     <Compile Include="Format\Token.cs" />
     <Compile Include="Format\TokenType.cs" />
     <Compile Include="Mono.Options\Options.cs" />

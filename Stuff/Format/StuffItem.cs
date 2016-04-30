@@ -20,16 +20,19 @@ namespace Stuff.Format
             Value = value;
         }
 
-        public override string ToString()
+        public List<string> ToList()
         {
-            if (Next == null)
-                return Value;
-
             var values = new List<string>();
             for (var item = this; item != null; item = item.Next)
                 values.Add(item.Value);
+            return values;
+        }
 
-            return string.Join("\n", values);
+        public override string ToString()
+        {
+            return Next == null
+                ? Value
+                : string.Join("\n", ToList());
         }
     }
 }
