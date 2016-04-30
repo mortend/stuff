@@ -61,7 +61,9 @@ namespace Stuff.Format
                 }
                 else
                 {
-                    if (skipEmpty && string.IsNullOrEmpty(str))
+                    if (skipEmpty && (
+                            string.IsNullOrEmpty(str) ||
+                            obj == null || obj.Equals(false) || obj.Equals(0)))
                         continue;
 
                     sb.Append(item.Key.Literal());
