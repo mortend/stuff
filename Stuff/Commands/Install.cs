@@ -21,6 +21,8 @@ namespace Stuff.Commands
             WriteRow("-f, --force",           "Don't early out if up-to-date, replace all directories");
             WriteRow("-D, --define=NAME",     "Add define");
             WriteRow("-U, --undefine=NAME",   "Remove define");
+
+            WriteDefines();
         }
 
         public override void Execute(IEnumerable<string> args)

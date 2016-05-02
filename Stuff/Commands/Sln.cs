@@ -27,6 +27,8 @@ namespace Stuff.Commands
             WriteRow("-n, --version=STRING",  "Specify version number for AssemblyVersion", true);
             WriteRow("-D, --define=NAME",     "Add define");
             WriteRow("-U, --undefine=NAME",   "Remove define");
+
+            WriteDefines();
         }
 
         public override void Execute(IEnumerable<string> args)

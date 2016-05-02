@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
+using Stuff.Format;
 
 namespace Stuff
 {
@@ -74,6 +75,12 @@ namespace Stuff
             }
 
             Console.WriteLine();
+        }
+
+        protected void WriteDefines()
+        {
+            WriteHead("Default defines");
+            Console.WriteLine("  " + string.Join(" ", StuffFile.DefaultDefines));
         }
 
         protected void WriteLine(string line)

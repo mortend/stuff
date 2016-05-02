@@ -16,6 +16,8 @@ namespace Stuff.Commands
             WriteRow("-a, --all",             "Expand all if/else blocks (everything is true)");
             WriteRow("-D, --define=NAME",     "Add define");
             WriteRow("-U, --undefine=NAME",   "Remove define");
+
+            WriteDefines();
         }
 
         public override void Execute(IEnumerable<string> args)
