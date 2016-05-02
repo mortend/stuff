@@ -4,14 +4,11 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Text.RegularExpressions;
-using System.Threading;
 
 namespace Stuff.Core
 {
     public static class DownloadCache
     {
-        const int RetryCount = 5;
-
         // Use %TEMP% directory for download cache
         static readonly string _rootDir = Path.Combine(Path.GetTempPath(), "Stuff");
         static readonly string _downloadDir = Path.Combine(_rootDir, "Downloads");
@@ -139,44 +136,20 @@ namespace Stuff.Core
             if (File.Exists(downloadFile))
                 return downloadFile;
 
+            Log.WriteLine(ConsoleColor.Blue, "stuff: GET " + url);
+
             try
             {
-                var exceptions = new List<WebException>();
-                for (int i = 0; i < RetryCount; i++)
-                {
-                    Log.WriteLine(
-                        ConsoleColor.Blue, 
-                        "stuff: GET " + url + (
-                            i > 0
-                                ? " (" + i + ")"
-                                : null
-                        ));
-
-                    try
-                    {
-                        using (var client = new WebClient())
-                            client.DownloadFile(url, downloadFile);
-                        return downloadFile;
-                    }
-                    catch (WebException ex)
-                    {
-                        exceptions.Add(ex);
-                    }
-
-                    Thread.Sleep(2000);
-                }
-
-                throw new AggregateException(
-                    "Made " + RetryCount + " attempts to download " + url +
-                    "\nRecieved the following errors:\n\n" +
-                    string.Join("\n\n", exceptions.Select(x => x.Message)),
-                    exceptions);
+                using (var client = new WebClient())
+                    client.DownloadFile(url, downloadFile);
             }
             catch
             {
                 Disk.DeleteFile(downloadFile);
                 throw;
             }
+
+            return downloadFile;
         }
 
         static string GetUrlCacheName(string url)
@@ -185,8 +158,8 @@ namespace Stuff.Core
             var hash = url.GetHashCode();
             return new string(url.Skip(Math.Max(0, url.Length - 75)).ToArray())
                 .GenerateSlug(75)
-            + hash
-            + ext;
+                    + hash
+                    + ext;
         }
 
         static string GetUrlExtension(string url)
