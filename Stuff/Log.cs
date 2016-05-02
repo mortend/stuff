@@ -50,14 +50,21 @@ namespace Stuff
 
         static void WriteLine(TextWriter writer, ConsoleColor color, string format, params object[] args)
         {
-            try
+            lock (Mutex)
             {
-                Console.ForegroundColor = color;
-                WriteLine(writer, format, args);
-            }
-            finally
-            {
-                Console.ResetColor();
+                try
+                {
+                    Console.ForegroundColor = color;
+                    
+                    if (args == null || args.Length == 0)
+                        writer.WriteLine(format);
+                    else
+                        writer.WriteLine(format, args);
+                }
+                finally
+                {
+                    Console.ResetColor();
+                }
             }
         }
     }
