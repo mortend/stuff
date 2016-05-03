@@ -190,6 +190,7 @@ namespace Stuff.Core
 
                         Disk.CreateDirectory(Path.GetDirectoryName(itemFile));
                         File.WriteAllText(itemFile, itemValue);
+                        TouchAllFiles(targetDir);
                         return;
                     }
                     catch
@@ -226,6 +227,14 @@ namespace Stuff.Core
             }
 
             return false;
+        }
+
+        static void TouchAllFiles(string dir)
+        {
+            foreach (var f in Directory.EnumerateDirectories(dir))
+                TouchAllFiles(f);
+            foreach (var f in Directory.EnumerateFiles(dir))
+                File.SetLastWriteTimeUtc(f, DateTime.UtcNow);
         }
     }
 }
