@@ -50,5 +50,25 @@ namespace Stuff
                 Log.Warning("Failed to delete " + name.Relative() + ": " + e.Message);
             }
         }
+
+        public static void TouchAllFiles(string dir)
+        {
+            foreach (var f in Directory.EnumerateDirectories(dir))
+                TouchAllFiles(f);
+            foreach (var f in Directory.EnumerateFiles(dir))
+                TouchFile(f);
+        }
+
+        public static void TouchFile(string name)
+        {
+            try
+            {
+                File.SetLastWriteTimeUtc(name, DateTime.UtcNow);
+            }
+            catch (Exception e)
+            {
+                Log.Warning("Failed to touch " + name.Relative() + ": " + e.Message);
+            }
+        }
     }
 }
