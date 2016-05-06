@@ -9,10 +9,8 @@ namespace Stuff.Core
 {
     public static class DownloadCache
     {
-        // Use %TEMP% directory for download cache
-        static readonly string _rootDir = Path.Combine(Path.GetTempPath(), "Stuff");
-        static readonly string _downloadDir = Path.Combine(_rootDir, "Downloads");
-        static readonly string _timestampDir = Path.Combine(_rootDir, "Timestamps");
+        // Use '%TEMP%/.stuff' for download cache
+        static readonly string StuffDirectory = Path.Combine(Path.GetTempPath(), ".stuff");
         static bool _hasCollected;
 
         public static void AutoCollect()
@@ -21,39 +19,74 @@ namespace Stuff.Core
                 return;
 
             _hasCollected = true;
-            var timestampFile = Path.Combine(_rootDir, ".gc");
+            var timestampFile = Path.Combine(StuffDirectory, ".gc");
 
             if (File.Exists(timestampFile))
             {
+                // Check only once per week to save I/O performance
                 var timeWrite = File.GetLastWriteTimeUtc(timestampFile);
                 var timeNow = DateTime.UtcNow;
-
-                // Check only once per week to save I/O performance
                 if ((timeNow - timeWrite).TotalDays < 7.0)
                     return;
 
                 CollectGarbage();
             }
 
-            if (Directory.Exists(_rootDir))
+            if (Directory.Exists(StuffDirectory))
                 File.WriteAllBytes(timestampFile, new byte[0]);
         }
 
         public static void CollectGarbage(double days = 14.0)
         {
-            if (!Directory.Exists(_rootDir))
+            var hasLog = CollectGarbageOld(days);
+
+            if (!Directory.Exists(StuffDirectory))
                 return;
 
+            foreach (var f in Directory.EnumerateFiles(StuffDirectory))
+            {
+                // Skip .gc and *.lock files
+                if (Path.GetFileName(f) == ".gc" ||
+                    Path.GetExtension(f) == ".lock")
+                    continue;
+
+                using (new FileLock(f))
+                {
+                    var timeWrite = File.GetLastWriteTimeUtc(f);
+                    var timeNow = DateTime.UtcNow;
+                    if ((timeNow - timeWrite).TotalDays < days)
+                        continue;
+
+                    if (!hasLog)
+                    {
+                        Log.WriteLine(ConsoleColor.Blue, "stuff: Collecting garbage");
+                        hasLog = true;
+                    }
+
+                    Disk.DeleteFile(f);
+                }
+            }
+        }
+
+        static bool CollectGarbageOld(double days)
+        {
+            var rootDir = Path.Combine(Path.GetTempPath(), "Stuff");
+            var downloadDir = Path.Combine(rootDir, "Downloads");
+            var timestampDir = Path.Combine(rootDir, "Timestamps");
+
+            if (!Directory.Exists(rootDir))
+                return false;
+
+            var hasLog = false;
             var timestamps = new HashSet<string>();
 
-            if (Directory.Exists(_downloadDir))
+            if (Directory.Exists(downloadDir))
             {
-                var hasLog = false;
-                foreach (var f in Directory.EnumerateFiles(_downloadDir))
+                foreach (var f in Directory.EnumerateFiles(downloadDir))
                 {
                     var cacheName = Path.GetFileName(f);
-                    var timestampFile = Path.Combine(_timestampDir, cacheName.Replace('.', '-'));
-                    var downloadFile = Path.Combine(_downloadDir, cacheName);
+                    var timestampFile = Path.Combine(timestampDir, cacheName.Replace('.', '-'));
+                    var downloadFile = Path.Combine(downloadDir, cacheName);
 
                     using (new FileLock(downloadFile))
                     {
@@ -78,81 +111,65 @@ namespace Stuff.Core
                     }
                 }
 
-                if (!Directory.EnumerateFileSystemEntries(_downloadDir).Any())
-                    Disk.DeleteDirectory(_downloadDir);
+                if (!Directory.EnumerateFileSystemEntries(downloadDir).Any())
+                    Disk.DeleteDirectory(downloadDir);
             }
 
-            if (Directory.Exists(_timestampDir))
+            if (Directory.Exists(timestampDir))
             {
-                foreach (var f in Directory.EnumerateFiles(_timestampDir))
+                foreach (var f in Directory.EnumerateFiles(timestampDir))
                     if (!timestamps.Contains(f))
                         Disk.DeleteFile(f);
 
-                if (!Directory.EnumerateFileSystemEntries(_timestampDir).Any())
-                    Disk.DeleteDirectory(_timestampDir);
+                if (!Directory.EnumerateFileSystemEntries(timestampDir).Any())
+                    Disk.DeleteDirectory(timestampDir);
             }
 
-            if (!Directory.EnumerateDirectories(_rootDir).Any())
-                Disk.DeleteDirectory(_rootDir);
-        }
+            if (!Directory.EnumerateDirectories(rootDir).Any())
+                Disk.DeleteDirectory(rootDir);
 
-        public static string GetName(string url)
-        {
-            return Path.Combine(_downloadDir, GetUrlCacheName(url));
-        }
-
-        public static void UpdateTimestamp(string url)
-        {
-            var timestampFile = Path.Combine(_timestampDir, GetUrlCacheName(url).Replace('.', '-'));
-
-            // Update timestamp
-            if (!File.Exists(timestampFile))
-                return;
-
-            try
-            {
-                File.WriteAllBytes(timestampFile, new byte[0]);
-            }
-            catch (IOException)
-            {
-                // IOException usually means another process is also writing to the file,
-                // which is what we want so we don't need to do anything here.
-            }
+            return hasLog;
         }
 
         public static string GetFile(string url)
         {
-            var cacheName = GetUrlCacheName(url);
-            var timestampFile = Path.Combine(_timestampDir, cacheName.Replace('.', '-'));
-            var downloadFile = Path.Combine(_downloadDir, cacheName);
-
-            Disk.CreateDirectory(_downloadDir);
-            Disk.CreateDirectory(_timestampDir);
-
-            // Update timestamp
-            File.WriteAllBytes(timestampFile, new byte[0]);
-
+            var file = GetName(url);
+            
             // Early out if cache exists
-            if (File.Exists(downloadFile))
-                return downloadFile;
+            if (File.Exists(file))
+            {
+                Disk.TouchFile(file);
+                return file;
+            }
 
             Log.WriteLine(ConsoleColor.Blue, "stuff: GET " + url);
+            Disk.CreateDirectory(StuffDirectory);
 
             try
             {
                 using (var client = new WebClient())
-                    client.DownloadFile(url, downloadFile);
+                    client.DownloadFile(url, file);
             }
             catch
             {
-                Disk.DeleteFile(downloadFile);
+                Disk.DeleteFile(file);
                 throw;
             }
 
-            return downloadFile;
+            return file;
         }
 
-        static string GetUrlCacheName(string url)
+        public static string GetName(string url)
+        {
+            return Path.Combine(StuffDirectory, GetUrlFilename(url));
+        }
+
+        public static void UpdateTimestamp(string url)
+        {
+            Disk.TouchFile(GetName(url));
+        }
+
+        static string GetUrlFilename(string url)
         {
             var ext = GetUrlExtension(url);
             var hash = url.GetHashCode();

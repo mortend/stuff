@@ -65,6 +65,11 @@ namespace Stuff
             {
                 File.SetLastWriteTimeUtc(name, DateTime.UtcNow);
             }
+            catch (IOException)
+            {
+                // IOException usually means another process is also writing to the file,
+                // which is what we want so we don't need to do anything here.
+            }
             catch (Exception e)
             {
                 Log.Warning("Failed to touch " + name.Relative() + ": " + e.Message);
