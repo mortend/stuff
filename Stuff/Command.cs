@@ -38,11 +38,7 @@ namespace Stuff
                     Console.Write(args[i++]);
 
                 if (i < args.Length)
-                {
-                    Console.ForegroundColor = ConsoleColor.DarkYellow;
-                    Write(args.Substring(i));
-                    Console.ResetColor();
-                }
+                    Log.Write(ConsoleColor.DarkYellow, args.Substring(i));
 
                 Console.WriteLine();
                 first = false;
@@ -68,11 +64,7 @@ namespace Stuff
                 ));
 
             if (optional)
-            {
-                Console.ForegroundColor = ConsoleColor.DarkYellow;
-                Write(" [optional]");
-                Console.ResetColor();
-            }
+                Log.Write(ConsoleColor.DarkYellow, " [optional]");
 
             Console.WriteLine();
         }

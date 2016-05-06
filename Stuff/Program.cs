@@ -36,14 +36,12 @@ namespace Stuff
             var showHelp = false;
             var showVersion = false;
             var showCmdRef = false;
-            var input = new OptionSet
-                {
-                    {"h|?|help", x => showHelp = x != null},
-                    {"v|verbose", x => Log.EnableVerbose = x != null},
-                    {"version", x => showVersion = x != null},
-                    {"cmd-ref", x => showCmdRef = x != null}
-                }
-                .Parse(args);
+            var input = new OptionSet {
+                    {"h|?|help",   x => showHelp = x != null},
+                    {"v|verbose",  x => Log.EnableVerbose = x != null},
+                    {"version",    x => showVersion = x != null},
+                    {"cmd-ref",    x => showCmdRef = x != null}
+                }.Parse(args);
 
             if (showVersion)
             {

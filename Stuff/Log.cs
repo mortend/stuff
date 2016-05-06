@@ -5,7 +5,6 @@ namespace Stuff
 {
     public static class Log
     {
-        static readonly object Mutex = new object();
         public static bool EnableVerbose;
 
         public static void Fatal(string format, params object[] args)
@@ -41,7 +40,7 @@ namespace Stuff
 
         public static void WriteLine(TextWriter writer, string format, params object[] args)
         {
-            lock (Mutex)
+            lock (Console.Out)
                 if (args == null || args.Length == 0)
                     writer.WriteLine(format);
                 else
@@ -50,7 +49,7 @@ namespace Stuff
 
         static void WriteLine(TextWriter writer, ConsoleColor color, string format, params object[] args)
         {
-            lock (Mutex)
+            lock (Console.Out)
             {
                 try
                 {
@@ -60,6 +59,22 @@ namespace Stuff
                         writer.WriteLine(format);
                     else
                         writer.WriteLine(format, args);
+                }
+                finally
+                {
+                    Console.ResetColor();
+                }
+            }
+        }
+
+        public static void Write(ConsoleColor color, string format)
+        {
+            lock (Console.Out)
+            {
+                try
+                {
+                    Console.ForegroundColor = color;
+                    Console.Write(format);
                 }
                 finally
                 {
