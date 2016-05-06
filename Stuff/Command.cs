@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
+using System.Text;
 using Stuff.Format;
 
 namespace Stuff
@@ -21,7 +22,7 @@ namespace Stuff
         protected void WriteUsage(params string[] usages)
         {
             var first = true;
-            foreach (var args in usages)
+            foreach (var line in usages)
             {
                 Write(first ? "Usage: " : "  or   ");
                 Write(Root + " " + (
@@ -31,14 +32,21 @@ namespace Stuff
                     ));
 
                 var i = 0;
-                while (i < args.Length && (
-                        char.IsLetter(args[i]) ||
-                        char.IsWhiteSpace(args[i])
+                var sb = new StringBuilder();
+                while (i < line.Length && (
+                        char.IsLetter(line[i]) ||
+                        char.IsWhiteSpace(line[i])
                     ))
-                    Console.Write(args[i++]);
+                    sb.Append(line[i++]);
 
-                if (i < args.Length)
-                    Log.Write(ConsoleColor.DarkYellow, args.Substring(i));
+                if (sb.Length > 0)
+                    Log.Write(ConsoleColor.Blue, sb.ToString());
+
+                if (i < line.Length)
+                    Log.Write(line[i] == '-'
+                            ? ConsoleColor.Magenta
+                            : ConsoleColor.DarkYellow,
+                        line.Substring(i));
 
                 Console.WriteLine();
                 first = false;
@@ -56,12 +64,17 @@ namespace Stuff
 
         protected void WriteRow(string option, string description = null, bool optional = false)
         {
-            Write("  " + (
-                    string.IsNullOrEmpty(description)
-                        ? option
-                        : option.PadRight(_width) + " " + description
-                            .Replace("\n", "\n   " + new string(' ', _width))
-                ));
+            var head = "  " + option.PadRight(_width);
+
+            if (option.StartsWith("-"))
+                Log.Write(ConsoleColor.Magenta, head);
+            else if (IsCommand(option))
+                Log.Write(ConsoleColor.Blue, head);
+            else
+                Write(head);
+
+            if (!string.IsNullOrEmpty(description))
+                Write(" " + description.Replace("\n", "\n   " + new string(' ', _width)));
 
             if (optional)
                 Log.Write(ConsoleColor.DarkYellow, " [optional]");
@@ -107,6 +120,14 @@ namespace Stuff
 
                 return string.Join(".", versionParts);
             }
+        }
+
+        bool IsCommand(string str)
+        {
+            foreach (var c in str)
+                if (!char.IsLower(c) && c != '-')
+                    return false;
+            return true;
         }
     }
 }
