@@ -5,9 +5,9 @@ namespace Stuff.Format
 {
     public static class Extensions
     {
-        public static bool TryGetValue(this IDictionary<string, object> obj, string key, out string value)
+        public static bool TryGetValue<T>(this IDictionary<string, T> obj, string key, out string value)
         {
-            object str;
+            T str;
             value = null;
             if (obj.TryGetValue(key, out str))
             {
@@ -17,7 +17,7 @@ namespace Stuff.Format
             return false;
         }
 
-        public static bool TryGetValue(this IDictionary<string, object> obj, string key, out bool value)
+        public static bool TryGetValue<T>(this IDictionary<string, T> obj, string key, out bool value)
         {
             string str;
             value = false;
@@ -29,7 +29,7 @@ namespace Stuff.Format
             return false;
         }
 
-        public static bool TryGetValue(this IDictionary<string, object> obj, string key, out int value)
+        public static bool TryGetValue<T>(this IDictionary<string, T> obj, string key, out int value)
         {
             string str;
             value = 0;
@@ -41,14 +41,14 @@ namespace Stuff.Format
             return false;
         }
 
-        public static IEnumerable<T> GetArray<T>(this IDictionary<string, object> obj, string name,
-            Func<string, T> converter)
+        public static IEnumerable<TResult> GetArray<T, TResult>(this IDictionary<string, T> obj, string name,
+            Func<string, TResult> converter)
         {
             foreach (var e in obj.GetArray(name))
                 yield return converter(e);
         }
 
-        public static IEnumerable<string> GetArray(this IDictionary<string, object> obj, string name)
+        public static IEnumerable<string> GetArray<T>(this IDictionary<string, T> obj, string name)
         {
             string array;
             return obj.TryGetValue(name, out array)

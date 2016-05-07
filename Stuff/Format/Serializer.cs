@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Text;
 
 namespace Stuff.Format
@@ -10,18 +9,8 @@ namespace Stuff.Format
     {
         public const string DefaultIndent = "  ";
 
-        public static string StringifyStuff(
-            this IEnumerable<KeyValuePair<string, string>> stuff,
-            bool skipEmpty = false,
-            string indent = DefaultIndent)
-        {
-            return stuff
-                .Select(x => new KeyValuePair<string, object>(x.Key, x.Value))
-                .StringifyStuff(skipEmpty, indent);
-        }
-
-        public static string StringifyStuff(
-            this IEnumerable<KeyValuePair<string, object>> stuff,
+        public static string StringifyStuff<T>(
+            this IDictionary<string, T> stuff,
             bool skipEmpty = false,
             string indent = DefaultIndent)
         {
@@ -29,7 +18,7 @@ namespace Stuff.Format
 
             foreach (var item in stuff)
             {
-                var obj = item.Value;
+                object obj = item.Value;
                 var str = obj?.ToString();
                 if (str != null && str.IndexOf('\n') != -1)
                     obj = str.Split('\n');
@@ -77,17 +66,8 @@ namespace Stuff.Format
             return sb.ToString().Trim();
         }
 
-        public static void SaveStuff(
-            this IEnumerable<KeyValuePair<string, string>> stuff,
-            string filename,
-            bool skipEmpty = false,
-            string indent = DefaultIndent)
-        {
-            File.WriteAllText(filename, stuff.StringifyStuff(skipEmpty, indent));
-        }
-
-        public static void SaveStuff(
-            this IEnumerable<KeyValuePair<string, object>> stuff,
+        public static void SaveStuff<T>(
+            this IDictionary<string, T> stuff,
             string filename,
             bool skipEmpty = false,
             string indent = DefaultIndent)
