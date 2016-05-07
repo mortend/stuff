@@ -11,7 +11,7 @@ namespace Stuff.Format
 
         public static string StringifyStuff<T>(
             this IDictionary<string, T> stuff,
-            bool skipEmpty = false,
+            bool optimize = false,
             string indent = DefaultIndent)
         {
             var sb = new StringBuilder();
@@ -33,8 +33,19 @@ namespace Stuff.Format
                             ((List<object>) list).Add(e);
                     }
 
-                    if (skipEmpty && list.Count == 0)
-                        continue;
+                    if (optimize)
+                    {
+                        switch (list.Count)
+                        {
+                            case 0:
+                                continue;
+                            case 1:
+                                sb.Append(item.Key.Literal());
+                                sb.Append(": ");
+                                sb.AppendLine(list[0].Literal());
+                                continue;
+                        }
+                    }
 
                     sb.Append(item.Key.Literal());
                     sb.Append(": [\n");
@@ -42,15 +53,14 @@ namespace Stuff.Format
                     foreach (var e in list)
                     {
                         sb.Append(indent);
-                        sb.Append(e.Literal());
-                        sb.AppendLine();
+                        sb.AppendLine(e.Literal());
                     }
 
                     sb.Append(']');
                 }
                 else
                 {
-                    if (skipEmpty && (
+                    if (optimize && (
                             string.IsNullOrEmpty(str) ||
                             obj == null || obj.Equals(false) || obj.Equals(0)))
                         continue;
@@ -69,10 +79,10 @@ namespace Stuff.Format
         public static void SaveStuff<T>(
             this IDictionary<string, T> stuff,
             string filename,
-            bool skipEmpty = false,
+            bool optimize = false,
             string indent = DefaultIndent)
         {
-            File.WriteAllText(filename, stuff.StringifyStuff(skipEmpty, indent));
+            File.WriteAllText(filename, stuff.StringifyStuff(optimize, indent));
         }
 
         public static void WriteConditional(this TextWriter w, string condition, string stuff,
