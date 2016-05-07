@@ -50,12 +50,6 @@ A: Nope. But if hell breaks loose there are workarounds. Stuff™ uses a local c
 
 ### Command Line Reference
 
-##### $ stuff --version
-```
-Nazareth Stuff System version 1.1.6
-Copyright (C) 2015-2016 Fusetools
-```
-
 ##### $ stuff
 ```
 Usage: stuff COMMAND [args]
