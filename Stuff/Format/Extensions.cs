@@ -41,6 +41,31 @@ namespace Stuff.Format
             return false;
         }
 
+        public static bool TryGetValue<T, TEnum>(this IDictionary<string, T> obj, string key, out TEnum value)
+            where TEnum : struct
+        {
+            string str;
+            value = default(TEnum);
+            if (obj.TryGetValue(key, out str))
+            {
+                value = (TEnum)Enum.Parse(typeof(TEnum), str);
+                return true;
+            }
+            return false;
+        }
+
+        public static bool TryGetValue<T, TResult>(this IDictionary<string, T> obj, string key, out TResult value, Func<string, TResult> converter)
+        {
+            string str;
+            value = default(TResult);
+            if (obj.TryGetValue(key, out str))
+            {
+                value = converter(str);
+                return true;
+            }
+            return false;
+        }
+
         public static IEnumerable<TResult> GetArray<T, TResult>(this IDictionary<string, T> obj, string name,
             Func<string, TResult> converter)
         {
