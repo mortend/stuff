@@ -229,7 +229,7 @@ namespace Stuff.Commands
                     info.AppendLine("[assembly: ComVisible(false)]");
                     info.AppendLine();
                     info.AppendLine("// The following GUID is for the ID of the typelib if this project is exposed to COM");
-                    info.AppendLine("[assembly: Guid(\"" + guid.Trim('{', '}').ToLower() + "\")]");
+                    info.AppendLine("[assembly: Guid(\"" + guid.Trim('{', '}').ToLowerInvariant() + "\")]");
                     info.AppendLine("// Version information for an assembly consists of the following four values:");
                     info.AppendLine("//");
                     info.AppendLine("//      Major Version");
@@ -372,7 +372,7 @@ namespace Stuff.Commands
                     156, 178, 191, 211, 212, _guids++
                 };
 
-                return ("{" + new Guid(bytes) + "}").ToUpper();
+                return ("{" + new Guid(bytes) + "}").ToUpperInvariant();
             }
         }
     }

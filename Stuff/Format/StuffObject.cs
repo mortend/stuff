@@ -20,7 +20,7 @@ namespace Stuff.Format
                     ? null
                     : new HashSet<string>(
                         (optionalDefines ?? StuffFile.DefaultDefines)
-                            .Select(x => x.ToUpper())));
+                            .Select(x => x.ToUpperInvariant())));
 
             file.Parse(stuff, flags.HasFlag(StuffFlags.Print));
             var result = file.Flatten(requireResolver).ToObject();

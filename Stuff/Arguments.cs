@@ -126,9 +126,9 @@ namespace Stuff
             {
                 // Convert drive letters to uppercase to avoid bugs:
                 if (filename.Length > 1 && filename[1] == ':' && char.IsLower(filename[0]))
-                    filename = char.ToUpper(filename[0]) + filename.Substring(1);
+                    filename = char.ToUpperInvariant(filename[0]) + filename.Substring(1);
                 if (dir.Length > 1 && dir[1] == ':' && char.IsLower(dir[0]))
-                    dir = char.ToUpper(dir[0]) + dir.Substring(1);
+                    dir = char.ToUpperInvariant(dir[0]) + dir.Substring(1);
             }
 
             if (filename == dir)
@@ -137,7 +137,7 @@ namespace Stuff
             dir = dir.TrimEnd(Path.DirectorySeparatorChar);
             if (dir.Length > 1 &&
                 filename.Length > dir.Length &&
-                filename.ToUpper().StartsWith((dir + Path.DirectorySeparatorChar).ToUpper()))
+                filename.ToUpperInvariant().StartsWith((dir + Path.DirectorySeparatorChar).ToUpperInvariant()))
                 return filename.Substring(dir.Length + 1);
 
             if (dir.IndexOf(Path.DirectorySeparatorChar) == -1 ||

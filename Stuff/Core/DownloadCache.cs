@@ -197,7 +197,7 @@ namespace Stuff.Core
         // http://stackoverflow.com/questions/2920744/url-slugify-algorithm-in-c
         public static string GenerateSlug(this string phrase, int max)
         {
-            var str = phrase.ToLower();
+            var str = phrase.ToLowerInvariant();
             // invalid chars
             str = Regex.Replace(str, @"[^a-z0-9\s-]", "");
             // convert multiple spaces into one space

@@ -156,7 +156,7 @@ namespace Stuff.Format
                     if (!token.String.IsIdentifier())
                         throw SyntaxError(token, "Expected identifier");
 
-                    return _file.Defines == null || _file.Defines.Contains(token.String.ToUpper());
+                    return _file.Defines == null || _file.Defines.Contains(token.String.ToUpperInvariant());
                 }
                 case TokenType.Punctuation:
                 {
