@@ -13,7 +13,7 @@ namespace Stuff
         static Arguments()
         {
             var list = new List<bool>();
-            foreach (var c in Path.GetInvalidPathChars().Concat(new [] { '*' }))
+            foreach (var c in Path.GetInvalidPathChars().Concat(new[] {'*'}))
             {
                 int i = c;
                 while (i >= list.Count)
