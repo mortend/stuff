@@ -137,7 +137,7 @@ namespace Stuff
             dir = dir.TrimEnd(Path.DirectorySeparatorChar);
             if (dir.Length > 1 &&
                 filename.Length > dir.Length &&
-                filename.ToUpper().StartsWith(dir.ToUpper()))
+                filename.ToUpper().StartsWith((dir + Path.DirectorySeparatorChar).ToUpper()))
                 return filename.Substring(dir.Length + 1);
 
             if (dir.IndexOf(Path.DirectorySeparatorChar) == -1 ||
