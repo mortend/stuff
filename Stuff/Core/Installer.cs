@@ -164,18 +164,23 @@ namespace Stuff.Core
             if (IsItemUpToDate(targetDir, itemFile, itemValue, _flags))
                 return;
 
-            using (new FileLock(itemFile, DownloadCache.GetName(itemValue)))
+            using (new FileLock(itemFile, DownloadCache.GetFileName(itemValue)))
             {
                 if (IsItemUpToDate(targetDir, itemFile, itemValue, _flags))
                     return;
 
+                var skipShare = false;
                 for (int tries = 0;; tries++)
                 {
-                    // Support local files too (e.g.: from .STUFF-UPLOAD files)
+                    // Support local files (e.g. from .STUFF-UPLOAD files)
                     var localFile = Path.Combine(_parentDirectory, itemValue);
                     var file = File.Exists(localFile)
                         ? localFile
-                        : DownloadCache.GetFile(itemValue);
+                        : DownloadCache.GetFile(itemValue, skipShare);
+                    var isLocal = file == localFile;
+
+                    // We disable this on noninitial interations in case the file on STUFF_SHARE was corrupt
+                    skipShare = true;
 
                     Disk.DeleteDirectory(targetDir);
                     Log.Verbose("extract " + targetDir.Relative());
@@ -185,22 +190,28 @@ namespace Stuff.Core
                     {
                         if (PlatformDetection.IsWindows)
                             ZipFile.ExtractToDirectory(file, targetDir);
-                        else // Use system unzip command to preserve file permissions and links (That did not work as wanted in mono)
+                        else // Use system unzip to preserve file permissions and links (ZipFile doesn't handle this)
                             Shell.Unzip(file, "-d", targetDir);
 
                         Disk.CreateDirectory(Path.GetDirectoryName(itemFile));
                         File.WriteAllText(itemFile, itemValue);
                         Disk.TouchAllFiles(targetDir);
+
+                        // Update STUFF_SHARE if available, and if everything worked so far
+                        if (!isLocal)
+                            DownloadCache.UpdateShare(itemValue);
+
                         return;
                     }
                     catch (UnauthorizedAccessException)
                     {
+                        // Don't try more if we get this
                         throw;
                     }
                     catch
                     {
                         // Delete everything on error
-                        if (file != localFile)
+                        if (!isLocal)
                             Disk.DeleteFile(file);
 
                         Disk.DeleteFile(itemFile);

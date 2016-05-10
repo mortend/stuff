@@ -11,6 +11,8 @@ namespace Stuff.Core
     {
         // Use '%TEMP%/.stuff' for download cache
         static readonly string StuffDirectory = Path.Combine(Path.GetTempPath(), ".stuff");
+        static readonly string ShareDirectory = Environment.GetEnvironmentVariable("STUFF_SHARE") ?? "";
+        static readonly bool HasShare = !string.IsNullOrEmpty(ShareDirectory) && Directory.Exists(ShareDirectory);
         static bool _hasCollected;
 
         public static void AutoCollect()
@@ -84,7 +86,7 @@ namespace Stuff.Core
             {
                 foreach (var f in Directory.EnumerateFiles(downloadDir))
                 {
-                    var cacheName = Path.GetFileName(f);
+                    var cacheName = Path.GetFileName(f) ?? "null";
                     var timestampFile = Path.Combine(timestampDir, cacheName.Replace('.', '-'));
                     var downloadFile = Path.Combine(downloadDir, cacheName);
 
@@ -131,45 +133,95 @@ namespace Stuff.Core
             return hasLog;
         }
 
-        public static string GetFile(string url)
+        public static string GetFile(string url, bool skipShare = false)
         {
-            var file = GetName(url);
+            var dst = GetFileName(url);
             
-            // Early out if cache exists
-            if (File.Exists(file))
+            // 1) Early out if the file exists locally
+            if (File.Exists(dst))
             {
-                Disk.TouchFile(file);
-                return file;
+                Disk.TouchFile(dst);
+                return dst;
+            }
+            
+            Disk.CreateDirectory(StuffDirectory);
+
+            // 2) Try to copy the file from STUFF_SHARE
+            var src = GetShareName(url);
+
+            if (!skipShare && HasShare && File.Exists(src))
+            {
+                try
+                {
+                    File.Copy(src, dst, true);
+                    Disk.TouchFile(dst);
+                    return dst;
+                }
+                catch (Exception e)
+                {
+                    Log.Warning("Failed to copy from STUFF_SHARE: " + e.Message);
+                }
             }
 
+            // 3) Download the file from URL
             Log.WriteLine(ConsoleColor.Blue, "stuff: GET " + url);
-            Disk.CreateDirectory(StuffDirectory);
 
             try
             {
                 using (var client = new WebClient())
-                    client.DownloadFile(url, file);
+                    client.DownloadFile(url, dst);
             }
             catch
             {
-                Disk.DeleteFile(file);
+                Disk.DeleteFile(dst);
                 throw;
             }
 
-            return file;
+            return dst;
         }
 
-        public static string GetName(string url)
+        public static void UpdateShare(string url)
         {
-            return Path.Combine(StuffDirectory, GetUrlFilename(url));
+            if (!HasShare)
+                return;
+
+            // Use a temporary file to avoid other clients reading the file we are copying
+            var src = GetFileName(url);
+            var dst = GetShareName(url);
+            var tmp = dst + "-" + new Random().Next(4096);
+
+            try
+            {
+                File.Copy(src, tmp, true);
+                Disk.DeleteFile(dst);
+                File.Move(tmp, dst);
+            }
+            catch (Exception e)
+            {
+                Log.Warning("Failed to copy to STUFF_SHARE: " + e.Message);
+            }
+            finally
+            {
+                Disk.DeleteFile(tmp);
+            }
         }
 
         public static void UpdateTimestamp(string url)
         {
-            Disk.TouchFile(GetName(url));
+            Disk.TouchFile(GetFileName(url));
         }
 
-        static string GetUrlFilename(string url)
+        public static string GetFileName(string url)
+        {
+            return Path.Combine(StuffDirectory, GetUrlBasename(url));
+        }
+
+        public static string GetShareName(string url)
+        {
+            return Path.Combine(ShareDirectory, GetUrlBasename(url));
+        }
+
+        static string GetUrlBasename(string url)
         {
             var ext = GetUrlExtension(url);
             var hash = url.GetHashCode();

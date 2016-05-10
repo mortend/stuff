@@ -15,8 +15,6 @@ namespace Stuff.Commands
         {
             WriteUsage("[directory|file|glob ...]");
             WriteLine("By default this will install all .STUFF files found in current directory.");
-            WriteLine("\nUse the STUFF_CACHE environment variable if you want to set up a secondary download cache.");
-            WriteLine("This can for instance be a network location shared by employees internally in a compary.");
 
             WriteHead("Available options");
             WriteRow("-a, --all",             "Expand all if/else blocks (everything is true)");
@@ -24,6 +22,9 @@ namespace Stuff.Commands
             WriteRow("-D, --define=STRING",   "Add define");
             WriteRow("-U, --undefine=STRING", "Remove define");
             WriteDefines();
+
+            WriteLine("\nUse the STUFF_SHARE environment variable if you need redundancy.");
+            WriteLine("This can be a network location shared in a LAN, for instace.");
         }
 
         public override void Execute(IEnumerable<string> args)

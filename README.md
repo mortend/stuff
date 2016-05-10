@@ -43,9 +43,10 @@ and these binaries are quite large. File attributes are also properly preserved.
 ### Frequently Asked Questions
 ```
 Q: What if CDN goes down? Do we support mirrors?
-A: Nope. But if hell breaks loose there are workarounds. Stuff™ uses a local cache
-   located at %TEMP%\Stuff that can be populated using another cache snatched from
-   the build server or a colleague.
+A: Nope. But if hell breaks loose there are workarounds. Use the STUFF_SHARE environment
+   variable to set up a secondary location which contains the needed files. Also, Stuff™
+   uses a local cache located at %TEMP%\.stuff which can be populated using another cache
+   snatched from the build server or a colleague.
 ```
 
 ### Command Line Reference
@@ -64,7 +65,7 @@ Available commands
   sln         Generates C# .SLN file(s)
   symlink     Finds duplicate files in a directory tree and replaces them with symlinks
 
-Type 'stuff COMMAND --help' to get instructions for a command
+Type "stuff COMMAND --help" to get instructions for a command
 ```
 
 ##### $ stuff install
@@ -75,10 +76,16 @@ Downloads and installs stuff in .STUFF file(s).
 By default this will install all .STUFF files found in current directory.
 
 Available options
-  -a, --all              Expand all if/else blocks (everything is true)
-  -f, --force            Don't early out if up-to-date, replace all directories
-  -D, --define=NAME      Add define
-  -U, --undefine=NAME    Remove define
+  -a, --all               Expand all if/else blocks (everything is true)
+  -f, --force             Don't early out if up-to-date, replace all directories
+  -D, --define=STRING     Add define
+  -U, --undefine=STRING   Remove define
+
+Default defines
+  WINDOWS WIN32 X64
+
+Use the STUFF_SHARE environment variable if you need redundancy.
+This can be a network location shared in a LAN, for instace.
 ```
 
 ##### $ stuff clean
@@ -112,9 +119,9 @@ Usage: stuff push [options] [directory|file|glob ...]
 Uploads .STUFF-UPLOAD file(s) to a remote server.
 
 Available options
-  -u, --url=URL        Remote server for .ZIP files
-  -t, --api-token=KEY  Sets X-API-Token header [optional]
-  -o, --out-dir=PATH   Output directory for .STUFF file(s) [optional]
+  -u, --url=URL           Remote server for .ZIP files
+  -t, --api-token=STRING  Sets X-API-Token header [optional]
+  -o, --out-dir=PATH      Output directory for .STUFF file(s) [optional]
 ```
 
 ##### $ stuff gc
@@ -122,7 +129,9 @@ Available options
 Usage: stuff gc [number-of-days]
 
 Deletes files older than specified number of days from the download cache.
-By default this will delete files after 14 days.
+By default this deletes files that aren't used in the last 14 days.
+
+Nothing is deleted from STUFF_SHARE, if used.
 ```
 
 ##### $ stuff parse
@@ -130,9 +139,12 @@ By default this will delete files after 14 days.
 Usage: stuff parse [directory|file|glob ...]
 
 Available options
-  -a, --all              Expand all if/else blocks (everything is true)
-  -D, --define=NAME      Add define
-  -U, --undefine=NAME    Remove define
+  -a, --all               Expand all if/else blocks (everything is true)
+  -D, --define=STRING     Add define
+  -U, --undefine=STRING   Remove define
+
+Default defines
+  WINDOWS WIN32 X64
 ```
 
 ##### $ stuff sln
@@ -147,10 +159,13 @@ Available options
   -f, --force             Don't early out if up-to-date, replace solution
   -o, --out=PATH          Specify output filename for .SLN [optional]
   -b, --build=INT         Specify build number for AssemblyVersion [optional]
-  -c, --commit=SHA        Specify commit number for AssemblyConfiguration [optional]
+  -c, --commit=STRING     Specify commit number for AssemblyConfiguration [optional]
   -n, --version=STRING    Specify version number for AssemblyVersion [optional]
-  -D, --define=NAME       Add define
-  -U, --undefine=NAME     Remove define
+  -D, --define=STRING     Add define
+  -U, --undefine=STRING   Remove define
+
+Default defines
+  WINDOWS WIN32 X64
 ```
 
 ##### $ stuff symlink

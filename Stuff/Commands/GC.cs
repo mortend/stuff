@@ -13,7 +13,7 @@ namespace Stuff.Commands
         {
             WriteUsage("[number-of-days]");
             WriteLine("By default this deletes files that aren't used in the last 14 days.");
-            WriteLine("\nNothing is deleted from the secondary STUFF_CACHE, if used.");
+            WriteLine("\nNothing is deleted from STUFF_SHARE, if used.");
         }
 
         public override void Execute(IEnumerable<string> args)
