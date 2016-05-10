@@ -12,11 +12,10 @@ namespace Stuff.Commands
         {
             WriteUsage("[directory|file|glob ...]");
 
-            WriteHead("Available options", 22);
+            WriteHead("Available options");
             WriteRow("-a, --all",             "Expand all if/else blocks (everything is true)");
-            WriteRow("-D, --define=NAME",     "Add define");
-            WriteRow("-U, --undefine=NAME",   "Remove define");
-
+            WriteRow("-D, --define=STRING",   "Add define");
+            WriteRow("-U, --undefine=STRING", "Remove define");
             WriteDefines();
         }
 

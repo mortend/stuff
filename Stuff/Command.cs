@@ -10,7 +10,7 @@ namespace Stuff
 {
     public abstract class Command
     {
-        public const int DefaultWidth = 20;
+        public const int DefaultWidth = 23;
         int _width = DefaultWidth;
 
         public virtual string Name        => null;

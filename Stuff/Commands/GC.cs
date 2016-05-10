@@ -4,7 +4,7 @@ using Stuff.Core;
 
 namespace Stuff.Commands
 {
-    public class Collect : Command
+    public class GC : Command
     {
         public override string Name        => "gc";
         public override string Description => "Deletes files older than specified number of days from the download cache";
@@ -12,7 +12,8 @@ namespace Stuff.Commands
         public override void Help(IEnumerable<string> args)
         {
             WriteUsage("[number-of-days]");
-            WriteLine("By default this will delete files after 14 days.");
+            WriteLine("By default this deletes files that aren't used in the last 14 days.");
+            WriteLine("\nNothing is deleted from the secondary STUFF_CACHE, if used.");
         }
 
         public override void Execute(IEnumerable<string> args)

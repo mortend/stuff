@@ -14,7 +14,7 @@ namespace Stuff
             new Clean(),
             new Pack(),
             new Push(),
-            new Collect(),
+            new Commands.GC(),
             new Parse(),
             new Sln(),
             new Symlink()
@@ -28,7 +28,7 @@ namespace Stuff
             foreach (var cmd in _commands.Where(x => x.Description != null))
                 WriteRow(cmd.Name, cmd.Description);
 
-            WriteLine("\nType '" + Root + " COMMAND --help' to get instructions for a command");
+            WriteLine("\nType \"" + Root + " COMMAND --help\" to get instructions for a command");
         }
 
         public override void Execute(IEnumerable<string> args)
@@ -72,7 +72,7 @@ namespace Stuff
                 var cmd = _commands.FirstOrDefault(x => x.Name == cmdName);
 
                 if (cmd == null)
-                    throw new ArgumentException(cmdName.Quote() + " is not a valid command -- type '" + Root + " --help' to list available commands");
+                    throw new ArgumentException(cmdName.Quote() + " is not a valid command -- type \"" + Root + " --help\" to list available commands");
 
                 if (showHelp)
                     cmd.Help(input.Skip(1));

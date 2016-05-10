@@ -15,7 +15,7 @@ namespace Stuff.Commands
             WriteUsage("[options] [input-directory]");
             WriteLine("By default this will pack the current directory.");
 
-            WriteHead("Available options", 23);
+            WriteHead("Available options");
             WriteRow("-n, --name=STRING",       "Specify .STUFF-UPLOAD name");
             WriteRow("-c, --condition=STRING",  "Install stuff only if this STRING", true);
             WriteRow("-s, --suffix=STRING",     "Append suffix to .ZIP file(s)", true);

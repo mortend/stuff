@@ -15,13 +15,14 @@ namespace Stuff.Commands
         {
             WriteUsage("[directory|file|glob ...]");
             WriteLine("By default this will install all .STUFF files found in current directory.");
+            WriteLine("\nUse the STUFF_CACHE environment variable if you want to set up a secondary download cache.");
+            WriteLine("This can for instance be a network location shared by employees internally in a compary.");
 
-            WriteHead("Available options", 22);
+            WriteHead("Available options");
             WriteRow("-a, --all",             "Expand all if/else blocks (everything is true)");
             WriteRow("-f, --force",           "Don't early out if up-to-date, replace all directories");
-            WriteRow("-D, --define=NAME",     "Add define");
-            WriteRow("-U, --undefine=NAME",   "Remove define");
-
+            WriteRow("-D, --define=STRING",   "Add define");
+            WriteRow("-U, --undefine=STRING", "Remove define");
             WriteDefines();
         }
 

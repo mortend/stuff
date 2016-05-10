@@ -21,7 +21,7 @@ namespace Stuff.Commands
 
             WriteHead("Available options");
             WriteRow("-u, --url=URL",          "Remote server for .ZIP files");
-            WriteRow("-t, --api-token=KEY",    "Sets X-API-Token header", true);
+            WriteRow("-t, --api-token=STRING", "Sets X-API-Token header", true);
             WriteRow("-o, --out-dir=PATH",     "Output directory for .STUFF file(s)", true);
         }
 
