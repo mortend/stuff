@@ -53,6 +53,7 @@ namespace Stuff
             {
                 try
                 {
+                    Console.Write(""); // Workaround state leak triggered by Uno
                     Console.ForegroundColor = color;
                     
                     if (args == null || args.Length == 0)
