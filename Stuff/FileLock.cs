@@ -23,9 +23,9 @@ namespace Stuff
             for (int tries = 1; !TryAcquireAll(); tries++)
             {
                 if (tries == 2000)
-                    throw new TimeoutException("Failed to lock " + this + ", aborting after " + tries + " tries");
+                    throw new TimeoutException("Failed to lock " + this + "; aborting after " + tries + " tries");
                 if (tries % 50 == 0)
-                    Log.Warning("Failed to lock " + this + ", retrying...");
+                    Log.Warning("Failed to lock " + this + "; retrying...");
 
                 // Spin wait while another process owns the file(s),
                 // Some randomness helps with race conditions
@@ -43,7 +43,7 @@ namespace Stuff
         {
             return _locks.Length == 0
                 ? "(empty)"
-                : _locks.Select(x => x.Filename.Relative()).JoinQuoted();
+                : string.Join(", ", _locks.Select(x => x.Filename.Relative()));
         }
 
         bool TryAcquireAll()

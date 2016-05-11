@@ -17,12 +17,13 @@ namespace Stuff.Commands
             WriteLine("By default this will install all .STUFF files found in current directory.");
 
             WriteHead("Available options");
-            WriteRow("-a, --all",             "Expand all if/else blocks (everything is true)");
+            WriteRow("-a, --all",             "Expand all if/else blocks -- everything is true");
             WriteRow("-f, --force",           "Don't early out if up-to-date, replace all directories");
             WriteRow("-D, --define=STRING",   "Add define");
             WriteRow("-U, --undefine=STRING", "Remove define");
-            WriteDefines();
 
+            WriteDefines();
+            WriteEnvironment();
             WriteLine("\nUse the STUFF_SHARE environment variable if you need redundancy.");
             WriteLine("This can be a network location shared in a LAN, for instace.");
         }

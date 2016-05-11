@@ -11,8 +11,8 @@ namespace Stuff.Core
     public static class DownloadCache
     {
         // Use '%TEMP%/.stuff' for download cache
-        static readonly string StuffDirectory = Path.Combine(Path.GetTempPath(), ".stuff");
-        static readonly string ShareDirectory = Environment.GetEnvironmentVariable("STUFF_SHARE") ?? "";
+        public static readonly string StuffDirectory = Environment.GetEnvironmentVariable("STUFF_CACHE").Or(Path.Combine(Path.GetTempPath(), ".stuff"));
+        public static readonly string ShareDirectory = Environment.GetEnvironmentVariable("STUFF_SHARE") ?? "";
         static readonly bool HasShare = !string.IsNullOrEmpty(ShareDirectory) && Directory.Exists(ShareDirectory);
         static bool _hasCollected;
 
@@ -44,27 +44,22 @@ namespace Stuff.Core
             if (!HasShare)
                 throw new InvalidOperationException("Invalid STUFF_SHARE");
 
-            CollectGarbage(false, ShareDirectory, days);
+            CollectGarbage(ShareDirectory, days);
         }
 
         public static void CollectGarbage(double days = 14.0)
         {
-            var hasLog = CollectGarbageOld(days);
-            CollectGarbage(hasLog, StuffDirectory, days);
+            CollectGarbage(StuffDirectory, days,
+                CollectGarbageOld(days));
         }
 
-        static void CollectGarbage(bool hasLog, string dir, double days = 14.0)
+        static void CollectGarbage(string dir, double days, bool hasLog = false)
         {
             if (!Directory.Exists(dir))
                 return;
 
-            foreach (var f in Directory.EnumerateFiles(StuffDirectory))
+            foreach (var f in Directory.EnumerateFiles(dir, "*.zip"))
             {
-                // Skip .gc and *.lock files
-                if (Path.GetFileName(f) == ".gc" ||
-                    Path.GetExtension(f) == ".lock")
-                    continue;
-
                 using (new FileLock(f))
                 {
                     var timeWrite = File.GetLastWriteTimeUtc(f);
@@ -81,69 +76,6 @@ namespace Stuff.Core
                     Disk.DeleteFile(f);
                 }
             }
-        }
-
-        static bool CollectGarbageOld(double days)
-        {
-            var rootDir = Path.Combine(Path.GetTempPath(), "Stuff");
-            var downloadDir = Path.Combine(rootDir, "Downloads");
-            var timestampDir = Path.Combine(rootDir, "Timestamps");
-
-            if (!Directory.Exists(rootDir))
-                return false;
-
-            var hasLog = false;
-            var timestamps = new HashSet<string>();
-
-            if (Directory.Exists(downloadDir))
-            {
-                foreach (var f in Directory.EnumerateFiles(downloadDir))
-                {
-                    var cacheName = Path.GetFileName(f) ?? "null";
-                    var timestampFile = Path.Combine(timestampDir, cacheName.Replace('.', '-'));
-                    var downloadFile = Path.Combine(downloadDir, cacheName);
-
-                    using (new FileLock(downloadFile))
-                    {
-                        if (File.Exists(timestampFile))
-                        {
-                            timestamps.Add(timestampFile);
-                            var timeWrite = File.GetLastWriteTimeUtc(timestampFile);
-                            var timeNow = DateTime.UtcNow;
-
-                            if ((timeNow - timeWrite).TotalDays < days)
-                                continue;
-                        }
-
-                        if (!hasLog)
-                        {
-                            Log.WriteLine(ConsoleColor.Blue, "stuff: Collecting garbage");
-                            hasLog = true;
-                        }
-
-                        Disk.DeleteFile(timestampFile);
-                        Disk.DeleteFile(downloadFile);
-                    }
-                }
-
-                if (!Directory.EnumerateFileSystemEntries(downloadDir).Any())
-                    Disk.DeleteDirectory(downloadDir);
-            }
-
-            if (Directory.Exists(timestampDir))
-            {
-                foreach (var f in Directory.EnumerateFiles(timestampDir))
-                    if (!timestamps.Contains(f))
-                        Disk.DeleteFile(f);
-
-                if (!Directory.EnumerateFileSystemEntries(timestampDir).Any())
-                    Disk.DeleteDirectory(timestampDir);
-            }
-
-            if (!Directory.EnumerateDirectories(rootDir).Any())
-                Disk.DeleteDirectory(rootDir);
-
-            return hasLog;
         }
 
         public static string GetFile(string url, bool skipShare = false)
@@ -228,7 +160,7 @@ namespace Stuff.Core
             // Use a temporary file to avoid other clients reading the file we are copying
             var src = GetFileName(url);
             var dst = GetShareName(url);
-            var tmp = dst + "-" + new Random().Next(4096);
+            var tmp = dst + "-" + new Random().Next(9999);
 
             try
             {
@@ -238,6 +170,7 @@ namespace Stuff.Core
             }
             catch (Exception e)
             {
+                Disk.DeleteFile(dst);
                 Log.Warning("Failed to copy to STUFF_SHARE: " + e.Message);
             }
             finally
@@ -253,37 +186,28 @@ namespace Stuff.Core
 
         public static string GetFileName(string url)
         {
-            return Path.Combine(StuffDirectory, GetUrlBasename(url));
+            return Path.Combine(StuffDirectory, url.UrlToFile());
         }
 
         public static string GetShareName(string url)
         {
-            return Path.Combine(ShareDirectory, GetUrlBasename(url));
+            return Path.Combine(ShareDirectory, url.UrlToFile());
         }
 
-        static string GetUrlBasename(string url)
+        public static string Or(this string str, string other)
         {
-            var ext = GetUrlExtension(url);
+            return string.IsNullOrEmpty(str) ? other : str;
+        }
+
+        public static string UrlToFile(this string url, int max = 75)
+        {
             var hash = url.GetHashCode();
-            return new string(url.Skip(Math.Max(0, url.Length - 75)).ToArray())
-                .GenerateSlug(75)
-                    + hash
-                    + ext;
-        }
-
-        static string GetUrlExtension(string url)
-        {
-            try
-            {
-                var ext = Path.GetExtension(url);
-                return string.IsNullOrEmpty(ext)
-                    ? ".zip"
-                    : ext;
-            }
-            catch
-            {
-                return ".zip";
-            }
+            return new string(url
+                        .Skip(Math.Max(0, url.Length - max))
+                        .ToArray())
+                    .GenerateSlug(max)
+                        + hash
+                        + ".zip";
         }
 
         // http://stackoverflow.com/questions/2920744/url-slugify-algorithm-in-c
@@ -298,6 +222,70 @@ namespace Stuff.Core
             str = str.Substring(Math.Max(0, str.Length - max), Math.Min(str.Length, max)).Trim();
             str = Regex.Replace(str, @"\s", "-"); // hyphens
             return str;
+        }
+
+        // Deprecated
+        static bool CollectGarbageOld(double days)
+        {
+            var rootDir = Path.Combine(Path.GetTempPath(), "Stuff");
+            var downloadDir = Path.Combine(rootDir, "Downloads");
+            var timestampDir = Path.Combine(rootDir, "Timestamps");
+
+            if (!Directory.Exists(rootDir))
+                return false;
+
+            var hasLog = false;
+            var timestamps = new HashSet<string>();
+
+            if (Directory.Exists(downloadDir))
+            {
+                foreach (var f in Directory.EnumerateFiles(downloadDir))
+                {
+                    var cacheName = Path.GetFileName(f) ?? "null";
+                    var timestampFile = Path.Combine(timestampDir, cacheName.Replace('.', '-'));
+                    var downloadFile = Path.Combine(downloadDir, cacheName);
+
+                    using (new FileLock(downloadFile))
+                    {
+                        if (File.Exists(timestampFile))
+                        {
+                            timestamps.Add(timestampFile);
+                            var timeWrite = File.GetLastWriteTimeUtc(timestampFile);
+                            var timeNow = DateTime.UtcNow;
+
+                            if ((timeNow - timeWrite).TotalDays < days)
+                                continue;
+                        }
+
+                        if (!hasLog)
+                        {
+                            Log.WriteLine(ConsoleColor.Blue, "stuff: Collecting garbage");
+                            hasLog = true;
+                        }
+
+                        Disk.DeleteFile(timestampFile);
+                        Disk.DeleteFile(downloadFile);
+                    }
+                }
+
+                if (!Directory.EnumerateFileSystemEntries(downloadDir).Any())
+                    Disk.DeleteDirectory(downloadDir);
+            }
+
+            if (Directory.Exists(timestampDir))
+            {
+                foreach (var f in Directory.EnumerateFiles(timestampDir))
+                    if (!timestamps.Contains(f))
+                        Disk.DeleteFile(f);
+
+                if (!Directory.EnumerateFileSystemEntries(timestampDir).Any())
+                    Disk.DeleteDirectory(timestampDir);
+            }
+
+            if (!Directory.EnumerateDirectories(rootDir).Any())
+                Disk.DeleteDirectory(rootDir);
+
+            return hasLog;
         }
     }
 }

@@ -2,8 +2,10 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text;
+using Stuff.Core;
 using Stuff.Format;
 
 namespace Stuff
@@ -74,7 +76,22 @@ namespace Stuff
                 Write(head);
 
             if (!string.IsNullOrEmpty(description))
-                Write(" " + description.Replace("\n", "\n   " + new string(' ', _width)));
+            {
+                Write(" ");
+                description = description
+                    .Replace("\n", "\n   " + new string(' ', _width));
+
+                var i = description.LastIndexOf('(');
+                if (i != -1 && description.LastOrDefault() == ')' && (
+                        i == 0 || description[i - 1] == ' '
+                    ))
+                {
+                    Write(description.Substring(0, i));
+                    Log.Write(ConsoleColor.DarkYellow, description.Substring(i));
+                }
+                else
+                    Write(description);
+            }
 
             if (optional)
                 Log.Write(ConsoleColor.DarkYellow, " [optional]");
@@ -84,8 +101,22 @@ namespace Stuff
 
         protected void WriteDefines()
         {
-            WriteHead("Default defines");
+            WriteHead("Common defines");
+            Console.WriteLine("  " + string.Join(" ", StuffFile.DefaultConstants.Keys));
+
+            WriteHead("System defines");
             Console.WriteLine("  " + string.Join(" ", StuffFile.DefaultDefines));
+        }
+
+        protected void WriteEnvironment()
+        {
+            WriteHead("System environment", 16);
+            WriteRow("STUFF_CACHE", DownloadCache.StuffDirectory.Replace(
+                                        Path.GetTempPath().TrimEnd('/', '\\'),
+                                        PlatformDetection.IsWindows
+                                            ? "%TEMP%"
+                                            : "$TEMP") + " (garbage collected)");
+            WriteRow("STUFF_SHARE", DownloadCache.ShareDirectory.Or("(disabled)"));
         }
 
         protected void WriteLine(string line)

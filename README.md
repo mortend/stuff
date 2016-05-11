@@ -76,13 +76,20 @@ Downloads and installs stuff in .STUFF file(s).
 By default this will install all .STUFF files found in current directory.
 
 Available options
-  -a, --all               Expand all if/else blocks (everything is true)
+  -a, --all               Expand all if/else blocks -- everything is true
   -f, --force             Don't early out if up-to-date, replace all directories
   -D, --define=STRING     Add define
   -U, --undefine=STRING   Remove define
 
-Default defines
+Common defines
+  WINDOWS WIN32 OSX DARWIN MAC LINUX UNIX ARM X86 X64
+
+System defines
   WINDOWS WIN32 X64
+
+System environment
+  STUFF_CACHE      %TEMP%\.stuff (garbage collected)
+  STUFF_SHARE      (disabled)
 
 Use the STUFF_SHARE environment variable if you need redundancy.
 This can be a network location shared in a LAN, for instace.
@@ -132,7 +139,11 @@ Deletes files older than specified number of days from the download cache.
 By default this deletes files that aren't used in the last 14 days.
 
 Available options
-  -s, --share             Clean up in STUFF_SHARE instead of locally
+  -s, --share             Clean STUFF_SHARE instead of the local cache
+
+System environment
+  STUFF_CACHE      %TEMP%\.stuff (garbage collected)
+  STUFF_SHARE      (disabled)
 
 Nothing is deleted from STUFF_SHARE by default.
 ```
@@ -142,11 +153,14 @@ Nothing is deleted from STUFF_SHARE by default.
 Usage: stuff parse [directory|file|glob ...]
 
 Available options
-  -a, --all               Expand all if/else blocks (everything is true)
+  -a, --all               Expand all if/else blocks -- everything is true
   -D, --define=STRING     Add define
   -U, --undefine=STRING   Remove define
 
-Default defines
+Common defines
+  WINDOWS WIN32 OSX DARWIN MAC LINUX UNIX ARM X86 X64
+
+System defines
   WINDOWS WIN32 X64
 ```
 
@@ -158,7 +172,7 @@ Generates C# .SLN file(s).
 By default this will generate all .STUFF-SLN files found in current directory.
 
 Available options
-  -a, --all               Expand all if/else blocks (everything is true)
+  -a, --all               Expand all if/else blocks -- everything is true
   -f, --force             Don't early out if up-to-date, replace solution
   -o, --out=PATH          Specify output filename for .SLN [optional]
   -b, --build=INT         Specify build number for AssemblyVersion [optional]
@@ -167,7 +181,10 @@ Available options
   -D, --define=STRING     Add define
   -U, --undefine=STRING   Remove define
 
-Default defines
+Common defines
+  WINDOWS WIN32 OSX DARWIN MAC LINUX UNIX ARM X86 X64
+
+System defines
   WINDOWS WIN32 X64
 ```
 

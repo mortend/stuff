@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Stuff.Commands;
+using Stuff.Core;
 using Stuff.Options;
 
 namespace Stuff
@@ -47,6 +48,7 @@ namespace Stuff
             {
                 WriteLine("Nazareth Stuff System version " + ExeVersion);
                 WriteLine("Copyright (C) 2015-2016 Fusetools");
+                WriteEnvironment();
             }
             else if (showCmdRef)
             {

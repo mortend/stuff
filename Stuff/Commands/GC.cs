@@ -16,8 +16,9 @@ namespace Stuff.Commands
             WriteLine("By default this deletes files that aren't used in the last 14 days.");
 
             WriteHead("Available options");
-            WriteRow("-s, --share", "Clean up in STUFF_SHARE instead of locally");
+            WriteRow("-s, --share", "Clean STUFF_SHARE instead of the local cache");
 
+            WriteEnvironment();
             WriteLine("\nNothing is deleted from STUFF_SHARE by default.");
         }
 

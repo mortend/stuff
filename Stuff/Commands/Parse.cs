@@ -13,7 +13,7 @@ namespace Stuff.Commands
             WriteUsage("[directory|file|glob ...]");
 
             WriteHead("Available options");
-            WriteRow("-a, --all",             "Expand all if/else blocks (everything is true)");
+            WriteRow("-a, --all",             "Expand all if/else blocks -- everything is true");
             WriteRow("-D, --define=STRING",   "Add define");
             WriteRow("-U, --undefine=STRING", "Remove define");
             WriteDefines();

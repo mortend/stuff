@@ -36,16 +36,11 @@ namespace Stuff
             return true;
         }
 
-        public static bool IsFullPath(this string path)
-        {
-            return path.IsValidPath() && Path.IsPathRooted(path);
-        }
-
         public static List<string> GetFiles(this IEnumerable<string> args, string pattern)
         {
             var array = args.ToArray();
             var result = new List<string>();
-            VerifySwitches(array);
+            VerifyArgumentsOrThrow(array);
 
             if (!array.Any())
                 array = new[] { "." };
@@ -71,7 +66,7 @@ namespace Stuff
         public static string GetSingleArgument(this IEnumerable<string> args, string defValue = null)
         {
             var array = args.ToArray();
-            VerifySwitches(array);
+            VerifyArgumentsOrThrow(array);
 
             if (array.Length == 1)
                 return array[0];
@@ -79,31 +74,30 @@ namespace Stuff
             if (array.Length == 0 && defValue != null)
                 return defValue;
 
-            throw new ArgumentException("Expected one argument, but " + array.JoinQuoted() + " (" + array.Length + ") were given");
+            throw new ArgumentException("Expected one argument, but " + (
+                    array.Length == 0
+                        ? "none"
+                        : array.Length + " (" + string.Join(", ", array) + ")"
+                ) + " were given");
         }
 
-        public static void VerifySwitches(this IEnumerable<string> args)
+        public static void VerifyArgumentsOrThrow(this IEnumerable<string> args)
         {
-            List<string> invalidSwitches = null;
+            List<string> invalid = null;
 
             foreach (var s in args)
             {
-                if (s.StartsWith("-") && !File.Exists(s))
+                if ((!s.IsValidPath() || !File.Exists(s)) && s.StartsWith("-"))
                 {
-                    if (invalidSwitches == null)
-                        invalidSwitches = new List<string>();
+                    if (invalid == null)
+                        invalid = new List<string>();
 
-                    invalidSwitches.Add(s);
+                    invalid.Add(s);
                 }
             }
 
-            if (invalidSwitches != null)
-                throw new ArgumentException("Invalid command line switch(es): " + invalidSwitches.JoinQuoted());
-        }
-
-        public static string JoinQuoted(this IEnumerable<string> args)
-        {
-            return string.Join("', '", args).Quote();
+            if (invalid != null)
+                throw new ArgumentException("Invalid argument(s): " + string.Join(", ", invalid));
         }
 
         public static string Relative(this string filename)
@@ -170,9 +164,9 @@ namespace Stuff
                     : filename;
         }
 
-        public static string Quote(this string str)
+        public static string Quote(this object obj)
         {
-            return "'" + (str ?? "<null>") + "'";
+            return "'" + obj + "'";
         }
     }
 }

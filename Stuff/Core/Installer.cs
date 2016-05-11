@@ -162,7 +162,8 @@ namespace Stuff.Core
             var targetDir = Path.Combine(_parentDirectory, itemKey);
             var itemValue = item.Value?.ToString();
 
-            if (IsItemUpToDate(targetDir, itemFile, itemValue, _flags))
+            if (string.IsNullOrEmpty(itemValue) ||
+                IsItemUpToDate(targetDir, itemFile, itemValue, _flags))
                 return;
 
             using (new FileLock(itemFile, DownloadCache.GetFileName(itemValue)))
@@ -202,7 +203,7 @@ namespace Stuff.Core
                         if (!isLocal)
                             DownloadCache.UpdateShare(itemValue);
 
-                        return;
+                        break;
                     }
                     catch (UnauthorizedAccessException)
                     {
