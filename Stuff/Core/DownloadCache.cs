@@ -38,11 +38,23 @@ namespace Stuff.Core
                 File.WriteAllBytes(timestampFile, new byte[0]);
         }
 
+        public static void CollectShare(double days)
+        {
+            if (!HasShare)
+                throw new InvalidOperationException("Invalid STUFF_SHARE");
+
+            CollectGarbage(false, ShareDirectory, days);
+        }
+
         public static void CollectGarbage(double days = 14.0)
         {
             var hasLog = CollectGarbageOld(days);
+            CollectGarbage(hasLog, StuffDirectory, days);
+        }
 
-            if (!Directory.Exists(StuffDirectory))
+        static void CollectGarbage(bool hasLog, string dir, double days = 14.0)
+        {
+            if (!Directory.Exists(dir))
                 return;
 
             foreach (var f in Directory.EnumerateFiles(StuffDirectory))
@@ -155,6 +167,7 @@ namespace Stuff.Core
                 {
                     File.Copy(src, dst, true);
                     Disk.TouchFile(dst);
+                    Disk.TouchFile(src);
                     return dst;
                 }
                 catch (Exception e)

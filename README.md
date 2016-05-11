@@ -126,12 +126,15 @@ Available options
 
 ##### $ stuff gc
 ```
-Usage: stuff gc [number-of-days]
+Usage: stuff gc [options] [number-of-days]
 
 Deletes files older than specified number of days from the download cache.
 By default this deletes files that aren't used in the last 14 days.
 
-Nothing is deleted from STUFF_SHARE, if used.
+Available options
+  -s, --share             Clean up in STUFF_SHARE instead of locally
+
+Nothing is deleted from STUFF_SHARE by default.
 ```
 
 ##### $ stuff parse

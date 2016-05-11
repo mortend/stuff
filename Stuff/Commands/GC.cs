@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using Stuff.Core;
+using Stuff.Options;
 
 namespace Stuff.Commands
 {
@@ -11,14 +12,27 @@ namespace Stuff.Commands
 
         public override void Help(IEnumerable<string> args)
         {
-            WriteUsage("[number-of-days]");
+            WriteUsage("[options] [number-of-days]");
             WriteLine("By default this deletes files that aren't used in the last 14 days.");
-            WriteLine("\nNothing is deleted from STUFF_SHARE, if used.");
+
+            WriteHead("Available options");
+            WriteRow("-s, --share", "Clean up in STUFF_SHARE instead of locally");
+
+            WriteLine("\nNothing is deleted from STUFF_SHARE by default.");
         }
 
         public override void Execute(IEnumerable<string> args)
         {
-            DownloadCache.CollectGarbage(double.Parse(args.FirstOrDefault() ?? "14"));
+            var share = false;
+            var days = double.Parse(
+                new OptionSet {
+                    { "s|share", x => share = true }
+                }.Parse(args).FirstOrDefault() ?? "14");
+
+            if (share)
+                DownloadCache.CollectShare(days);
+            else
+                DownloadCache.CollectGarbage(days);
         }
     }
 }
