@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Text.RegularExpressions;
+using System.Threading;
 
 namespace Stuff.Core
 {
@@ -176,21 +177,47 @@ namespace Stuff.Core
                 }
             }
 
-            // 3) Download the file from URL
-            Log.WriteLine(ConsoleColor.Blue, "stuff: GET " + url);
-
             try
             {
-                using (var client = new WebClient())
-                    client.DownloadFile(url, dst);
+                // Use a set to avoid repeating errors
+                var errors = new HashSet<string>();
+
+                for (int tries = 0;; tries++)
+                {
+                    // 3) Download the file from URL
+                    Log.WriteLine(ConsoleColor.Blue, "stuff: GET " + url + (
+                            tries > 0
+                                ? " (" + tries + "...)"
+                                : null
+                        ));
+
+                    try
+                    {
+                        using (var client = new WebClient())
+                            client.DownloadFile(url, dst);
+                        return dst;
+                    }
+                    catch (Exception e)
+                    {
+                        // Fail the 10th time, or unless WebException
+                        if (tries >= 10 || !(e is WebException))
+                        {
+                            // Print previous errors, before rethrowing
+                            foreach (var s in errors)
+                                Log.Error(s);
+                            throw;
+                        }
+
+                        errors.Add(e.Message);
+                        Thread.Sleep(500);
+                    }
+                }
             }
             catch
             {
                 Disk.DeleteFile(dst);
                 throw;
             }
-
-            return dst;
         }
 
         public static void UpdateShare(string url)

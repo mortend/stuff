@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Stuff.Format;
 
@@ -174,12 +175,12 @@ namespace Stuff.Core
                 {
                     // Support local files (e.g. from .STUFF-UPLOAD files)
                     var localFile = Path.Combine(_parentDirectory, itemValue);
-                    var file = File.Exists(localFile)
+                    var isLocal = File.Exists(localFile);
+                    var file = isLocal
                         ? localFile
                         : DownloadCache.GetFile(itemValue, skipShare);
-                    var isLocal = file == localFile;
 
-                    // We disable this on noninitial interations in case the file on STUFF_SHARE was corrupt
+                    // We disable this on noninitial requests in case the file on STUFF_SHARE was corrupt
                     skipShare = true;
 
                     Disk.DeleteDirectory(targetDir);
@@ -210,19 +211,22 @@ namespace Stuff.Core
                     }
                     catch
                     {
-                        // Delete everything on error
-                        if (!isLocal)
-                            Disk.DeleteFile(file);
-
+                        // Delete any installed files
                         Disk.DeleteFile(itemFile);
                         Disk.DeleteDirectory(targetDir);
 
-                        // Redownload, and try just one more time to be sure
-                        // This fixes the problem if the cached zip was corrupt
-                        if (tries == 0 && file != localFile)
-                            continue;
+                        if (isLocal)
+                            throw;
+                        
+                        // Delete the cached download too
+                        Disk.DeleteFile(file);
 
-                        throw;
+                        // Redownload, and try just one more time to be sure
+                        // This might fix the problem if the cached file was corrupt
+                        if (tries > 0)
+                            throw;
+
+                        Thread.Sleep(150);
                     }
                 }
             }
