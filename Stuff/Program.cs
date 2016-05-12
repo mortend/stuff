@@ -35,52 +35,45 @@ namespace Stuff
         public override void Execute(IEnumerable<string> args)
         {
             var showHelp = false;
-            var showVersion = false;
-            var showCmdRef = false;
             var input = new OptionSet {
                     {"h|?|help",   x => showHelp = x != null},
                     {"v|verbose",  x => Log.EnableVerbose = x != null},
-                    {"version",    x => showVersion = x != null},
-                    {"cmd-ref",    x => showCmdRef = x != null}
                 }.Parse(args);
 
-            if (showVersion)
-            {
-                WriteLine("Nazareth Stuff System version " + ExeVersion);
-                WriteLine("Copyright (C) 2015-2016 Fusetools");
-                WriteEnvironment();
-            }
-            else if (showCmdRef)
-            {
-                WritePage();
-                foreach (var cmd in _commands)
-                    WritePage(cmd.Name, "--help");
-            }
-            else if (input.Count == 0) // Implicit help on root command
-            {
-                Help(input);
-            }
-            else
-            {
-                var cmdName = input.First();
+            var cmdName = input.FirstOrDefault();
 
-                // Deprecated command
-                if (cmdName == "upload")
-                {
+            switch (cmdName)
+            {
+                case null:
+                    // Implicit help on root command
+                    Help(input);
+                    return;
+                case "upload":
+                    // Deprecated command
                     Log.Warning("'upload' is deprecated -- please use 'push' from now on.");
                     cmdName = "push";
-                }
-
-                var cmd = _commands.FirstOrDefault(x => x.Name == cmdName);
-
-                if (cmd == null)
-                    throw new ArgumentException(cmdName.Quote() + " is not a valid command -- type \"" + Root + " --help\" to list available commands");
-
-                if (showHelp)
-                    cmd.Help(input.Skip(1));
-                else
-                    cmd.Execute(input.Skip(1));
+                    break;
+                case "--cmd-ref":
+                    WritePage();
+                    foreach (var c in _commands)
+                        WritePage(c.Name, "--help");
+                    return;
+                case "--version":
+                    WriteLine("Nazareth Stuff System version " + ExeVersion);
+                    WriteLine("Copyright (C) 2015-2016 Fusetools");
+                    WriteEnvironment();
+                    return;
             }
+
+            var cmd = _commands.FirstOrDefault(x => x.Name == cmdName);
+
+            if (cmd == null)
+                throw new ArgumentException(cmdName.Quote() + " is not a valid command -- type \"" + Root + " --help\" to list available commands");
+
+            if (showHelp)
+                cmd.Help(input.Skip(1));
+            else
+                cmd.Execute(input.Skip(1));
         }
 
         void WritePage(params string[] args)
