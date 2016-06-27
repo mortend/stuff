@@ -125,7 +125,7 @@ namespace Stuff.Core
 
                     try
                     {
-                        using (var client = new WebClient())
+                        using (var client = new StuffWebClient())
                             client.DownloadFile(url, dst);
                         return dst;
                     }

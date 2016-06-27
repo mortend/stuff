@@ -55,6 +55,7 @@
     <Compile Include="Commands\Parse.cs" />
     <Compile Include="Commands\Symlink.cs" />
     <Compile Include="Commands\Push.cs" />
+    <Compile Include="Core\StuffWebClient.cs" />
     <Compile Include="Disk.cs" />
     <Compile Include="FileLock.cs" />
     <Compile Include="Format\Extensions.cs" />
