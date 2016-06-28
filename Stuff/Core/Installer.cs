@@ -192,8 +192,13 @@ namespace Stuff.Core
                     {
                         if (PlatformDetection.IsWindows)
                             ZipFile.ExtractToDirectory(file, targetDir);
-                        else // Use system unzip to preserve file permissions and links (ZipFile doesn't handle this)
+                        else
+                        {
+                            // Use system unzip to preserve file permissions and links (ZipFile doesn't handle this)
                             Shell.Unzip(file, "-d", targetDir);
+                            // Make sure files extracted are writable so we can touch them
+                            Shell.Chmod("-R", "+w", targetDir);
+                        }
 
                         Disk.CreateDirectory(Path.GetDirectoryName(itemFile));
                         File.WriteAllText(itemFile, itemValue);

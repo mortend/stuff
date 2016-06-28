@@ -6,6 +6,11 @@ namespace Stuff
 {
     public static class Shell
     {
+        public static void Chmod(params string[] arguments)
+        {
+            Run("chmod", arguments);
+        }
+
         public static void Ln(params string[] arguments)
         {
             Run("ln", arguments);
