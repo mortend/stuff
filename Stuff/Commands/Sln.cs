@@ -121,18 +121,8 @@ namespace Stuff.Commands
             {
                 _sln.AppendLine();
                 _sln.AppendLine("Microsoft Visual Studio Solution File, Format Version 12.00");
-
-                if (PlatformDetection.IsWindows)
-                {
-                    _sln.AppendLine("# Visual Studio 14");
-                    _sln.AppendLine("VisualStudioVersion = 14.0.24720.0");
-                }
-                else
-                {
-                    _sln.AppendLine("# Visual Studio 2012");
-                    _sln.AppendLine("VisualStudioVersion = 12.0.30723.0");
-                }
-
+                _sln.AppendLine("# Visual Studio 14");
+                _sln.AppendLine("VisualStudioVersion = 14.0.24720.0");
                 _sln.AppendLine("MinimumVisualStudioVersion = 10.0.40219.1");
 
                 LoadStuff(filename, flags, defines);
