@@ -29,7 +29,7 @@ namespace Stuff.Format
                     if (list == null)
                     {
                         list = new List<object>();
-                        foreach (var e in (IEnumerable) item.Value)
+                        foreach (var e in (IEnumerable) obj)
                             ((List<object>) list).Add(e);
                     }
 
