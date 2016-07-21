@@ -33,13 +33,7 @@ namespace Stuff.Commands
                 .GetFiles("*.stuff");
 
             foreach (var file in files)
-            {
-                var cond = Push.GetFirstCondition(file);
-                if (!string.IsNullOrEmpty(cond))
-                    WriteLine("Condition: " + cond);
-
                 StuffObject.Load(file, flags, defines);
-            }
         }
     }
 }

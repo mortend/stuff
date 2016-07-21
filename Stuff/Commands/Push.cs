@@ -105,7 +105,7 @@ namespace Stuff.Commands
             }
         }
 
-        internal static string GetFirstCondition(string file)
+        static string GetFirstCondition(string file)
         {
             var stuff = File.ReadAllText(file).Split('\n');
             return stuff[0].StartsWith("if ")
