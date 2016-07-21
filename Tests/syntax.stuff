@@ -1,0 +1,58 @@
+/* Booleans */
+True: true
+False: false
+
+/* Numbers */
+Int: 4096
+Hex: 0x7fff
+Double: 22.5
+Version: 0.1.108
+
+/* Strings */
+Literal: "Hello World \\\"\'\0\a\b\f\n\r\t\v"
+Syntax: "+ - _ . / $ % ( ) LETTER DIGIT"
+Null: null
+
+// Example: Configuration
+FooExe: Source/Foo/bin/$(Configuration)/foo.exe
+
+// Example: Package download
+Packages/Bar: "http://cdn.stuff.net/packages/bar-0.1.108.zip"
+
+/* Arrays */
+SearchPaths: [
+    Foo/Libraries
+    Bar/Libraries
+    Baz/Libraries
+]
+
+Mirrors: [
+   "http://cdn.stuff.com"
+   "http://cdn.stuff.org"
+]
+
+Identity: [
+    [1 0 0 0]
+    [0 1 0 0]
+    [0 0 1 0], // Optional ,
+    [0 0 0 1]
+]
+
+// Example: Package specifier
+Packages/Foo: [Foo 0.1.108]
+
+/* Branches */
+// Example: Platform specific directory
+if WIN32 {
+    SomeDirectory: %PROGRAMDATA%/Somewhere
+} else {
+    SomeDirectory: /usr/share/somewhere
+}
+
+// Example: Platform specific download
+if LINUX && X86 {
+    Packages/Baz: "http://cdn.stuff.net/packages/baz-0.1.108-linux-x86.zip"
+}
+if LINUX && X64 {
+    Packages/Baz: "http://cdn.stuff.net/packages/baz-0.1.108-linux-x64.zip"
+}
