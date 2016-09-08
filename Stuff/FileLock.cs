@@ -79,12 +79,17 @@ namespace Stuff
 
                 try
                 {
-                    _stream = File.Open(Filename, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+                    _stream = File.OpenWrite(Filename);
+                    _stream.Lock(0, 0);
                     return true;
                 }
                 catch (IOException)
                 {
-                    _stream = null;
+                    if (_stream != null)
+                    {
+                        _stream.Dispose();
+                        _stream = null;
+                    }
                     return false;
                 }
             }
