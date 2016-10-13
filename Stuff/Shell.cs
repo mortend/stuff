@@ -51,8 +51,9 @@ namespace Stuff
             };
 
             var sb = new StringBuilder();
-            proc.OutputDataReceived += (sender, args) => sb.AppendLine(args.Data);
-            proc.ErrorDataReceived += (sender, args) => sb.AppendLine(args.Data);
+            var mutex = new Object();
+            proc.OutputDataReceived += (sender, args) => { lock (mutex) { sb.AppendLine(args.Data); } };
+            proc.ErrorDataReceived += (sender, args) => { lock (mutex) { sb.AppendLine(args.Data); } };
             proc.Start();
             proc.BeginOutputReadLine();
             proc.BeginErrorReadLine();
@@ -61,14 +62,19 @@ namespace Stuff
             if (!proc.WaitForExit(1000*60*10))
             {
                 proc.Kill();
-                Console.WriteLine(sb);
+
+                lock (mutex)
+                    Console.WriteLine(sb);
+
                 throw new InvalidOperationException(command.Quote() + " timed out after 10 minutes");
             }
 
             if (proc.ExitCode != 0 && proc.ExitCode != acceptCode)
             {
                 // Print log on error
-                Console.WriteLine(sb);
+                lock (mutex)
+                    Console.WriteLine(sb);
+
                 throw new InvalidOperationException(command.Quote() + " failed with exit code " + proc.ExitCode);
             }
 
