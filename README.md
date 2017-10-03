@@ -20,7 +20,7 @@ The minimal package manager that can handle all kinds of stuff from anywhere —
 
 | Windows         | Mono         | IDE              |
 |-----------------|--------------|------------------|
-| Run `build.bat` | Run `xbuild` | Open `Stuff.sln` |
+| Run `build.bat` | Run `xbuild` | Open `stuff.sln` |
 
 ### Background
 
