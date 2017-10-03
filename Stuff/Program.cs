@@ -60,7 +60,7 @@ namespace Stuff
                     return;
                 case "--version":
                     WriteLine("Nazareth Stuff System version " + ExeVersion);
-                    WriteLine("Copyright (C) 2015-2016 Fusetools");
+                    WriteLine("Copyright (C) 2015-2017 Fusetools");
                     WriteEnvironment();
                     return;
             }

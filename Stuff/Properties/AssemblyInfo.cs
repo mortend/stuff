@@ -11,7 +11,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyConfiguration("Ultimate")]
 [assembly: AssemblyCompany("Fusetools")]
 [assembly: AssemblyProduct("Nazareth Stuff™ System")]
-[assembly: AssemblyCopyright("Copyright © 2015-2016 Fusetools")]
+[assembly: AssemblyCopyright("Copyright © 2015-2017 Fusetools")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
