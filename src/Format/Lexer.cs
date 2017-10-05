@@ -66,6 +66,31 @@ namespace Stuff.Format
                 }
             }
 
+            if (!_isConditional && c == '`')
+            {
+                var sb = new StringBuilder();
+
+                // String literal
+                for (;;)
+                {
+                    switch (c = Read())
+                    {
+                        case Eof:
+                            _unexpectedEof = true;
+                            result.Type = TokenType.String;
+                            result.String = sb.ToString();
+                            return true;
+                        case '`':
+                            result.Type = TokenType.String;
+                            result.String = sb.ToString();
+                            return true;
+                        default:
+                            sb.Append(c);
+                            break;
+                    }
+                }
+            }
+
             var cWasEscaped = false;
             if (!_isConditional && c == '\\' && Peek() == ' ')
             {

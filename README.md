@@ -209,6 +209,10 @@ Literal: "Hello World \\\"\'\0\a\b\f\n\r\t\v"
 Syntax: "+ - _ . / $ % ( ) LETTER DIGIT"
 Null: null
 
+/* Backtick strings */
+BacktickString: `I\like\backslashes and C:\Windows`
+RegularString: "I\\don't\\like\\backslashes or C:\\Windows"
+
 // Example: Configuration
 FooExe: Source/Foo/bin/$(Configuration)/foo.exe
 
