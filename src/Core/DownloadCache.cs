@@ -39,8 +39,7 @@ namespace Stuff.Core
 
         public static void CollectGarbage(double days = 14.0)
         {
-            CollectGarbage(StuffDirectory, days,
-                CollectGarbageOld(days));
+            CollectGarbage(StuffDirectory, days);
         }
 
         static void CollectGarbage(string dir, double days, bool hasLog = false)
@@ -162,70 +161,6 @@ namespace Stuff.Core
             str = str.Substring(Math.Max(0, str.Length - max), Math.Min(str.Length, max)).Trim();
             str = Regex.Replace(str, @"\s", "-"); // hyphens
             return str;
-        }
-
-        // Deprecated
-        static bool CollectGarbageOld(double days)
-        {
-            var rootDir = Path.Combine(Path.GetTempPath(), "Stuff");
-            var downloadDir = Path.Combine(rootDir, "Downloads");
-            var timestampDir = Path.Combine(rootDir, "Timestamps");
-
-            if (!Directory.Exists(rootDir))
-                return false;
-
-            var hasLog = false;
-            var timestamps = new HashSet<string>();
-
-            if (Directory.Exists(downloadDir))
-            {
-                foreach (var f in Directory.EnumerateFiles(downloadDir))
-                {
-                    var cacheName = Path.GetFileName(f) ?? "null";
-                    var timestampFile = Path.Combine(timestampDir, cacheName.Replace('.', '-'));
-                    var downloadFile = Path.Combine(downloadDir, cacheName);
-
-                    using (new FileLock(downloadFile))
-                    {
-                        if (File.Exists(timestampFile))
-                        {
-                            timestamps.Add(timestampFile);
-                            var timeWrite = File.GetLastWriteTimeUtc(timestampFile);
-                            var timeNow = DateTime.UtcNow;
-
-                            if ((timeNow - timeWrite).TotalDays < days)
-                                continue;
-                        }
-
-                        if (!hasLog)
-                        {
-                            Log.WriteLine(ConsoleColor.Blue, "stuff: Collecting garbage");
-                            hasLog = true;
-                        }
-
-                        Disk.DeleteFile(timestampFile);
-                        Disk.DeleteFile(downloadFile);
-                    }
-                }
-
-                if (!Directory.EnumerateFileSystemEntries(downloadDir).Any())
-                    Disk.DeleteDirectory(downloadDir);
-            }
-
-            if (Directory.Exists(timestampDir))
-            {
-                foreach (var f in Directory.EnumerateFiles(timestampDir))
-                    if (!timestamps.Contains(f))
-                        Disk.DeleteFile(f);
-
-                if (!Directory.EnumerateFileSystemEntries(timestampDir).Any())
-                    Disk.DeleteDirectory(timestampDir);
-            }
-
-            if (!Directory.EnumerateDirectories(rootDir).Any())
-                Disk.DeleteDirectory(rootDir);
-
-            return hasLog;
         }
     }
 }
