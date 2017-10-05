@@ -29,7 +29,7 @@ namespace Stuff
                 Write(first ? "Usage: " : "  or   ");
                 Write(Root + " " + (
                         Name != null
-                            ? Name + " " 
+                            ? Name + " "
                             : ""
                     ));
 
@@ -116,7 +116,6 @@ namespace Stuff
                                         PlatformDetection.IsWindows
                                             ? "%TEMP%"
                                             : "$TEMP") + " (garbage collected)");
-            WriteRow("STUFF_SHARE", DownloadCache.ShareDirectory.Or("(disabled)"));
         }
 
         protected void WriteLine(string line)

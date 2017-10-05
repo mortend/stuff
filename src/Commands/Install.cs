@@ -24,8 +24,6 @@ namespace Stuff.Commands
 
             WriteDefines();
             WriteEnvironment();
-            WriteLine("\nUse the STUFF_SHARE environment variable if you need redundancy.");
-            WriteLine("This can be a network location shared in a LAN, for instace.");
         }
 
         public override void Execute(IEnumerable<string> args)

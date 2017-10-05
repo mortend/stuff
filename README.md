@@ -43,10 +43,9 @@ and these binaries are quite large. File attributes are also properly preserved.
 ### Frequently Asked Questions
 ```
 Q: What if CDN goes down? Do we support mirrors?
-A: Nope. But if hell breaks loose there are workarounds. Use the STUFF_SHARE environment
-   variable to set up a secondary location which contains the needed files. Also, Stuff™
-   uses a local cache located at %TEMP%\.stuff which can be populated using another cache
-   snatched from the build server or a colleague.
+A: Nope. But if hell breaks loose there are workarounds. Stuff™ uses a local cache
+   located at %TEMP%\.stuff which can be populated using another cache snatched from
+   the build server or a colleague.
 ```
 
 ### Command Line Reference
@@ -89,10 +88,6 @@ System defines
 
 System environment
   STUFF_CACHE      %TEMP%\.stuff (garbage collected)
-  STUFF_SHARE      (disabled)
-
-Use the STUFF_SHARE environment variable if you need redundancy.
-This can be a network location shared in a LAN, for instace.
 ```
 
 ##### $ stuff clean
@@ -138,14 +133,8 @@ Usage: stuff gc [options] [number-of-days]
 Deletes files older than specified number of days from the download cache.
 By default this deletes files that aren't used in the last 14 days.
 
-Available options
-  -s, --share             Clean STUFF_SHARE instead of the local cache
-
 System environment
   STUFF_CACHE      %TEMP%\.stuff (garbage collected)
-  STUFF_SHARE      (disabled)
-
-Nothing is deleted from STUFF_SHARE by default.
 ```
 
 ##### $ stuff parse

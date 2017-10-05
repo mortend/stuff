@@ -12,8 +12,6 @@ namespace Stuff.Core
     {
         // Use '%TEMP%/.stuff' for download cache
         public static readonly string StuffDirectory = Environment.GetEnvironmentVariable("STUFF_CACHE").Or(Path.Combine(Path.GetTempPath(), ".stuff"));
-        public static readonly string ShareDirectory = Environment.GetEnvironmentVariable("STUFF_SHARE") ?? "";
-        static readonly bool HasShare = !string.IsNullOrEmpty(ShareDirectory) && Directory.Exists(ShareDirectory);
         static bool _hasCollected;
 
         public static void AutoCollect()
@@ -37,14 +35,6 @@ namespace Stuff.Core
 
             if (Directory.Exists(StuffDirectory))
                 File.WriteAllBytes(timestampFile, new byte[0]);
-        }
-
-        public static void CollectShare(double days)
-        {
-            if (!HasShare)
-                throw new InvalidOperationException("Invalid STUFF_SHARE");
-
-            CollectGarbage(ShareDirectory, days);
         }
 
         public static void CollectGarbage(double days = 14.0)
@@ -78,36 +68,18 @@ namespace Stuff.Core
             }
         }
 
-        public static string GetFile(string url, bool skipShare = false)
+        public static string GetFile(string url)
         {
             var dst = GetFileName(url);
-            
+
             // 1) Early out if the file exists locally
             if (File.Exists(dst))
             {
                 Disk.TouchFile(dst);
                 return dst;
             }
-            
+
             Disk.CreateDirectory(StuffDirectory);
-
-            // 2) Try to copy the file from STUFF_SHARE
-            var src = GetShareName(url);
-
-            if (!skipShare && HasShare && File.Exists(src))
-            {
-                try
-                {
-                    File.Copy(src, dst, true);
-                    Disk.TouchFile(dst);
-                    Disk.TouchFile(src);
-                    return dst;
-                }
-                catch (Exception e)
-                {
-                    Log.Warning("Failed to copy from STUFF_SHARE: " + e.Message);
-                }
-            }
 
             try
             {
@@ -116,7 +88,7 @@ namespace Stuff.Core
 
                 for (int tries = 0;; tries++)
                 {
-                    // 3) Download the file from URL
+                    // 2) Download the file from URL
                     Log.WriteLine(ConsoleColor.Blue, "stuff: GET " + url + (
                             tries > 0
                                 ? " (" + tries + "...)"
@@ -152,33 +124,6 @@ namespace Stuff.Core
             }
         }
 
-        public static void UpdateShare(string url)
-        {
-            if (!HasShare)
-                return;
-
-            // Use a temporary file to avoid other clients reading the file we are copying
-            var src = GetFileName(url);
-            var dst = GetShareName(url);
-            var tmp = dst + "-" + new Random().Next(9999);
-
-            try
-            {
-                File.Copy(src, tmp, true);
-                Disk.DeleteFile(dst);
-                File.Move(tmp, dst);
-            }
-            catch (Exception e)
-            {
-                Disk.DeleteFile(dst);
-                Log.Warning("Failed to copy to STUFF_SHARE: " + e.Message);
-            }
-            finally
-            {
-                Disk.DeleteFile(tmp);
-            }
-        }
-
         public static void UpdateTimestamp(string url)
         {
             Disk.TouchFile(GetFileName(url));
@@ -187,11 +132,6 @@ namespace Stuff.Core
         public static string GetFileName(string url)
         {
             return Path.Combine(StuffDirectory, url.UrlToFile());
-        }
-
-        public static string GetShareName(string url)
-        {
-            return Path.Combine(ShareDirectory, url.UrlToFile());
         }
 
         public static string Or(this string str, string other)

@@ -171,7 +171,6 @@ namespace Stuff.Core
                 if (IsItemUpToDate(targetDir, itemFile, itemValue, _flags))
                     return;
 
-                var skipShare = false;
                 for (int tries = 0;; tries++)
                 {
                     // Support local files (e.g. from .STUFF-UPLOAD files)
@@ -179,10 +178,7 @@ namespace Stuff.Core
                     var isLocal = File.Exists(localFile);
                     var file = isLocal
                         ? localFile
-                        : DownloadCache.GetFile(itemValue, skipShare);
-
-                    // We disable this on noninitial requests in case the file on STUFF_SHARE was corrupt
-                    skipShare = true;
+                        : DownloadCache.GetFile(itemValue);
 
                     Disk.DeleteDirectory(targetDir);
                     Log.Verbose("extract " + targetDir.Relative());
@@ -203,11 +199,6 @@ namespace Stuff.Core
                         Disk.CreateDirectory(Path.GetDirectoryName(itemFile));
                         File.WriteAllText(itemFile, itemValue);
                         Disk.TouchAllFiles(targetDir);
-
-                        // Update STUFF_SHARE if available, and if everything worked so far
-                        if (!isLocal)
-                            DownloadCache.UpdateShare(itemValue);
-
                         break;
                     }
                     catch (UnauthorizedAccessException)
@@ -223,7 +214,7 @@ namespace Stuff.Core
 
                         if (isLocal)
                             throw;
-                        
+
                         // Delete the cached download too
                         Disk.DeleteFile(file);
 
