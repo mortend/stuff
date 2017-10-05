@@ -182,14 +182,12 @@ namespace Stuff.Commands
                 if (version == null)
                     version = "1.0.0";
 
-                var versionParts = version.Split('.');
-                var major = GetNumber(versionParts, 0);
-                var minor = GetNumber(versionParts, 1);
-                var patch = GetNumber(versionParts, 2);
-
                 // Format version numbers
-                var informationalVersion = major + "." + minor + "." + patch;
-                var fileVersion = informationalVersion + "." + (buildNumber ?? "0");
+                var parsedVersion = ParseVersion(version);
+                var fileVersion = Math.Max(parsedVersion.Major, 0) + "." +
+                                  Math.Max(parsedVersion.Minor, 0) + "." +
+                                  Math.Max(parsedVersion.Build, 0) + "." +
+                                  (buildNumber ?? "0");
 
                 for (var i = 0; i < _projectDirectories.Count; i++)
                 {
@@ -231,16 +229,41 @@ namespace Stuff.Commands
                     info.AppendLine("// [assembly: AssemblyVersion(\"1.0.* \")]");
                     info.AppendLine("[assembly: AssemblyVersion(\"" + fileVersion + "\")]");
                     info.AppendLine("[assembly: AssemblyFileVersion(\"" + fileVersion + "\")]");
-                    info.AppendLine("[assembly: AssemblyInformationalVersion(\"" + informationalVersion + "\")]");
+                    info.AppendLine("[assembly: AssemblyInformationalVersion(\"" + version + "\")]");
                     Emit(Path.Combine(dir, "Properties", "AssemblyInfo.cs"), info.ToString());
                 }
             }
 
-            string GetNumber(string[] array, int index)
+            Version ParseVersion(string version)
             {
-                return array.Length > index && !string.IsNullOrEmpty(array[index])
-                    ? array[index]
-                    : "0";
+                var str = version;
+
+                if (string.IsNullOrEmpty(str))
+                    return new Version();
+
+                // Remove suffix
+                var i = str.IndexOf('-');
+                if (i != -1)
+                {
+                    str = str.Substring(0, i);
+                    if (string.IsNullOrEmpty(str))
+                        return new Version();
+                }
+
+                // Check that version string only contains numbers or periods (X.X.X)
+                foreach (var c in str)
+                    if (!char.IsNumber(c) && c != '.')
+                        return new Version();
+
+                try
+                {
+                    return new Version(str);
+                }
+                catch
+                {
+                    Log.Warning("Failed to parse version string {0}", str.Quote());
+                    return new Version();
+                }
             }
 
             void Emit(string filename, string text, bool force = false)
