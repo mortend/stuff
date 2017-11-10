@@ -81,13 +81,13 @@ Available options
   -U, --undefine=STRING   Remove define
 
 Common defines
-  WINDOWS WIN32 OSX DARWIN MAC LINUX UNIX ARM X86 X64
+WINDOWS WIN32 OSX DARWIN MAC LINUX UNIX ARM X86 X64
 
 System defines
-  WINDOWS WIN32 X64
+WINDOWS WIN32 X64
 
-System environment
-  STUFF_CACHE      %TEMP%\.stuff (garbage collected)
+Stuff environment
+STUFF_CACHE      %TEMP%\.stuff (garbage collected)
 ```
 
 ##### $ stuff clean
@@ -133,8 +133,8 @@ Usage: stuff gc [options] [number-of-days]
 Deletes files older than specified number of days from the download cache.
 By default this deletes files that aren't used in the last 14 days.
 
-System environment
-  STUFF_CACHE      %TEMP%\.stuff (garbage collected)
+Stuff environment
+STUFF_CACHE      %TEMP%\.stuff (garbage collected)
 ```
 
 ##### $ stuff parse
@@ -147,10 +147,10 @@ Available options
   -U, --undefine=STRING   Remove define
 
 Common defines
-  WINDOWS WIN32 OSX DARWIN MAC LINUX UNIX ARM X86 X64
+WINDOWS WIN32 OSX DARWIN MAC LINUX UNIX ARM X86 X64
 
 System defines
-  WINDOWS WIN32 X64
+WINDOWS WIN32 X64
 ```
 
 ##### $ stuff sln
@@ -171,10 +171,10 @@ Available options
   -U, --undefine=STRING   Remove define
 
 Common defines
-  WINDOWS WIN32 OSX DARWIN MAC LINUX UNIX ARM X86 X64
+WINDOWS WIN32 OSX DARWIN MAC LINUX UNIX ARM X86 X64
 
 System defines
-  WINDOWS WIN32 X64
+WINDOWS WIN32 X64
 ```
 
 ##### $ stuff symlink

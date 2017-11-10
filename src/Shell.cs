@@ -64,22 +64,17 @@ namespace Stuff
             proc.BeginErrorReadLine();
 
             // Timeout after 10 minutes
-            if (!proc.WaitForExit(1000*60*10))
+            if (!proc.WaitForExit(1000 * 60 * 10))
             {
                 proc.Kill();
-
-                lock (mutex)
-                    Console.WriteLine(sb);
-
+                Log.WriteLine("{0}", sb);
                 throw new InvalidOperationException(command.Quote() + " timed out after 10 minutes");
             }
 
             if (proc.ExitCode != 0 && proc.ExitCode != acceptCode)
             {
                 // Print log on error
-                lock (mutex)
-                    Console.WriteLine(sb);
-
+                Log.WriteLine("{0}", sb);
                 throw new InvalidOperationException(command.Quote() + " failed with exit code " + proc.ExitCode);
             }
 

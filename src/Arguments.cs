@@ -3,14 +3,15 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using Stuff.Format;
 
 namespace Stuff
 {
     public static class Arguments
     {
-        static readonly bool[] Invalid;
+        static readonly bool[] Invalid = GetInvalid();
 
-        static Arguments()
+        static bool[] GetInvalid()
         {
             var list = new List<bool>();
             foreach (var c in Path.GetInvalidPathChars().Concat(new[] {'*'}))
@@ -21,7 +22,7 @@ namespace Stuff
                 list[i] = true;
             }
 
-            Invalid = list.ToArray();
+            return list.ToArray();
         }
 
         public static bool IsValidPath(this string path)
@@ -40,7 +41,7 @@ namespace Stuff
         {
             var array = args.ToArray();
             var result = new List<string>();
-            VerifyArgumentsOrThrow(array);
+            CheckArguments(array);
 
             if (!array.Any())
                 array = new[] { "." };
@@ -66,7 +67,7 @@ namespace Stuff
         public static string GetSingleArgument(this IEnumerable<string> args, string defValue = null)
         {
             var array = args.ToArray();
-            VerifyArgumentsOrThrow(array);
+            CheckArguments(array);
 
             if (array.Length == 1)
                 return array[0];
@@ -81,7 +82,7 @@ namespace Stuff
                 ) + " were given");
         }
 
-        public static void VerifyArgumentsOrThrow(this IEnumerable<string> args)
+        public static void CheckArguments(this IEnumerable<string> args)
         {
             List<string> invalid = null;
 
@@ -100,45 +101,46 @@ namespace Stuff
                 throw new ArgumentException("Invalid argument(s): " + string.Join(", ", invalid));
         }
 
-        public static string Relative(this string filename)
+        public static string Relative(this string filename, string parentDir = null, bool forceRelative = false)
         {
-            try
+            if (string.IsNullOrEmpty(parentDir))
             {
-                return filename.Relative(Directory.GetCurrentDirectory());
+                try
+                {
+                    parentDir = Directory.GetCurrentDirectory();
+                }
+                catch (FileNotFoundException)
+                {
+                    // GetCurrentDirectory() can throw on macOS if there's no current directory.
+                    // If that happens, we just don't know, but this doesn't have to be fatal.
+                    parentDir = "";
+                }
             }
-            catch
-            {
-                // GetCurrentDirectory() can throw on OS X if there's no current directory.
-                // If that happens just return the original filename
-                return filename;
-            }
-        }
 
-        public static string Relative(this string filename, string dir)
-        {
             if (PlatformDetection.IsWindows)
             {
-                // Convert drive letters to uppercase to avoid bugs:
+                // Convert drive letters to uppercase to avoid bugs
                 if (filename.Length > 1 && filename[1] == ':' && char.IsLower(filename[0]))
-                    filename = char.ToUpperInvariant(filename[0]) + filename.Substring(1);
-                if (dir.Length > 1 && dir[1] == ':' && char.IsLower(dir[0]))
-                    dir = char.ToUpperInvariant(dir[0]) + dir.Substring(1);
+                    filename = char.ToUpper(filename[0]) + filename.Substring(1);
+                if (parentDir.Length > 1 && parentDir[1] == ':' && char.IsLower(parentDir[0]))
+                    parentDir = char.ToUpper(parentDir[0]) + parentDir.Substring(1);
             }
 
-            if (filename == dir)
+            if (filename == parentDir)
                 return "";
 
-            dir = dir.TrimEnd(Path.DirectorySeparatorChar);
-            if (dir.Length > 1 &&
-                filename.Length > dir.Length &&
-                filename.ToUpperInvariant().StartsWith((dir + Path.DirectorySeparatorChar).ToUpperInvariant()))
-                return filename.Substring(dir.Length + 1);
+            parentDir = parentDir.TrimEnd(Path.DirectorySeparatorChar);
+            if (parentDir.Length > 1 &&
+                filename.Length > parentDir.Length &&
+                filename.ToUpperInvariant().StartsWith((parentDir + Path.DirectorySeparatorChar).ToUpperInvariant(), 
+                    StringComparison.InvariantCulture))
+                return filename.Substring(parentDir.Length + 1);
 
-            if (dir.IndexOf(Path.DirectorySeparatorChar) == -1 ||
+            if (parentDir.IndexOf(Path.DirectorySeparatorChar) == -1 ||
                 filename.IndexOf(Path.DirectorySeparatorChar) == -1)
                 return filename;
 
-            var dirParts = dir.Split(Path.DirectorySeparatorChar);
+            var dirParts = parentDir.Split(Path.DirectorySeparatorChar);
             var fileParts = filename.Split(Path.DirectorySeparatorChar);
 
             int s = 0;
@@ -159,14 +161,17 @@ namespace Stuff
 
             var result = sb.ToString();
             // Don't return a longer than input filename
-            return result.Length < filename.Length
+            return forceRelative || result.Length < filename.Length
                     ? result
                     : filename;
         }
 
-        public static string Quote(this object obj)
+        public static string Quote(this string str)
         {
-            return "'" + obj + "'";
+            return string.IsNullOrEmpty(str) ||
+                str.Any(c => !c.IsKey() && c != '+' && c != '\\')
+                    ? "'" + str + "'"
+                    : str;
         }
     }
 }

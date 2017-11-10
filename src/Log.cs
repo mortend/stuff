@@ -5,7 +5,16 @@ namespace Stuff
 {
     public static class Log
     {
+        public static TextWriter OutWriter = Console.Out;
+        public static TextWriter ErrorWriter = Console.Error;
         public static bool EnableVerbose;
+
+        public static void Configure(bool verbose, TextWriter outWriter, TextWriter errorWriter)
+        {
+            EnableVerbose = verbose;
+            OutWriter = outWriter;
+            ErrorWriter = errorWriter;
+        }
 
         public static void Fatal(string format, params object[] args)
         {
@@ -22,44 +31,42 @@ namespace Stuff
             WriteLine(Console.Error, ConsoleColor.Yellow, "WARNING: " + format, args);
         }
 
+        public static void Event(IOEvent @event, string path)
+        {
+            if (EnableVerbose)
+                WriteLine(OutWriter, ConsoleColor.DarkCyan, @event.ToString().ToLower() + " " + path.Relative());
+        }
+
         public static void Verbose(string format, params object[] args)
         {
             if (EnableVerbose)
-                WriteLine(Console.Out, ConsoleColor.Gray, format, args);
+                WriteLine(OutWriter, ConsoleColor.DarkGray, format, args);
         }
 
         public static void WriteLine(string format, params object[] args)
         {
-            WriteLine(Console.Out, format, args);
+            WriteLine(OutWriter, format, args);
         }
 
         public static void WriteLine(ConsoleColor color, string format, params object[] args)
         {
-            WriteLine(Console.Out, color, format, args);
+            WriteLine(OutWriter, color, format, args);
         }
 
-        public static void WriteLine(TextWriter writer, string format, params object[] args)
+        static void WriteLine(TextWriter writer, string format, params object[] args)
         {
-            lock (Console.Out)
-                if (args == null || args.Length == 0)
-                    writer.WriteLine(format);
-                else
-                    writer.WriteLine(format, args);
+            lock (writer)
+                writer.WriteLine(format, args);
         }
 
         static void WriteLine(TextWriter writer, ConsoleColor color, string format, params object[] args)
         {
-            lock (Console.Out)
+            lock (writer)
             {
                 try
                 {
-                    Console.Write(""); // Workaround state leak triggered by Uno
                     Console.ForegroundColor = color;
-                    
-                    if (args == null || args.Length == 0)
-                        writer.WriteLine(format);
-                    else
-                        writer.WriteLine(format, args);
+                    writer.WriteLine(format, args);
                 }
                 finally
                 {
@@ -68,14 +75,14 @@ namespace Stuff
             }
         }
 
-        public static void Write(ConsoleColor color, string format)
+        public static void Write(ConsoleColor color, string format, params object[] args)
         {
-            lock (Console.Out)
+            lock (OutWriter)
             {
                 try
                 {
                     Console.ForegroundColor = color;
-                    Console.Write(format);
+                    OutWriter.Write(format, args);
                 }
                 finally
                 {

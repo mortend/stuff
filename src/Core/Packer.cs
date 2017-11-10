@@ -50,7 +50,7 @@ namespace Stuff.Core
             }
 
             var uploadFile = Path.Combine(OutputDirectory, Name + ".stuff-upload");
-            Log.Verbose("out " + uploadFile.Relative());
+            Log.Event(IOEvent.Write, uploadFile);
 
             using (var w = new StreamWriter(uploadFile))
                 w.WriteConditional(Condition, _result.StringifyStuff());
@@ -69,7 +69,7 @@ namespace Stuff.Core
             if (File.Exists(zipFile))
                 File.Delete(zipFile);
 
-            Log.WriteLine("pack " + zipFile.Relative());
+            Log.WriteLine(ConsoleColor.Cyan, "Creating {0}", zipFile.Relative().Quote());
             CreateFromDirectory(directory, zipFile);
         }
 
@@ -127,7 +127,7 @@ namespace Stuff.Core
                             if (pi.Exists && pi.Length == fi.Length &&
                                 !Shell.Readlink(p) && CompareFiles(pi, fi))
                             {
-                                Log.WriteLine("symlink " + Path.GetFullPath(f).Relative(pwd) + e + " -> " + p);
+                                Log.Event(IOEvent.Symlink, Path.GetFullPath(f).Relative(pwd) + e + " -> " + p);
                                 Shell.Ln("-sf", p, f);
                                 break;
                             }

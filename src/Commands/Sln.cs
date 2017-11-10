@@ -273,7 +273,7 @@ namespace Stuff.Commands
                     File.ReadAllText(filename) == text)
                     return;
 
-                Log.Verbose("out " + filename.Relative());
+                Log.Event(IOEvent.Write, filename);
                 Disk.CreateDirectory(Path.GetDirectoryName(filename));
                 File.WriteAllText(filename, text);
             }
@@ -326,7 +326,7 @@ namespace Stuff.Commands
                     _sln.AppendLine("Project(\"{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}\") = \"" +
                                     name + "\", \"" + relativeName.Replace('/', '\\') + "\", \"" + guid + "\"");
                     _sln.AppendLine("EndProject");
-                    Log.Verbose("add " + relativeName);
+                    Log.Event(IOEvent.Include, relativeName);
                 }
                 catch (Exception e)
                 {

@@ -10,7 +10,7 @@ namespace Stuff
             if (path.Length > 1 && !Directory.Exists(path))
             {
                 CreateDirectory(Path.GetDirectoryName(path));
-                Log.Verbose("mkdir " + path.Relative());
+                Log.Event(IOEvent.MkDir, path);
                 var di = Directory.CreateDirectory(path);
 
                 // Hide directory when starts with a dot
@@ -26,7 +26,7 @@ namespace Stuff
 
             try
             {
-                Log.Verbose("rm " + name.Relative());
+                Log.Event(IOEvent.Rm, name);
                 File.Delete(name);
             }
             catch (Exception e)
@@ -42,7 +42,7 @@ namespace Stuff
 
             try
             {
-                Log.Verbose("rm -rf " + name.Relative());
+                Log.Event(IOEvent.RmDir, name);
                 Directory.Delete(name, true);
             }
             catch (Exception e)

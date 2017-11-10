@@ -14,6 +14,7 @@ namespace Stuff
     {
         public const int DefaultWidth = 23;
         int _width = DefaultWidth;
+        int _indent;
 
         public virtual string Name        => null;
         public virtual string Description => null;
@@ -58,15 +59,17 @@ namespace Stuff
                 WriteLine("\n" + Description + ".");
         }
 
-        protected void WriteHead(string line, int width = DefaultWidth)
+        protected void WriteHead(string line, int width = DefaultWidth, int indent = 2)
         {
             _width = width;
-            Log.WriteLine(ConsoleColor.Green, "\n" + line);
+            _indent = indent;
+            Console.WriteLine();
+            Log.WriteLine(ConsoleColor.Green, line);
         }
 
         protected void WriteRow(string option, string description = null, bool optional = false)
         {
-            var head = "  " + option.PadRight(_width);
+            var head = new string(' ', _indent) + option.PadRight(_width);
 
             if (option.StartsWith("-"))
                 Log.Write(ConsoleColor.Magenta, head);
@@ -102,15 +105,15 @@ namespace Stuff
         protected void WriteDefines()
         {
             WriteHead("Common defines");
-            Console.WriteLine("  " + string.Join(" ", StuffFile.DefaultConstants.Keys));
+            Log.WriteLine(string.Join(" ", StuffFile.DefaultConstants.Keys));
 
             WriteHead("System defines");
-            Console.WriteLine("  " + string.Join(" ", StuffFile.DefaultDefines));
+            Log.WriteLine(string.Join(" ", StuffFile.DefaultDefines));
         }
 
         protected void WriteEnvironment()
         {
-            WriteHead("System environment", 16);
+            WriteHead("Stuff environment", 16, 0);
             WriteRow("STUFF_CACHE", DownloadCache.StuffDirectory.Replace(
                                         Path.GetTempPath().TrimEnd('/', '\\'),
                                         PlatformDetection.IsWindows

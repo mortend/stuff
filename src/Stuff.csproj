@@ -71,6 +71,7 @@
     <Compile Include="Format\StuffObject.cs" />
     <Compile Include="Format\Token.cs" />
     <Compile Include="Format\TokenType.cs" />
+    <Compile Include="IOEvent.cs" />
     <Compile Include="Mono.Options\Options.cs" />
     <Compile Include="PlatformDetection.cs" />
     <Compile Include="Log.cs" />

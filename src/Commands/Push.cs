@@ -68,7 +68,7 @@ namespace Stuff.Commands
 
                             var bytes = web.UploadFile(url, uploadFile);
                             var logFile = Path.Combine(stuffDir, item.Value + ".log");
-                            Log.Verbose("out " + logFile.Relative());
+                            Log.Event(IOEvent.Write, logFile);
                             File.WriteAllBytes(logFile, bytes);
                             result.Add(item.Key, GetUrl(logFile, bytes));
                             sizes.Add(item.Key, new FileInfo(uploadFile).Length);
@@ -81,7 +81,7 @@ namespace Stuff.Commands
                 }
 
                 var stuffFile = Path.Combine(stuffDir, Path.GetFileNameWithoutExtension(f) + ".stuff");
-                Log.Verbose("out " + stuffFile.Relative());
+                Log.Event(IOEvent.Write, stuffFile);
 
                 // This is not the optimal solution, but it works for now.
                 // In reality there could be multiple conditions in the file, and so on, 
