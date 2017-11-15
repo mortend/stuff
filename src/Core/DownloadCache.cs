@@ -47,7 +47,7 @@ namespace Stuff.Core
             if (!Directory.Exists(dir))
                 return;
 
-            foreach (var f in Directory.EnumerateFiles(dir, "*.zip"))
+            foreach (var f in Directory.EnumerateFiles(dir))
             {
                 using (new FileLock(f))
                 {
@@ -141,12 +141,15 @@ namespace Stuff.Core
         public static string UrlToFile(this string url, int max = 75)
         {
             var hash = url.GetHashCode();
+            var ext = url.ToUpper().EndsWith(".TAR.GZ")
+                    ? ".tar.gz"
+                    : ".zip";
             return new string(url
                         .Skip(Math.Max(0, url.Length - max))
                         .ToArray())
                     .GenerateSlug(max)
                         + hash
-                        + ".zip";
+                        + ext;
         }
 
         // http://stackoverflow.com/questions/2920744/url-slugify-algorithm-in-c

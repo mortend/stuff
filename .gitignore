@@ -1,4 +1,6 @@
+.stuff/
 bin/
+node/
 obj/
 *.exe
 *.nupkg

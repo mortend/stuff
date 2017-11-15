@@ -173,6 +173,8 @@ namespace Stuff.Core
 
                 for (int tries = 0;; tries++)
                 {
+                    Log.Verbose("Extracting " + targetDir.Relative().Quote());
+
                     // Support local files (e.g. from .STUFF-UPLOAD files)
                     var localFile = Path.Combine(_parentDirectory, itemValue);
                     var isLocal = File.Exists(localFile);
@@ -181,7 +183,6 @@ namespace Stuff.Core
                         : DownloadCache.GetFile(itemValue);
 
                     Disk.DeleteDirectory(targetDir);
-                    Log.Verbose("extract " + targetDir.Relative());
                     Disk.CreateDirectory(targetDir);
 
                     try
@@ -190,8 +191,13 @@ namespace Stuff.Core
                             ZipFile.ExtractToDirectory(file, targetDir);
                         else
                         {
-                            // Use system unzip to preserve file permissions and links (ZipFile doesn't handle this)
-                            Shell.Unzip(file, "-d", targetDir);
+                            // Use system tar/unzip to preserve file permissions and links
+                            // (ZipFile doesn't handle this)
+                            if (Path.GetFileName(file).ToUpper().EndsWith(".TAR.GZ"))
+                                Shell.Tar("-xzf", file, "-C", targetDir);
+                            else
+                                Shell.Unzip(file, "-d", targetDir);
+
                             // Make sure files extracted are writable so we can touch them
                             Shell.Chmod("-R", "+w", targetDir);
                         }

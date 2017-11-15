@@ -21,6 +21,11 @@ namespace Stuff
             return Run("readlink", arguments, 1) == 0;
         }
 
+        public static void Tar(params string[] arguments)
+        {
+            Run("tar", arguments);
+        }
+
         public static void Unzip(params string[] arguments)
         {
             Run("unzip", arguments, 1); // 1 means a warning was given, no problem
