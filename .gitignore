@@ -3,7 +3,9 @@ bin/
 node/
 obj/
 *.exe
+*.exe.config
 *.nupkg
+*.pdb
 *.suo
 *.user
 *.userprefs
