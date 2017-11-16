@@ -6,37 +6,38 @@ namespace Stuff
 {
     public static class Shell
     {
-        public static void Chmod(params string[] arguments)
+        public static void Chmod(string mode, string directory)
         {
-            Run("chmod", arguments);
+            Run("chmod", new[] {"-R", mode, directory});
         }
 
-        public static void Ln(params string[] arguments)
+        public static void Symlink(string dst, string src)
         {
-            Run("ln", arguments);
+            Run("ln", new[] {"-sf", dst, src});
         }
 
-        public static bool Readlink(params string[] arguments)
+        public static bool Readlink(string path)
         {
-            return Run("readlink", arguments, 1) == 0;
+            return Run("readlink", new[] {path}, acceptCode: 1) == 0;
         }
 
-        public static void Tar(params string[] arguments)
+        public static void Untar(string file, string directory)
         {
-            Run("tar", arguments);
+            Run("tar", new[] {"-xzf", file, "-C", directory});
         }
 
-        public static void Unzip(params string[] arguments)
+        public static void Unzip(string file, string directory)
         {
-            Run("unzip", arguments, 1); // 1 means a warning was given, no problem
+            // Exit code=1 means a warning was given, no problem
+            Run("unzip", new[] {file, "-d", directory}, acceptCode: 1);
         }
 
-        public static void Zip(params string[] arguments)
+        public static void Zip(string directory, string file)
         {
-            Run("zip", arguments);
+            Run("zip", new[] {"-r", "--symlinks", file, "."}, workingDir: directory);
         }
 
-        public static int Run(string command, string[] arguments, int acceptCode = 0)
+        public static int Run(string command, string[] arguments, int acceptCode = 0, string workingDir = "")
         {
             for (int i = 0; i < arguments.Length; i++)
                 if (arguments[i].IndexOf(' ') != -1)
@@ -48,6 +49,7 @@ namespace Stuff
                 {
                     FileName = command,
                     Arguments = string.Join(" ", arguments),
+                    WorkingDirectory = workingDir,
                     UseShellExecute = false,
                     RedirectStandardInput = true,
                     RedirectStandardOutput = true,

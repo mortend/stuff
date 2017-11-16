@@ -194,12 +194,12 @@ namespace Stuff.Core
                             // Use system tar/unzip to preserve file permissions and links
                             // (ZipFile doesn't handle this)
                             if (Path.GetFileName(file).ToUpper().EndsWith(".TAR.GZ"))
-                                Shell.Tar("-xzf", file, "-C", targetDir);
+                                Shell.Untar(file, targetDir);
                             else
-                                Shell.Unzip(file, "-d", targetDir);
+                                Shell.Unzip(file, targetDir);
 
                             // Make sure files extracted are writable so we can touch them
-                            Shell.Chmod("-R", "+w", targetDir);
+                            Shell.Chmod("+w", targetDir);
                         }
 
                         Disk.CreateDirectory(Path.GetDirectoryName(itemFile));

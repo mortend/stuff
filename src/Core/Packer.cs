@@ -79,21 +79,10 @@ namespace Stuff.Core
                 ZipFile.CreateFromDirectory(directory, zipFile);
             else
             {
-                var oldDir = Directory.GetCurrentDirectory();
-
                 // Find duplicate files and replace with symlinks to save space
-                ReplaceDuplicateFilesWithSymlinks(directory, oldDir);
-
-                try
-                {
-                    Directory.SetCurrentDirectory(directory);
-                    // Use system zip command to preserve file permissions and links
-                    Shell.Zip("-r", "--symlinks", zipFile, ".");
-                }
-                finally
-                {
-                    Directory.SetCurrentDirectory(oldDir);
-                }
+                ReplaceDuplicateFilesWithSymlinks(directory);
+                // Use system zip command to preserve file permissions and links
+                Shell.Zip(directory, zipFile);
             }
         }
 
@@ -128,7 +117,7 @@ namespace Stuff.Core
                                 !Shell.Readlink(p) && CompareFiles(pi, fi))
                             {
                                 Log.Event(IOEvent.Symlink, Path.GetFullPath(f).Relative(pwd) + e + " -> " + p);
-                                Shell.Ln("-sf", p, f);
+                                Shell.Symlink(p, f);
                                 break;
                             }
                         }
