@@ -125,6 +125,7 @@ namespace Stuff.Format
             {
                 case '_':
                     return true;
+                case '~':
                 case '-':
                 case '.':
                 case '*':

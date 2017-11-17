@@ -103,7 +103,7 @@ namespace Stuff.Format
                 var sb = new StringBuilder();
                 sb.Append(c);
 
-                // Unquoted string: - _ . * / @ $ % ( ) LETTER DIGIT
+                // Unquoted string: LETTER DIGIT . _ - * ~ / @ $ % ( )
                 for (;;)
                 {
                     var d = Peek();

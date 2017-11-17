@@ -206,7 +206,7 @@ Version: 0.1.108
 
 /* Strings */
 Literal: "Hello World \\\"\'\0\a\b\f\n\r\t\v"
-Syntax: "+ - _ . / $ % ( ) LETTER DIGIT"
+Syntax: "LETTER DIGIT . _ - * ~ / @ $ % ( )"
 Null: null
 
 /* Backtick strings */
@@ -246,7 +246,7 @@ Packages/Foo: [Foo 0.1.108]
 if WIN32 {
     SomeDirectory: %PROGRAMDATA%/Somewhere
 } else {
-    SomeDirectory: /usr/share/somewhere
+    SomeDirectory: ~/somewhere
 }
 
 // Example: Platform specific download
