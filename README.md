@@ -11,7 +11,7 @@ The minimal package manager that can handle all kinds of stuff from anywhere —
 
 **Table of Contents**
 
-1. [Background](#background)
+1. [Background (early 2015)](#background-early-2015)
 2. [Frequently Asked Questions](#frequently-asked-questions)
 3. [Command Line Reference](#command-line-reference)
 4. [Stuff™ File Format](#stuff-file-format)
@@ -22,7 +22,7 @@ The minimal package manager that can handle all kinds of stuff from anywhere —
 |-----------------|---------------|------------------|
 | Run `build.bat` | Run `msbuild` | Open `stuff.sln` |
 
-### Background
+### Background (early 2015)
 
 At Fuse, we use Stuff™ for modularizing code repositories and CI build pipelines. When a "Upload"
 build is triggered, Stuff™ packs build artifacts in zip files and uploads to our CDN. The CDN
