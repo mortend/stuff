@@ -43,8 +43,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
-    <Reference Include="System.IO.Compression.FileSystem" />
     <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Arguments.cs" />
@@ -55,7 +56,10 @@
     <Compile Include="Commands\Parse.cs" />
     <Compile Include="Commands\Symlink.cs" />
     <Compile Include="Commands\Push.cs" />
-    <Compile Include="Core\StuffWebClient.cs" />
+    <Compile Include="Core\LongPathZipFile.cs" />
+    <Compile Include="Core\StuffWebClient.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Disk.cs" />
     <Compile Include="FileLock.cs" />
     <Compile Include="Format\Extensions.cs" />
@@ -72,6 +76,7 @@
     <Compile Include="Format\Token.cs" />
     <Compile Include="Format\TokenType.cs" />
     <Compile Include="IOEvent.cs" />
+    <Compile Include="LongPathDisk.cs" />
     <Compile Include="Mono.Options\Options.cs" />
     <Compile Include="PlatformDetection.cs" />
     <Compile Include="Log.cs" />

@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -188,7 +187,7 @@ namespace Stuff.Core
                     try
                     {
                         if (PlatformDetection.IsWindows)
-                            ZipFile.ExtractToDirectory(file, targetDir);
+                            LongPathZipFile.ExtractToDirectory(file, targetDir);
                         else
                         {
                             // Use system tar/unzip to preserve file permissions and links
@@ -200,11 +199,11 @@ namespace Stuff.Core
 
                             // Make sure files extracted are writable so we can touch them
                             Shell.Chmod("+w", targetDir);
+                            Disk.TouchAllFiles(targetDir);
                         }
 
                         Disk.CreateDirectory(Path.GetDirectoryName(itemFile));
                         File.WriteAllText(itemFile, itemValue);
-                        Disk.TouchAllFiles(targetDir);
                         break;
                     }
                     catch (UnauthorizedAccessException)

@@ -7,27 +7,43 @@ namespace Stuff
     {
         public static void CreateDirectory(string path)
         {
-            if (path.Length > 1 && !Directory.Exists(path))
+            var dirExists = PlatformDetection.IsWindows ? LongPathDisk.DirectoryExists(path) : Directory.Exists(path);
+            if (path.Length > 1 && !dirExists)
             {
                 CreateDirectory(Path.GetDirectoryName(path));
                 Log.Event(IOEvent.MkDir, path);
-                var di = Directory.CreateDirectory(path);
 
-                // Hide directory when starts with a dot
-                if (di.Name.Length > 0 && di.Name[0] == '.')
-                    di.Attributes |= FileAttributes.Hidden;
+                var isHidden = Path.GetFileName(path).StartsWith(".");
+                if (PlatformDetection.IsWindows)
+                {
+                    LongPathDisk.CreateDirectory(path);
+                    if (isHidden)
+                        LongPathDisk.SetFileAttributes(path, FileAttributes.Hidden);
+                }
+                else
+                {
+                    var di = Directory.CreateDirectory(path);
+
+                    // Hide directory when starts with a dot
+                    if (isHidden)
+                        di.Attributes |= FileAttributes.Hidden;
+                }
             }
         }
 
         public static void DeleteFile(string name)
         {
-            if (!File.Exists(name))
+            var fileExists = PlatformDetection.IsWindows ? LongPathDisk.FileExists(name) : File.Exists(name);
+            if (!fileExists)
                 return;
 
             try
             {
                 Log.Event(IOEvent.Rm, name);
-                File.Delete(name);
+                if (PlatformDetection.IsWindows)
+                    LongPathDisk.DeleteFile(name);
+                else
+                    File.Delete(name);
             }
             catch (Exception e)
             {
@@ -37,13 +53,18 @@ namespace Stuff
 
         public static void DeleteDirectory(string name)
         {
-            if (!Directory.Exists(name))
+            var directoryExists = PlatformDetection.IsWindows ? LongPathDisk.DirectoryExists(name) : Directory.Exists(name);
+            if (!directoryExists)
                 return;
 
             try
             {
                 Log.Event(IOEvent.RmDir, name);
-                Directory.Delete(name, true);
+
+                if (PlatformDetection.IsWindows)
+                    LongPathDisk.DeleteDirectory(name, true);
+                else
+                    Directory.Delete(name, true);
             }
             catch (Exception e)
             {
@@ -51,6 +72,10 @@ namespace Stuff
             }
         }
 
+        /// <summary>
+        /// Set the last write time for all files in 'dir' to current time.
+        /// NOTE: Does not support long paths on Windows!
+        /// </summary>
         public static void TouchAllFiles(string dir)
         {
             foreach (var f in Directory.EnumerateDirectories(dir))
