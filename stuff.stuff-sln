@@ -1,0 +1,8 @@
+AssemblyInfo {
+    Version: 1.3.2
+    Product: "Nazareth Stuff™ System"
+    Description: "Minimal package manager (build tool)"
+    Copyright: "Copyright © 2015-2017 Fusetools"
+    Company: "Fusetools"
+}
+stuff: src
