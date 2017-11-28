@@ -8,6 +8,7 @@ The minimal package manager that can handle all kinds of stuff from anywhere —
 * C# solution generator for dogs — but you can use it too.
 * Designed for cross-platform: Platform specific stuff is supported off the shelf.
 * Small footprint: &lt; 96KB single-file .NET executable.
+* UNC pathing for long filename support on Windows.
 
 **Table of Contents**
 
@@ -29,7 +30,7 @@ build is triggered, Stuff™ packs build artifacts in zip files and uploads to o
 returns URLs back to Stuff™ who stores them in a *.stuff* file, along with some meta data that makes
 it possible to download different stuff on different platforms if desirable. This simple text file
 is added to repositories where the artifacts are needed, and a build script invokes Stuff™ to process
-the file and restore the stuff — prebuilt and ready for action. This is both faster and simpler than
+the file and restore the stuff – prebuilt and ready for action. This is both faster and simpler than
 using submodules in git and building the same code over and over again, and much better than adding
 huge binaries to your source code repositories (yuck). In addition, Stuff™ is designed for
 cross-platform which was the main motivation behind the project, as we couldn't find any existing
@@ -38,7 +39,10 @@ tools able to handle our platform specific stuff in a satisfying way.
 Stuff™ works with anything that's stored in a zip on a web server. We've used Dropbox for storage
 in the past. Stuff™ will do some packing optimizations where it replaces duplicate files with
 symbolic links. This saves roughly 120MB on one of our tool builds because of duplicated binaries,
-and these binaries are quite large. File attributes are also properly preserved.
+and these binaries are quite large. 
+
+UNIX file attributes are properly preserved, and long filenames (255+ characters) on Windows are
+supported – extending out-of-the-box `System.IO.Compression.ZipFile` capabilities.
 
 ### Frequently Asked Questions
 ```
@@ -260,5 +264,5 @@ if LINUX && X64 {
 
 **Specification**
 
-* [Parser](https://github.com/fusetools/Stuff/blob/master/Stuff/Format/Parser.cs)
-* [Lexer](https://github.com/fusetools/Stuff/blob/master/Stuff/Format/Lexer.cs)
+* [Parser](https://github.com/fusetools/Stuff/blob/master/src/Format/Parser.cs)
+* [Lexer](https://github.com/fusetools/Stuff/blob/master/src/Format/Lexer.cs)
