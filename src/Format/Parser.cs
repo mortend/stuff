@@ -52,8 +52,8 @@ namespace Stuff.Format
 
                 if (TryParse(TokenType.Append, out token))
                     type = StuffItemType.Append;
-                else
-                    Parse(':', "Expected ':' or '+=' after key");
+                else if (Peek().Punctuation != '{')
+                    Parse(':', "Expected ':', '+=' or '{' after key");
 
                 if (type == StuffItemType.None && TryParse('{'))
                 {
