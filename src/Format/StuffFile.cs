@@ -64,7 +64,12 @@ namespace Stuff.Format
 
         public void Add(string key, string value, int lineNumber, StuffItemType type)
         {
-            Add(new StuffItem(this, type, lineNumber, key, Environment.ExpandEnvironmentVariables(value ?? "")));
+            if (value == null)
+                value = string.Empty;
+            else if (value.StartsWith("~/") || value == "~")
+                value = (Environment.GetEnvironmentVariable("HOME") ?? "~") + value.Substring(1);
+
+            Add(new StuffItem(this, type, lineNumber, key, Environment.ExpandEnvironmentVariables(value)));
         }
     }
 }
