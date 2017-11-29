@@ -162,7 +162,8 @@ namespace Stuff.Commands
                 if (_assemblyInfo.Count == 0)
                     return;
 
-                string description, copyright, company, product, trademark, culture;
+                string title, description, copyright, company, product, trademark, culture;
+                _assemblyInfo.TryGetValue("Title", out title);
                 _assemblyInfo.TryGetValue("Description", out description);
                 _assemblyInfo.TryGetValue("Copyright", out copyright);
                 _assemblyInfo.TryGetValue("Company", out company);
@@ -192,7 +193,6 @@ namespace Stuff.Commands
                 for (var i = 0; i < _projectDirectories.Count; i++)
                 {
                     var dir = _projectDirectories[i];
-                    var name = _projectNames[i];
                     var guid = _projectGuids[i];
                     var info = new StringBuilder();
                     info.AppendLine("using System.Reflection;");
@@ -201,7 +201,7 @@ namespace Stuff.Commands
                     info.AppendLine("// General Information about an assembly is controlled through the following");
                     info.AppendLine("// set of attributes. Change these attribute values to modify the information");
                     info.AppendLine("// associated with an assembly.");
-                    info.AppendLine("[assembly: AssemblyTitle(\"" + name + "\")]");
+                    info.AppendLine("[assembly: AssemblyTitle(\"" + (title ?? description) + "\")]");
                     info.AppendLine("[assembly: AssemblyDescription(\"" + description + "\")]");
                     info.AppendLine("[assembly: AssemblyConfiguration(\"" + commitNumber + "\")]");
                     info.AppendLine("[assembly: AssemblyCompany(\"" + company + "\")]");
